@@ -5,7 +5,8 @@
    - a bar 600 wide or more, and one that hasn't measured itself: each space as
      wide as its name and padding, from the left.
    - a narrower bar (.nc-spacesbar--narrow): each space an equal share of the
-     bar's width, its name in the middle.
+     bar's width, its name in the middle; names that don't fit wrap to a row
+     of their own.
    - on a screen made for touch: every space at least 48 by 48. */
 
 .nc-spacesbar {
@@ -82,13 +83,16 @@
 
 /* ---- a narrow bar: the spaces share its width -------------------------------- */
 
+/* a name too long for its share, or text set larger, takes the room it needs
+   and the row wraps: no name runs over its neighbour, and the page never
+   scrolls sideways. */
 .nc-spacesbar--narrow .nc-spacesbar__list {
-  flex-wrap: nowrap;
   padding: 0;
 }
 
 .nc-spacesbar--narrow .nc-spacesbar__cell {
   flex: 1 1 0;
+  min-inline-size: min-content;
 }
 
 /* the whole share is the name's: five names of eight letters fit across 320. */

@@ -70,6 +70,20 @@ describe('SpacesBar', () => {
     expect(document.querySelector('[aria-current]')).toBeNull();
   });
 
+  it('marks one space where two were given the same address: the first', () => {
+    const twice = [
+      { href: '/apps', name: 'apps' },
+      { href: '/apps', name: 'again' },
+      { href: '/settings', name: 'settings' },
+    ];
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {}); // react names the repeated key
+    render(<SpacesBar spaces={twice} current="/apps" />);
+    error.mockRestore();
+    expect(link('apps')).toHaveAttribute('aria-current', 'page');
+    expect(link('again')).not.toHaveAttribute('aria-current');
+    expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
+  });
+
   it('renders nothing for one space, and for none', () => {
     const { container, rerender } = render(<SpacesBar spaces={[space('apps')]} current="/apps" />);
     expect(container).toBeEmptyDOMElement();

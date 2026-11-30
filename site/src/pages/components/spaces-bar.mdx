@@ -118,7 +118,7 @@ The keyboard map is on the bar's [React page](/design-system/react/?path=/docs/c
 - **Never by colour alone.** The current space has its line as well as its brighter name.
 - **Contrast.** The grey of the names and the blue of the line are tested at 4.5:1 on the page's background, like text; see [colour](/design-system/styles/colour/#contrast).
 - **Every space is big enough to hit** on a touch screen: at least 48 by 48 pixels.
-- **Zoom.** A window zoomed to 400% is 320 pixels wide. The bar is narrow there, and five spaces fit across it without scrolling sideways.
+- **Zoom.** A window zoomed to 400% is 320 pixels wide. The bar is narrow there, and five spaces fit across it without scrolling sideways. With text set larger, or names too long for their share, the row wraps: no name runs over its neighbour.
 
 Today:
 
@@ -159,7 +159,7 @@ Today:
 - **Keys.** Every link is in the tab order, and the bar handles no key.
 - **Fewer than two.** With one space or none, the component renders nothing.
 - **Measured, not asked.** The bar's width is its own, measured with a `ResizeObserver` at the usual text size: at twice the text size, it is narrow under 1200px. Until it has measured itself, and where it can't, it shows each space at its name's width, and wraps.
-- **In line with the page's title.** In a bar that isn't narrow, the first name starts 16px from the bar's edge, where the top bar's first part starts. A page with another side padding gives it to the bar as `--nc-spacesbar-inset`.
+- **In line with the page's title.** In a bar that isn't narrow, the first name starts 16px from the bar's edge, where the top bar's first part starts. A page with another side padding gives it to the bar as `--nc-spacesbar-inset`: 12px or more, because a space's own padding takes the first 12.
 - **Sticking.** The bar doesn't position itself. Wrap it and the top bar in one element that sticks, or make each stick, to keep them in view while the page scrolls.
 - **In code.** Place it after the top bar's `<header>` and before `<main>`.
 - **Words.** The landmark's name is the `spacesBar` block of the page's language.

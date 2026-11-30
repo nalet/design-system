@@ -64,6 +64,8 @@ const MeasuredBar = React.forwardRef<HTMLElement, SpacesBarProps>(function Space
   React.useImperativeHandle(ref, () => navRef.current as HTMLElement);
   const width = useElementWidth(navRef);
   const narrow = width != null && width < NARROW_BELOW;
+  // one current space: the first with that address, as the tab bar has it.
+  const currentIndex = current == null ? -1 : spaces.findIndex((space) => space.href === current);
 
   React.useEffect(() => {
     if (spaces.length > 5 && typeof console !== 'undefined') {
@@ -79,8 +81,8 @@ const MeasuredBar = React.forwardRef<HTMLElement, SpacesBarProps>(function Space
       {...rest}
     >
       <ul className="nc-spacesbar__list" role="list">
-        {spaces.map((space) => {
-          const on = current != null && space.href === current;
+        {spaces.map((space, i) => {
+          const on = i === currentIndex;
           return (
             <li key={space.href} className="nc-spacesbar__cell">
               <a

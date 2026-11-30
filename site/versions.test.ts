@@ -2,7 +2,7 @@
 // its place, site/switcher.mjs is what a reader sees of it. the published
 // folder itself is checked by site/scripts/check-places.mjs.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import data from './versions.json';
 import {
   BASE,
@@ -19,9 +19,10 @@ import {
   relocate,
   whereIs,
   withCanonical,
+  withNoindex,
   withoutPlaces,
 } from './versions.mjs';
-import { STYLE, note, script, scriptTag, start, style } from './switcher.mjs';
+import { FRAME, STYLE, note, script, scriptTag, start, style } from './switcher.mjs';
 
 // the tests bring their own list and places, so a release (a new entry in
 // site/versions.json) or a swap of the places changes no test. the relocation
@@ -172,6 +173,13 @@ describe("moving a build to a release's place", () => {
 
   it('moves a slash a script escaped', () => {
     expect(to040('path.replace(/^\\/design-system\\//,"")')).toBe('path.replace(/^\\/design-system\\/v\\/0.4.0\\//,"")');
+    // right after the slash that opens the pattern
+    expect(to040('x.replace(/\\/design-system\\//,"")')).toBe('x.replace(/\\/design-system\\/v\\/0.4.0\\//,"")');
+    expect(to040(to040('x.replace(/\\/design-system\\//,"")'))).toBe('x.replace(/\\/design-system\\/v\\/0.4.0\\//,"")');
+    expect(toNext('s.split(/\\/design-system\\/react\\//)')).toBe('s.split(/\\/design-system\\/next\\/react\\//)');
+    // an escaped slash inside a longer address is not a start
+    expect(to040('"https:\\/\\/github.com\\/nalet\\/design-system\\/"')).toBe('"https:\\/\\/github.com\\/nalet\\/design-system\\/"');
+    expect(to040('/\\/nalet\\/design-system\\//')).toBe('/\\/nalet\\/design-system\\//');
     expect(to040('{"home":"\\/design-system\\/"}')).toBe('{"home":"\\/design-system\\/v\\/0.4.0\\/"}');
     expect(to040(to040('{"home":"\\/design-system\\/"}'))).toBe('{"home":"\\/design-system\\/v\\/0.4.0\\/"}');
   });
@@ -226,21 +234,48 @@ describe("moving a build to a release's place", () => {
     expect(to040(to040(page))).toBe(to040(page));
   });
 
+  it('changes nothing on a second run for the base without its last slash', () => {
+    for (const [written, to040Once, toNextOnce] of [
+      ['"/design-system"', '"/design-system/v/0.4.0"', '"/design-system/next"'],
+      ['href="/design-system?x=1"', 'href="/design-system/v/0.4.0?x=1"', 'href="/design-system/next?x=1"'],
+      ['href="/design-system#top"', 'href="/design-system/v/0.4.0#top"', 'href="/design-system/next#top"'],
+      ['https://nalet.github.io/design-system', 'https://nalet.github.io/design-system/v/0.4.0', 'https://nalet.github.io/design-system/next'],
+      ["base='/design-system';", "base='/design-system/v/0.4.0';", "base='/design-system/next';"],
+    ]) {
+      expect(to040(written)).toBe(to040Once);
+      expect(to040(to040Once)).toBe(to040Once);
+      expect(toNext(written)).toBe(toNextOnce);
+      expect(toNext(toNextOnce)).toBe(toNextOnce);
+    }
+    // another build's place without its last slash stays too
+    expect(toNext('"/design-system/v/0.4.0"')).toBe('"/design-system/v/0.4.0"');
+    expect(to040('href="/design-system/next"')).toBe('href="/design-system/next"');
+    // a page whose name only starts like the place is the build's own
+    expect(toNext('href="/design-system/nextcloud/"')).toBe('href="/design-system/next/nextcloud/"');
+    expect(toNext('href="/design-system/next.html"')).toBe('href="/design-system/next/next.html"');
+  });
+
   it("leaves the switcher's own addresses at the root", () => {
     for (const own of [
       '<script defer src="/design-system/versions.js"></script>',
       'fetch("/design-system/versions.json")',
-      '<a href="/design-system/get-started/versions/">versions</a>',
-      '<a href="/design-system/get-started/versions/#every-release">every release</a>',
-      '<link rel="canonical" href="https://nalet.github.io/design-system/get-started/versions/">',
+      '<script src="/design-system/versions.js?2"></script>',
     ]) {
       expect(to040(own)).toBe(own);
       expect(toNext(own)).toBe(own);
     }
-    expect(OWN).toEqual(['versions.js', 'versions.json', VERSIONS_PAGE]);
-    // a page that only starts the same way is the build's own
-    expect(to040('<a href="/design-system/get-started/versioning/">')).toBe('<a href="/design-system/v/0.4.0/get-started/versioning/">');
+    expect(OWN).toEqual(['versions.js', 'versions.json']);
+    // a file that only starts the same way is the build's own
     expect(to040('<a href="/design-system/versions.jsonl">')).toBe('<a href="/design-system/v/0.4.0/versions.jsonl">');
+  });
+
+  it('moves the versions page with its build: every build keeps its own copy', () => {
+    expect(VERSIONS_PAGE).toBe('get-started/versions/');
+    expect(toNext('<a href="/design-system/get-started/versions/">versions</a>')).toBe('<a href="/design-system/next/get-started/versions/">versions</a>');
+    expect(to040('<a href="/design-system/get-started/versions/#every-release">')).toBe('<a href="/design-system/v/0.4.0/get-started/versions/#every-release">');
+    expect(toNext('<link rel="canonical" href="https://nalet.github.io/design-system/get-started/versions/">')).toBe(
+      '<link rel="canonical" href="https://nalet.github.io/design-system/next/get-started/versions/">',
+    );
   });
 
   it('leaves a piece that names other places on purpose as it is', () => {
@@ -333,6 +368,26 @@ describe('the canonical link', () => {
   });
 });
 
+describe("asking search engines not to list main's pages", () => {
+  it('adds the word to a page that has none', () => {
+    expect(withNoindex('<head><title>top bar</title></head><body></body>')).toBe('<head><title>top bar</title><meta name="robots" content="noindex"></head><body></body>');
+  });
+
+  it('leaves a page that says so as it is, and says it once', () => {
+    const page = '<head><meta name="robots" content="noindex" /><title>search</title></head>';
+    expect(withNoindex(page)).toBe(page);
+    expect(withNoindex(withNoindex('<head></head>')).match(/noindex/g)).toHaveLength(1);
+  });
+
+  it('replaces another word to the robots', () => {
+    expect(withNoindex('<head><meta content="index, follow" name="robots"></head>')).toBe('<head><meta name="robots" content="noindex"></head>');
+  });
+
+  it('leaves a file without a head as it is', () => {
+    expect(withNoindex('<p>moved</p>')).toBe('<p>moved</p>');
+  });
+});
+
 describe('the note across the top of a page', () => {
   const [newest, older] = releases;
   const of = (page: object) => note({ newest, places, base: BASE, ...page } as Parameters<typeof note>[0]);
@@ -366,6 +421,16 @@ describe('the note across the top of a page', () => {
     expect(hrefs(html)).toEqual(['unreleased -> /design-system/next/', 'all versions -> /design-system/get-started/versions/']);
   });
 
+  it("leads to the versions page of the newest release's place, wherever that is", () => {
+    const html = note({ at: 'release', entry: older, newest, places: mainAtRoot, base: BASE });
+    expect(hrefs(html)).toEqual(['newest release -> /design-system/current/', 'unreleased -> /design-system/', 'all versions -> /design-system/current/get-started/versions/']);
+  });
+
+  it("keeps a place for the select where the page's own bar has none", () => {
+    expect(of({ at: 'release', entry: older, select: true })).toContain('</p> <span class="ds-vnote__select"></span></aside>');
+    expect(of({ at: 'release', entry: older })).not.toContain('ds-vnote__select');
+  });
+
   it('is one labelled piece that moving and the checks leave alone', () => {
     const html = of({ at: 'release', entry: older, app: true });
     expect(html.startsWith(`${PLACES_START}<aside id="ds-version-note" class="ds-vnote ds-vnote--app" aria-label="version" data-pagefind-ignore>`)).toBe(true);
@@ -392,6 +457,21 @@ describe("the switcher's style", () => {
     expect(css).toContain('border-color: #58A6FF');
   });
 
+  it('gives the note one height, with a select in it or without, and the select one size', () => {
+    // the select's 28, the space of 4 above and under it, and the line of 1
+    expect(STYLE).toMatch(/\.ds-vnote \{[^}]*min-height: 37px;[^}]*padding: var\(--s-1\) var\(--s-5\);[^}]*border-bottom: 1px solid/);
+    expect(STYLE).toMatch(/\.ds-vs__select \{[^}]*width: 120px;\s*height: 28px;/);
+    expect(STYLE).toMatch(/\.ds-vnote__select \{[^}]*width: 120px;\s*height: 28px;/);
+  });
+
+  it("makes room for the note over a storybook's frame without a script: the note its lines, the app the rest", () => {
+    expect(FRAME).toBe('data-ds-frame');
+    expect(STYLE).toMatch(/body\[data-ds-frame\] \{\s*display: flex;\s*flex-direction: column;[^}]*margin: 0;/);
+    expect(STYLE).toMatch(/body\[data-ds-frame\] > #root \{\s*flex: 1 1 0;/);
+    expect(STYLE).toMatch(/body\[data-ds-frame\] > #root > div \{\s*height: 100%;/);
+    expect(STYLE).not.toMatch(/position: absolute;\s*top: 0/);
+  });
+
   it("stops when it names a token the system doesn't have", () => {
     expect(() => style(':root { --bg: #000; }')).toThrow(/which the tokens don't have/);
   });
@@ -399,12 +479,21 @@ describe("the switcher's style", () => {
 
 describe('the switcher in a page', () => {
   /** a page at a path, with what the server answers for each address. */
-  function page(pathname: string, body: string, { search = '', hash = '', pages = {} as Record<string, number>, served = list as object } = {}) {
+  function page(
+    pathname: string,
+    body: string,
+    { search = '', hash = '', pages = {} as Record<string, number>, stories = {} as Record<string, object>, served = list as object } = {},
+  ) {
     const doc = document.implementation.createHTMLDocument('page');
     doc.body.innerHTML = body;
     const assign = vi.fn();
     const fetch = vi.fn(async (url: string, init?: { method?: string }) => {
       if (url.endsWith('/versions.json')) return { ok: true, status: 200, json: async () => served };
+      if (url.endsWith('/index.json')) {
+        // a storybook's own list of its entries; a folder without one answers with its 404 page
+        const index = stories[url.replace(ORIGIN, '')];
+        return index ? { ok: true, status: 200, json: async () => index } : { ok: false, status: 404, json: async () => Promise.reject(new Error('not json')) };
+      }
       const status = pages[url.replace(ORIGIN, '')] ?? 404;
       if (status === 405 && init?.method !== 'HEAD') return { ok: true, status: 200 };
       return { ok: status === 200, status };
@@ -426,6 +515,16 @@ describe('the switcher in a page', () => {
     '<ul><li data-ds-versions><a href="/design-system/get-started/versions/">versions</a></li></ul>' +
     '<ul><li data-ds-versions="labelled"><a href="/design-system/get-started/versions/">versions</a></li></ul>';
   const NOTE = '<aside id="ds-version-note"></aside>';
+  /** a storybook's frame, as place-build leaves it: the note over the app, with a place kept for the select. */
+  const FRAME = '<aside id="ds-version-note" class="ds-vnote ds-vnote--app"><p></p> <span class="ds-vnote__select"></span></aside><div id="root"></div>';
+  const key = (select: HTMLSelectElement, name: string) => select.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+  /** what a key that changes a closed select does: the key, then the new value and its change event. */
+  function arrowTo(select: HTMLSelectElement, value: string) {
+    key(select, 'ArrowDown');
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+  }
+  afterEach(() => vi.restoreAllMocks());
 
   it('puts a labelled select where the page asks for one, with every version', async () => {
     const { doc } = page('/design-system/next/patterns/top-bar/', HEADER);
@@ -488,14 +587,149 @@ describe('the switcher in a page', () => {
     expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/styles/colour/');
   });
 
-  it("goes from a start page to a start page without asking, and keeps a storybook's entry", async () => {
-    const { doc, assign, fetch } = page('/design-system/v/0.3.0/', NOTE, { search: '?path=/docs/foundations-colour--docs' });
+  it('goes from a start page to a start page without asking', async () => {
+    const { doc, assign, fetch } = page('/design-system/next/', HEADER, { hash: '#home-title' });
     await settled();
-    const select = doc.querySelector<HTMLSelectElement>('#ds-version-note select')!;
-    expect(options(select)).toEqual([' unreleased -> next/', ' 0.4.0 -> v/0.4.0/', '*0.3.0 -> v/0.3.0/', ' 0.2.0 -> v/0.2.0/']);
-    await choose(select, 'v/0.4.0/');
+    await choose(doc.querySelector('select')!, 'v/0.4.0/');
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/?path=/docs/foundations-colour--docs');
+    expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/#home-title');
+  });
+
+  it('puts the select in the place the note keeps for it', async () => {
+    const { doc } = page('/design-system/v/0.3.0/', FRAME);
+    await settled();
+    expect(doc.querySelectorAll('select')).toHaveLength(1);
+    expect(doc.querySelector('.ds-vnote__select > .ds-vs > select')).not.toBeNull();
+    expect(options(doc.querySelector('select')!)).toEqual([' unreleased -> next/', ' 0.4.0 -> v/0.4.0/', '*0.3.0 -> v/0.3.0/', ' 0.2.0 -> v/0.2.0/']);
+  });
+
+  describe("from a storybook's entry", () => {
+    const button = '?path=/docs/components-actions-button--docs';
+    const has = { v: 5, entries: { 'components-actions-button--docs': {}, 'components-actions-button--playground': {} } };
+    const lacks = { v: 5, entries: { 'react-getting-started--docs': {} } };
+
+    it("opens the same entry in the target's react subsite when its own list has it", async () => {
+      const { doc, assign, fetch } = page('/design-system/next/react/', FRAME, { search: button, stories: { '/design-system/v/0.4.0/react/index.json': has } });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.4.0/');
+      expect(fetch).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/index.json');
+      expect(assign).toHaveBeenCalledWith(`https://nalet.github.io/design-system/v/0.4.0/react/${button}`);
+    });
+
+    it("opens the subsite's start page when the list doesn't have it", async () => {
+      const { doc, assign } = page('/design-system/next/react/', FRAME, {
+        search: '?path=/docs/components-navigation-spaces-bar--docs',
+        hash: '#props',
+        stories: { '/design-system/v/0.4.0/react/index.json': has },
+      });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.4.0/');
+      expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/');
+    });
+
+    it('keeps a story, its settings and the place on the page', async () => {
+      const { doc, assign } = page('/design-system/v/0.4.0/react/', FRAME, {
+        search: '?path=/story/components-actions-button--playground&args=size:lg',
+        hash: '#x',
+        stories: { '/design-system/next/react/index.json': has },
+      });
+      await settled();
+      await choose(doc.querySelector('select')!, 'next/');
+      expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/next/react/?path=/story/components-actions-button--playground&args=size:lg#x');
+    });
+
+    it('finds the storybook of a version that is one: its start page', async () => {
+      const { doc, assign } = page('/design-system/next/react/', FRAME, { search: button, stories: { '/design-system/v/0.3.0/index.json': has, '/design-system/v/0.2.0/index.json': lacks } });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.3.0/');
+      expect(assign).toHaveBeenLastCalledWith(`https://nalet.github.io/design-system/v/0.3.0/${button}`);
+      await choose(doc.querySelector('select')!, 'v/0.2.0/');
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.2.0/');
+    });
+
+    it("finds the react subsite from a version that is a storybook, and reads an older storybook's list", async () => {
+      const older = { v: 3, stories: { 'components-actions-button--docs': {} } };
+      const { doc, assign } = page('/design-system/v/0.3.0/', FRAME, { search: button, stories: { '/design-system/v/0.4.0/react/index.json': older, '/design-system/next/react/index.json': lacks } });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.4.0/');
+      expect(assign).toHaveBeenLastCalledWith(`https://nalet.github.io/design-system/v/0.4.0/react/${button}`);
+      await choose(doc.querySelector('select')!, 'next/');
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/next/react/');
+    });
+
+    it("opens the version's start page when it has no storybook, or none that answers", async () => {
+      const { doc, assign } = page('/design-system/next/react/', FRAME, { search: button });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.4.0/');
+      expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/');
+    });
+  });
+
+  describe('with the keyboard', () => {
+    it('only chooses on a key that changes the closed select, and opens the choice on Enter', async () => {
+      const { doc, assign, fetch } = page('/design-system/next/patterns/top-bar/', HEADER, { pages: { '/design-system/v/0.4.0/patterns/top-bar/': 200 } });
+      await settled();
+      const select = doc.querySelector('select')!;
+      arrowTo(select, 'v/0.4.0/');
+      arrowTo(select, 'v/0.3.0/');
+      arrowTo(select, 'v/0.4.0/');
+      await settled();
+      expect(assign).not.toHaveBeenCalled();
+      expect(fetch).toHaveBeenCalledTimes(1);
+      key(select, 'Enter');
+      await settled();
+      await settled();
+      expect(assign).toHaveBeenCalledTimes(1);
+      expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/patterns/top-bar/');
+    });
+
+    it('opens the choice when the select loses the focus', async () => {
+      const { doc, assign } = page('/design-system/next/', HEADER);
+      await settled();
+      const select = doc.querySelector('select')!;
+      arrowTo(select, 'v/0.3.0/');
+      expect(assign).not.toHaveBeenCalled();
+      select.dispatchEvent(new FocusEvent('blur'));
+      expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.3.0/');
+    });
+
+    it('takes the choice back on Escape, and opens nothing when the choice is where the page is', async () => {
+      const { doc, assign } = page('/design-system/next/', HEADER);
+      await settled();
+      const select = doc.querySelector('select')!;
+      arrowTo(select, 'v/0.3.0/');
+      key(select, 'Escape');
+      expect(select.value).toBe('next/');
+      select.dispatchEvent(new FocusEvent('blur'));
+      arrowTo(select, 'v/0.4.0/');
+      arrowTo(select, 'next/');
+      key(select, 'Enter');
+      select.dispatchEvent(new FocusEvent('blur'));
+      await settled();
+      expect(assign).not.toHaveBeenCalled();
+    });
+
+    it('opens at once a choice confirmed in the open list, by Enter or long after the key that opened it', async () => {
+      let clock = 10_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => clock);
+      const { doc, assign } = page('/design-system/next/', HEADER);
+      await settled();
+      const [first, second] = [...doc.querySelectorAll('select')];
+      // the list opened with a key, a choice made in it a while later
+      key(first, 'ArrowDown');
+      clock += 900;
+      first.value = 'v/0.4.0/';
+      first.dispatchEvent(new Event('change'));
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.4.0/');
+      // an arrow in the open list, then Enter at once
+      key(second, 'ArrowDown');
+      clock += 20;
+      key(second, 'Enter');
+      second.value = 'v/0.3.0/';
+      second.dispatchEvent(new Event('change'));
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.3.0/');
+      expect(assign).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('follows the places it is served: main at the root, the newest release under current/', async () => {
@@ -515,12 +749,6 @@ describe('the switcher in a page', () => {
     await settled();
     expect(doc.querySelectorAll('select')).toHaveLength(2);
     expect(doc.querySelector('#ds-version-note select')).toBeNull();
-  });
-
-  it("keeps an app under its note: the note's height is the app's top", async () => {
-    const { doc } = page('/design-system/v/0.3.0/', '<aside id="ds-version-note" class="ds-vnote ds-vnote--app"></aside><div id="root"></div>');
-    await settled();
-    expect(doc.documentElement.style.getPropertyValue('--ds-vnote-h')).toBe('0px');
   });
 
   it('does nothing on a page with no place for it, and keeps the link when the list does not load', async () => {

@@ -50,17 +50,22 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
 
+      # each release with the commit its tag names: the commit is what is built and what a kept copy is of.
       - name: read the releases from site/versions.json
         id: read
         run: |
-          for tag in $(jq -r '.versions[].tag' site/versions.json); do
-            if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+          list='[]'
+          while read -r version tag; do
+            sha="$(git ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" | tail -n 1 | cut -f 1)"
+            if [ -z "$sha" ]; then
               echo "::error file=site/versions.json::site/versions.json lists $tag, and that tag isn't on GitHub yet. Push the tag: this workflow starts again on main when it arrives."
               missing=1
+              continue
             fi
-          done
+            list="$(jq -c --arg version "$version" --arg tag "$tag" --arg sha "$sha" '. + [{version: $version, tag: $tag, sha: $sha}]' <<< "$list")"
+          done < <(jq -r '.versions[] | "\(.version) \(.tag)"' site/versions.json)
           [ -z "${missing:-}" ]
-          echo "list=$(jq -c '[.versions[] | {version, tag}]' site/versions.json)" >> "$GITHUB_OUTPUT"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
 
   # one job per release: its tag in a checkout of its own, with its own
   # dependencies, built and put in its place by site/scripts/place-build.mjs.
@@ -76,20 +81,21 @@ jobs:
         uses: actions/checkout@v7
 
       # a release never changes, so its finished copy is kept. it is made again
-      # when the list of versions changes (the newest release is also the root,
-      # and every note names the newest), or the way a copy is made.
+      # when its tag names another commit, when the list of versions changes
+      # (the newest release is also the root, and every note names the newest),
+      # or when the way a copy is made changes.
       - name: restore the finished copy
         id: copy
         uses: actions/cache@v6
         with:
           path: published
-          key: release-${{ matrix.release.version }}-${{ matrix.release.tag }}-${{ hashFiles('site/versions.json', 'site/versions.mjs', 'site/switcher.mjs', 'site/scripts/place-build.mjs') }}
+          key: release-${{ matrix.release.version }}-${{ matrix.release.sha }}-${{ hashFiles('site/versions.json', 'site/versions.mjs', 'site/switcher.mjs', 'site/scripts/place-build.mjs') }}
 
       - name: checkout the tag
         if: steps.copy.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
-          ref: ${{ matrix.release.tag }}
+          ref: ${{ matrix.release.sha }}
           path: tag
 
       - name: setup node
@@ -155,15 +161,17 @@ jobs:
       - name: check links
         run: npm run site:check
 
-      - name: move main's build to its place
-        run: npm run site:place -- unreleased --out site/published
-
-      - name: put the releases in theirs
+      - name: put the releases in their places
         uses: actions/download-artifact@v8
         with:
           pattern: release-*
           path: site/published
           merge-multiple: true
+
+      # after the releases: main's versions page stands in at the root only
+      # where the newest release has none.
+      - name: move main's build to its place
+        run: npm run site:place -- unreleased --out site/published
 
       - name: check every build in its place
         run: npm run site:check-places

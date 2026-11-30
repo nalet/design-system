@@ -10,7 +10,8 @@
 //   --checkout   a checkout of its tag with its dependencies installed (npm ci)
 //   --built      the checkout holds its build already: only place it
 //   --out        the folder that is published. start with an empty one: a
-//                place is emptied before a build goes in, but the root can't be
+//                place is emptied before a build goes in, but the root can't be.
+//                put the releases in before main: see 7.
 //
 // the places are site/versions.json's. today main goes to <out>/next/, every
 // release to <out>/v/<version>/, and the newest release once more to <out>/
@@ -26,24 +27,28 @@
 //   2. for each place the build goes to: copies it, and moves every address in
 //      it there (`relocate` in site/versions.mjs). the copy at the root keeps
 //      its addresses.
-//   3. takes the switcher's script and list and the versions page out. they
-//      belong to no version: main's are put at the root, a release's are
-//      dropped.
+//   3. takes the switcher's script and its list out. they belong to no
+//      version: main's are put at the root, a release's are dropped.
 //   4. gives every page of the newest release at the root a canonical link to
-//      the same page at the release's own address.
+//      the same page at the release's own address, and asks search engines
+//      not to list main's pages: they are unreleased work.
 //   5. writes the note and the switcher's script tag into every page, unless
-//      the page loads the switcher itself.
+//      the page loads the switcher itself. the note keeps a place for the
+//      select where the page's own bar has none.
 //   6. builds the search index of a guidelines site with the build's own
 //      pagefind, after all of that and with nothing else in the folder: its
 //      results stay inside the copy.
+//   7. for main: where the newest release's place has no versions page, as
+//      with a release from before that page existed, main's copy stands in
+//      there, marked as that. a release that has the page writes its own over it.
 // stdlib only.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASE, ORIGIN, OWN, addressOf, copies, placeOf, problems, relocate, withCanonical } from '../versions.mjs';
-import { note, scriptTag, style } from '../switcher.mjs';
+import { BASE, ORIGIN, OWN, STAND_IN, VERSIONS_PAGE, addressOf, copies, placeOf, problems, relocate, withCanonical, withNoindex } from '../versions.mjs';
+import { FRAME, note, scriptTag, style } from '../switcher.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const TEXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.txt', '.xml', '.svg', '.webmanifest']);
@@ -154,8 +159,8 @@ const loadsSwitcher = new RegExp(`<script\\b[^>]*\\bsrc="${BASE}${OWN[0].replace
 /** a storybook's frame fills the window; a story's canvas is shown inside it and gets no note. */
 const isFrame = (html) => html.includes('sb-manager/') && /\bid="root"/.test(html);
 const isCanvas = (html) => /\bid="storybook-root"/.test(html);
-/** a file, or a folder's index, of the switcher's own. */
-const ownFiles = OWN.map((o) => (o.endsWith('/') ? `${o}index.html` : o));
+/** the versions page, as a file of a build. */
+const versionsFile = `${VERSIONS_PAGE}index.html`;
 
 for (const copy of mine) {
   const name = `${entry ? entry.version : 'main'} at ${BASE}${copy.place}`;
@@ -166,20 +171,37 @@ for (const copy of mine) {
 
   const moved = rewrite(stage, (text) => relocate(text, { to: copy.place, places }));
 
-  // main's are published at the root; where main is the root, they are there already.
+  // the switcher's own: main's are published at the root; where main is the root, they are there already.
   const own = mkdtempSync(join(tmpdir(), 'ds-own-'));
-  for (const file of entry || copy.place !== '' ? ownFiles : []) {
+  for (const file of entry || copy.place !== '' ? OWN : []) {
     if (!existsSync(join(stage, file))) continue;
-    if (!entry) cpSync(join(stage, file), join(own, file), { recursive: true });
+    if (!entry) cpSync(join(stage, file), join(own, file));
     rmSync(join(stage, file));
   }
+  // main's versions page as it stands in for the newest release's: moved like the rest of main, at the root's address.
+  const standIn =
+    !entry && existsSync(join(stage, versionsFile))
+      ? withCanonical(readFileSync(join(stage, versionsFile), 'utf8'), ORIGIN + BASE + places.newest + VERSIONS_PAGE) + STAND_IN
+      : null;
 
   const pages = rewrite(stage, (html, file) => {
     if (!file.endsWith('.html')) return html;
     let page = html;
     if (copy.at === 'newest') page = withCanonical(page, ORIGIN + addressOf(file, placeOf(places, entry.version)));
+    if (copy.at === 'unreleased') page = withNoindex(page);
     if (/<body\b/i.test(page) && !isCanvas(page)) {
-      const line = note({ at: copy.at, entry, newest, places, base: BASE, path: addressOf(file, '', ''), app: isFrame(page) });
+      const line = note({
+        at: copy.at,
+        entry,
+        newest,
+        places,
+        base: BASE,
+        path: addressOf(file, '', ''),
+        app: isFrame(page),
+        select: !/\bdata-ds-versions\b/.test(page),
+      });
+      // a storybook's frame fills the window: its body is told to make room for the note.
+      if (isFrame(page)) page = page.replace(/<body\b/i, () => `<body ${FRAME}`);
       // after the skip link when the page starts with one, so that stays the first stop.
       page = page.replace(/<body\b[^>]*>(\s*<a\b[^>]*\bclass="[^"]*\bds-skip\b[^"]*"[^>]*>[\s\S]*?<\/a>)?/i, (start) => start + line);
       page = page.replace(/<\/head>/i, () => `<style>${css}</style></head>`);
@@ -195,10 +217,14 @@ for (const copy of mine) {
   if (copy.place !== '') rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   cpSync(stage, dir, { recursive: true });
-  for (const file of ownFiles) {
-    if (!existsSync(join(own, file))) continue;
-    mkdirSync(dirname(join(out, file)), { recursive: true });
-    cpSync(join(own, file), join(out, file));
+  for (const file of OWN) {
+    if (existsSync(join(own, file))) cpSync(join(own, file), join(out, file));
+  }
+  const there = join(out, places.newest, versionsFile);
+  if (standIn !== null && (!existsSync(there) || readFileSync(there, 'utf8').endsWith(STAND_IN))) {
+    mkdirSync(dirname(there), { recursive: true });
+    writeFileSync(there, standIn);
+    console.log(`\nmain's versions page stands in at ${BASE}${places.newest}${VERSIONS_PAGE}: the newest release has none`);
   }
   rmSync(stage, { recursive: true, force: true });
   rmSync(own, { recursive: true, force: true });

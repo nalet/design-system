@@ -12,7 +12,8 @@
 //
 // the note is the line across the top of a page: which build it is, and the
 // ways to the others. site/scripts/place-build.mjs writes it into the page,
-// so it is there without a script.
+// so it is there without a script, at the height it keeps once the select has
+// joined it.
 //
 // STYLE names tokens only; `style` writes their values in, because a page of
 // an older build, or a storybook's frame, may not have today's tokens.
@@ -43,6 +44,7 @@ export const STYLE = `
   -webkit-appearance: none;
   appearance: none;
   box-sizing: border-box;
+  width: 120px;
   height: 28px;
   margin: 0;
   padding: 0 28px 0 var(--s-2);
@@ -85,7 +87,8 @@ export const STYLE = `
   align-items: center;
   gap: var(--s-1) var(--s-4);
   box-sizing: border-box;
-  min-height: 36px;
+  /* a select's 28, the space above and under it, and the line: the same with and without one. */
+  min-height: 37px;
   margin: 0;
   padding: var(--s-1) var(--s-5);
   border-bottom: 1px solid var(--border);
@@ -118,7 +121,11 @@ export const STYLE = `
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
-.ds-vnote .ds-vs {
+/* where the select goes on a page whose own bar has none: kept free from the first paint. */
+.ds-vnote__select {
+  display: inline-flex;
+  width: 120px;
+  height: 28px;
   margin-left: auto;
 }
 /* on a page of the guidelines the note lines up with the top bar under it. */
@@ -126,21 +133,22 @@ export const STYLE = `
   padding-right: max(var(--s-5), calc(50% - 680px + var(--s-5)));
   padding-left: max(var(--s-5), calc(50% - 680px + var(--s-5)));
 }
-/* over an app that fills the window, a storybook, the note takes a strip and the app starts under it. */
-.ds-vnote--app {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
+/* over an app that fills the window, a storybook's frame: the note takes the lines it needs and the app the rest. */
+body[data-ds-frame] {
+  display: flex;
+  flex-direction: column;
+  /* the app takes the page's margin away once it runs: the note is in its place before that. */
+  margin: 0;
 }
-.ds-vnote--app ~ #root {
-  position: absolute;
-  top: var(--ds-vnote-h, 36px);
-  right: 0;
-  bottom: 0;
-  left: 0;
+body[data-ds-frame] > .ds-vnote {
+  flex: none;
 }
-.ds-vnote--app ~ #root > div {
+body[data-ds-frame] > #root {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+body[data-ds-frame] > #root > div {
   height: 100%;
 }
 `;
@@ -171,9 +179,10 @@ export function style(tokensCss) {
  * @param {{ unreleased: string, newest: string, release: string }} page.places
  * @param {string} page.base
  * @param {string} [page.path]  the page inside its build, "patterns/top-bar/": the copy that moves links to it at the release's own address
- * @param {boolean} [page.app]  the page is an app that fills the window (a storybook): the note takes a strip above it
+ * @param {boolean} [page.app]  the page is an app that fills the window (a storybook's frame); its body carries FRAME
+ * @param {boolean} [page.select]  the page's own bar has no place for the select: the note keeps one
  */
-export function note({ at, entry, newest, places, base, path = '', app = false }) {
+export function note({ at, entry, newest, places, base, path = '', app = false, select = false }) {
   const isNewest = entry?.version === newest.version;
   const toNewest = [base + places.newest, 'newest release'];
   const toUnreleased = [base + places.unreleased, 'unreleased'];
@@ -185,14 +194,19 @@ export function note({ at, entry, newest, places, base, path = '', app = false }
         : isNewest
           ? [`version ${entry.version}`, `the newest release, from ${entry.released}`, [toUnreleased]]
           : [`version ${entry.version}`, `released ${entry.released}`, [toNewest, toUnreleased]];
-  const links = [...ways, [base + VERSIONS_PAGE, 'all versions']];
+  // the versions page of the newest release: the list that is current.
+  const links = [...ways, [base + places.newest + VERSIONS_PAGE, 'all versions']];
   return (
     `${PLACES_START}<aside id="ds-version-note" class="ds-vnote${app ? ' ds-vnote--app' : ''}" aria-label="version" data-pagefind-ignore>` +
     `<p><b>${is}</b> <span>${says}</span></p> ` +
     `<p>${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' ')}</p>` +
+    (select ? ' <span class="ds-vnote__select"></span>' : '') +
     `</aside>${PLACES_END}`
   );
 }
+
+/** the mark on the body of an app that fills the window: the note above it, the app in what is left. */
+export const FRAME = 'data-ds-frame';
 
 /** the tag that loads the switcher, the same on every page. */
 export const scriptTag = (base) => `<script defer src="${base}${OWN[0]}"></script>`;
@@ -230,15 +244,8 @@ export function start(doc, win, src, css, font, where) {
       : "@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(" + font + ") format('woff2')}");
   doc.head.appendChild(sheet);
 
-  // the note of an app that fills the window: the app starts where the note ends.
-  if (note && /\bds-vnote--app\b/.test(note.className)) {
-    var fit = function () {
-      doc.documentElement.style.setProperty('--ds-vnote-h', note.offsetHeight + 'px');
-    };
-    fit();
-    if (win.ResizeObserver) new win.ResizeObserver(fit).observe(note);
-    else win.addEventListener('resize', fit);
-  }
+  // the note of an app that fills the window: this page is a storybook's frame.
+  var frame = !!note && /\bds-vnote--app\b/.test(note.className);
 
   if (!win.fetch) return;
   win
@@ -258,11 +265,47 @@ export function start(doc, win, src, css, font, where) {
       var shown = at.build === 'release' ? at.version : at.build === 'newest' && newest ? newest.version : '';
       var selects = [];
 
+      // a storybook names its page in the address's query. a build keeps its storybook at its
+      // start page or in react/: the entry opens in the target's when its own list has it, and
+      // that storybook's start page opens when it doesn't.
+      function story(home, rest, tail) {
+        var named = /[?&]path=\/(?:docs|story)\/([^&#]+)/.exec(win.location.search);
+        var id = null;
+        try {
+          id = named && decodeURIComponent(named[1]);
+        } catch (e) {
+          id = null;
+        }
+        var dirs = rest.indexOf('react/') === 0 ? ['react/', ''] : ['', 'react/'];
+        var look = function (i) {
+          if (i === dirs.length) return win.location.assign(home);
+          win
+            .fetch(home + dirs[i] + 'index.json')
+            .then(function (response) {
+              return response.ok ? response.json() : null;
+            })
+            .then(
+              function (index) {
+                // "entries" today, "stories" in an older storybook's list.
+                var entries = index && (index.entries || index.stories);
+                if (!entries) return look(i + 1);
+                var has = id !== null && Object.prototype.hasOwnProperty.call(entries, id);
+                win.location.assign(home + dirs[i] + (has ? tail : ''));
+              },
+              function () {
+                look(i + 1);
+              },
+            );
+        };
+        look(0);
+      }
+
       function go(select) {
         var home = base + select.value;
         var now = here();
         var rest = now ? now.rest : '';
         var tail = win.location.search + win.location.hash;
+        if (frame) return story(home, rest, tail);
         if (!rest) return win.location.assign(home + tail);
         var same = home + rest;
         var land = function (found) {
@@ -311,7 +354,42 @@ export function start(doc, win, src, css, font, where) {
         add(select, places.unreleased, 'unreleased', at.build === 'unreleased');
         group('newest release', data.versions.slice(0, 1));
         group('older releases', data.versions.slice(1));
+        // a choice made with a pointer or a finger, or confirmed in the open list, opens at once.
+        // a key that changes the closed select's value, as an arrow does in firefox and in chrome
+        // on windows and linux, only chooses: Enter opens the choice, and so does leaving the
+        // select; Escape takes it back.
+        var keyAt = 0;
+        var enterAt = 0;
+        var waiting = false;
+        select.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            if (waiting) {
+              waiting = false;
+              go(select);
+            } else {
+              enterAt = Date.now();
+            }
+          } else if (event.key === 'Escape') {
+            if (waiting) {
+              waiting = false;
+              for (var j = 0; j < select.options.length; j++) select.options[j].selected = select.options[j].defaultSelected;
+            }
+          } else {
+            keyAt = Date.now();
+          }
+        });
         select.addEventListener('change', function () {
+          var now = Date.now();
+          if (now - keyAt < 100 && now - enterAt >= 100) {
+            waiting = !select.options[select.selectedIndex].defaultSelected;
+            return;
+          }
+          waiting = false;
+          go(select);
+        });
+        select.addEventListener('blur', function () {
+          if (!waiting) return;
+          waiting = false;
           go(select);
         });
         selects.push(select);
@@ -324,7 +402,7 @@ export function start(doc, win, src, css, font, where) {
         mounts[i].textContent = '';
         mounts[i].appendChild(control(mounts[i].getAttribute('data-ds-versions') === 'labelled'));
       }
-      if (note && !mounts.length) note.appendChild(control(false));
+      if (note && !mounts.length) (note.querySelector('.ds-vnote__select') || note).appendChild(control(false));
 
       // back from the page a choice opened: the select says where this page is again.
       win.addEventListener('pageshow', function (event) {

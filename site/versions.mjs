@@ -16,22 +16,37 @@
 // site/scripts/place-build.mjs, the checks, the switcher and the versions page
 // read `places`, so which build sits where is a change of that block.
 //
+// every build keeps all of its pages, the versions page too. only the
+// switcher's script and its list belong to no build: see OWN.
+//
 // no imports, and no reading of files: the scripts, the pages and the tests
 // pass the data in. site/versions.test.ts checks every function here.
 
 export const BASE = '/design-system/';
 export const ORIGIN = 'https://nalet.github.io';
 
-/** the page that lists every version, relative to the base. */
+/**
+ * the page that lists every version, inside a build. every build that has it
+ * keeps its own copy, like any other page; the note's "all versions" leads to
+ * the copy in the newest release's place.
+ */
 export const VERSIONS_PAGE = 'get-started/versions/';
 
 /**
- * the switcher's own addresses, relative to the base: its script, its list,
- * and the versions page. they belong to no version. main's build makes them,
- * and they are published once, at the root, so a page of any release loads
- * the script and the list as they are today.
+ * the mark on main's copy of the versions page where it stands in for the
+ * newest release's: a release from before the page existed has none, and the
+ * notes still need the list. it goes when a release that has the page takes
+ * the place.
  */
-export const OWN = ['versions.js', 'versions.json', VERSIONS_PAGE];
+export const STAND_IN = '<!--ds-stand-in-->';
+
+/**
+ * the switcher's own addresses, relative to the base: its script and its
+ * list. they belong to no version. main's build makes them, and they are
+ * published once, at the root, so a page of any release loads the script and
+ * the list as they are today.
+ */
+export const OWN = ['versions.js', 'versions.json'];
 
 /**
  * marks around a piece of a page that names other builds' places on purpose:
@@ -171,21 +186,27 @@ export function relocate(text, { from = '', to, places, base = BASE, origin = OR
   const path = (place) => root + (place ? '/' + bare(place) : '');
   // a slash may be written "\/" inside a script's string or pattern.
   const address = new RegExp(path(from).split('/').map(escapeRe).join('(?:\\\\?/)') + '(?![\\w.~%-])', 'g');
-  const stays = (rel) => {
-    if (to !== '' && rel.startsWith(to)) return true;
-    const at = whereIs(rel, places);
-    if (at && at.prefix !== '') return true;
-    return own.some((o) => rel.startsWith(o) && (o.endsWith('/') || !SEGMENT.test(rel.charAt(o.length))));
-  };
+  // a place counts with or without its last slash: "/design-system/next" is main's start page too.
+  const under = (rel, place) => place !== '' && rel.startsWith(bare(place)) && !SEGMENT.test(rel.charAt(bare(place).length));
+  const cut = places.release.split('{version}').map(escapeRe);
+  const released = new RegExp(`^${cut[0]}\\d+\\.\\d+\\.\\d+[0-9A-Za-z.+-]*${bare(cut[1])}(?![\\w.~%-])`);
+  const stays = (rel) =>
+    under(rel, to) ||
+    released.test(rel) ||
+    under(rel, places.unreleased) ||
+    under(rel, places.newest) ||
+    own.some((o) => rel.startsWith(o) && !SEGMENT.test(rel.charAt(o.length)));
   const move = (piece) =>
     piece.replace(address, (match, offset) => {
+      const escaped = match[0] === '\\';
       const before = piece[offset - 1];
-      if (before !== undefined && INSIDE_URL.test(before)) {
+      // "/\/design-system\//": the slash before an escaped one opens a pattern, it isn't part of a path.
+      const opensPattern = escaped && before === '/' && piece[offset - 2] !== '\\';
+      if (before !== undefined && !opensPattern && INSIDE_URL.test(before)) {
         if (piece.slice(Math.max(0, offset - host.length), offset) !== host) return match;
         const lead = piece[offset - host.length - 1];
         if (lead !== undefined && lead !== ':' && INSIDE_URL.test(lead)) return match;
       }
-      const escaped = match[0] === '\\';
       if (from === '') {
         const raw = piece.slice(offset + match.length, offset + match.length + 200);
         const tail = escaped ? raw.replace(/\\\//g, '/') : raw;
@@ -212,6 +233,20 @@ export function withCanonical(html, href) {
   const tag = `<link rel="canonical" href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`;
   const had = /<link\b(?=[^>]*\brel=["']?canonical\b)[^>]*>/i;
   if (had.test(html)) return html.replace(had, () => tag);
+  if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, () => `${tag}</head>`);
+  return html;
+}
+
+/**
+ * a page that asks search engines not to list it: main's pages are unreleased
+ * work. a page that says so already stays as it is; another word to the
+ * robots is replaced.
+ */
+export function withNoindex(html) {
+  const tag = '<meta name="robots" content="noindex">';
+  const had = /<meta\b(?=[^>]*\bname=["']?robots\b)[^>]*>/i;
+  const has = had.exec(html);
+  if (has) return /\bnoindex\b/i.test(has[0]) ? html : html.replace(had, () => tag);
   if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, () => `${tag}</head>`);
   return html;
 }

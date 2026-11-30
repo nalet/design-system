@@ -127,12 +127,12 @@ background.
 Every release keeps its documentation. `site/versions.json` lists the releases
 and names the places: the newest release is published at the root, `main`
 under `next/`, and every release under `v/<version>/`. A release adds one
-entry at the top of the list: its version, its tag, its date and how it builds
-(`guidelines`). With that entry on `main` and the tag on GitHub, the pages
-workflow builds the tag, the root moves to it, and the release before it stays
-at its own address; nothing else changes. The two can arrive in either order:
-the workflow stops while the tag is missing, and starts again by itself when
-the tag is pushed.
+entry at the top of the list, in the commit that is tagged: its version, its
+tag, its date and how it builds (`guidelines`). With that commit on `main` and
+the tag on GitHub, the pages workflow builds the tag, the root moves to it,
+and the release before it stays at its own address; nothing else changes. The
+two can arrive in either order: the workflow stops while the tag is missing,
+and starts again by itself when the tag is pushed.
 
 Which build sits at which address is `places` in that file, and nowhere else.
 

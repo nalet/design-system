@@ -3,10 +3,9 @@
 // version without a script, and what the version control lists. the places
 // and the releases come from site/versions.json.
 //
-// this page belongs to no version: main's build makes it, and it is published
-// once, at the root (OWN in site/versions.mjs). its tables name the other
-// builds' places on purpose, so they sit between the marks that moving a build
-// leaves alone.
+// every build keeps its own copy, like any other page. its tables name the
+// other builds' places on purpose, so they sit between the marks that moving
+// a build leaves alone (PLACES_START and PLACES_END in site/versions.mjs).
 import Doc from '../../layouts/Doc.astro';
 import versions from '../../../versions.json';
 import { PLACES_END, PLACES_START, placeOf } from '../../../versions.mjs';

@@ -11,6 +11,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tokens/**/*.test.ts', 'site/**/*.test.ts'],
-    exclude: ['**/node_modules/**', 'site/dist/**'],
+    exclude: ['**/node_modules/**', 'site/dist/**', 'site/published/**'],
   },
 });

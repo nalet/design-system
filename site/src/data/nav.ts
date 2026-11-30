@@ -42,6 +42,7 @@ export const SECTIONS: NavSection[] = [
           { title: 'designing with it', href: url('get-started/designing/'), summary: 'How to go from what people need to a finished screen, and what to hand over.' },
           { title: 'developing with it', href: url('get-started/developing/'), summary: 'The React components, the tokens, and installing a release.' },
           { title: 'versioning & changelog', href: url('get-started/versioning/'), summary: 'What a version number promises, and every change so far.' },
+          { title: 'versions', href: url('get-started/versions/'), summary: 'Every release at its own address, and how to switch between them.' },
           { title: 'resources', href: url('get-started/resources/'), summary: 'The repository, the brand files and the React subsite.' },
           { title: 'glossary', href: url('get-started/glossary/'), summary: 'The words these guidelines use, explained in plain language.' },
         ],

@@ -200,6 +200,18 @@ body {
   border-top: 1px solid var(--border);
 }
 
+/* the version: versions.js (site/switcher.mjs) draws the select, with its own style */
+.ds-topbar__version {
+  display: flex;
+  align-items: center;
+  margin-right: var(--s-2);
+}
+
+.ds-menu__version .ds-vs {
+  min-height: 40px;
+  padding: 0 var(--s-2);
+}
+
 @media (max-width: 1023px) {
   .ds-topbar__sections,
   .ds-topbar__aside {

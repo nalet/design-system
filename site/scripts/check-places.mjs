@@ -1,0 +1,152 @@
+// fails when a build of the published docs isn't whole, or leaks into another.
+//
+//   node site/scripts/check-places.mjs           site/published, as site/scripts/place-build.mjs filled it
+//   node site/scripts/check-places.mjs <folder>  another folder filled the same way
+//
+// site/versions.json says which builds there are and where: main's, each
+// release at its own place, and the newest release once more at the root.
+// for each of them:
+//   - its start page exists;
+//   - no file has an address left to move: moving it again changes nothing
+//     (html, css and scripts alike, so a path inside a bundle counts too);
+//   - every href and src of every page stays inside its own place and names a
+//     file that is there. so main's pages link only into main's place, a
+//     release's only into its own, and the root neither into main's nor into
+//     a release's. the ways across are the switcher's script and list, the
+//     versions page, and the pieces of a page that name other places on
+//     purpose (the note across the top); those are checked to lead somewhere;
+//   - every page loads the switcher;
+//   - every page of the newest release at the root has a canonical link to
+//     the same page at the release's own address.
+// and the switcher's script, its list and the versions page are at the root.
+// stdlib only.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { extname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BASE, ORIGIN, OWN, addressOf, copies, placeOf, placesOf, problems, relocate, whereIs, withoutPlaces } from '../versions.mjs';
+
+const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+const DIST = resolve(process.argv[2] ?? join(ROOT, 'site/published'));
+const TEXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.txt', '.xml', '.svg', '.webmanifest']);
+const SKIP = /^(mailto:|tel:|javascript:|data:|blob:)/;
+const CANONICAL = /<link\b(?=[^>]*\brel=["']?canonical\b)[^>]*>/i;
+const SWITCHER = new RegExp(`<script\\b[^>]*\\bsrc="${BASE}${OWN[0].replace('.', '\\.')}"`);
+
+const errors = [];
+const fail = (where, message) => errors.push(`${where}: ${message}`);
+function report(summary) {
+  console.error(errors.map((e) => `  ✗ ${e}`).join('\n'));
+  console.error(`\n${summary}`);
+  process.exit(1);
+}
+
+const data = JSON.parse(readFileSync(join(ROOT, 'site/versions.json'), 'utf8'));
+for (const problem of problems(data)) fail('site/versions.json', problem);
+if (errors.length) report('site/versions.json is wrong.');
+if (!existsSync(DIST)) {
+  console.error(`${DIST} is missing: put the builds in it first (npm run site:place).`);
+  process.exit(1);
+}
+const { places } = data;
+const builds = copies(data);
+
+/** the place a path under the base is in: "v/0.4.0/", "next/", or "" for the root. */
+const placeAt = (rel) => whereIs(rel, places)?.prefix ?? null;
+const isOwn = (rel) => OWN.some((o) => (o.endsWith('/') ? rel.startsWith(o) : rel === o));
+const under = (path) => relative(DIST, path).split(sep).join('/');
+
+function walk(dir, keep, found = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, keep, found);
+    else if (keep(path)) found.push(path);
+  }
+  return found;
+}
+
+/** the file an address is served from, or null. */
+function fileFor(pathname) {
+  if (!pathname.startsWith(BASE)) return null;
+  const rel = decodeURIComponent(pathname.slice(BASE.length));
+  const candidates = rel === '' || rel.endsWith('/') ? [join(DIST, rel, 'index.html')] : [join(DIST, rel), join(DIST, rel, 'index.html')];
+  return candidates.find((c) => existsSync(c) && statSync(c).isFile()) ?? null;
+}
+
+/** every href and src of a page that names this site, as [written, url]. */
+function links(html, pageUrl) {
+  // inline scripts and json can hold strings that look like attributes.
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (s) => (/\ssrc=/.test(s.slice(0, s.indexOf('>'))) ? s.slice(0, s.indexOf('>') + 1) : ''));
+  const found = [];
+  for (const m of markup.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
+    const raw = m[1].replace(/&amp;/g, '&');
+    if (!raw || SKIP.test(raw)) continue;
+    let url = null;
+    try {
+      url = new URL(raw, pageUrl);
+    } catch {
+      // unreadable: counted as a link that leads nowhere.
+    }
+    if (!url || url.origin === ORIGIN) found.push([raw, url]);
+  }
+  return found;
+}
+
+let pageCount = 0;
+let linkCount = 0;
+
+/** one page: its links stay in `place`, and the pieces that name other places lead somewhere. */
+function checkPage(rel, whole, place) {
+  pageCount++;
+  const pageUrl = new URL(addressOf(rel, ''), ORIGIN);
+  for (const [raw, url] of links(withoutPlaces(whole).replace(CANONICAL, ''), pageUrl)) {
+    linkCount++;
+    const to = url && url.pathname.startsWith(BASE) ? url.pathname.slice(BASE.length) : null;
+    if (to === null) fail(rel, `${raw} points outside ${BASE}`);
+    else if (!isOwn(to) && placeAt(to) !== place) fail(rel, `${raw} leaves ${BASE}${place}`);
+    else if (!fileFor(url.pathname)) fail(rel, `no page at ${url.pathname}`);
+  }
+  for (const [raw, url] of links(placesOf(whole), pageUrl)) {
+    linkCount++;
+    if (!url || !fileFor(url.pathname)) fail(rel, `${raw} leads nowhere`);
+  }
+  if (/<head\b/i.test(whole) && !SWITCHER.test(whole)) fail(rel, "doesn't load the version switcher");
+}
+
+for (const build of builds) {
+  const name = `${BASE}${build.place} (${build.version ?? 'main'})`;
+  const dir = join(DIST, build.place);
+  if (!existsSync(join(dir, 'index.html'))) {
+    fail(name, 'its start page is missing');
+    continue;
+  }
+  // the root holds the other places and the switcher's own files: they are not part of its build.
+  for (const file of walk(dir, (path) => placeAt(under(path)) === build.place && !isOwn(under(path).replace(/index\.html$/, '')))) {
+    const rel = under(file);
+    if (!TEXT.has(extname(file)) || rel.startsWith(`${build.place}pagefind/`)) continue;
+    const isPage = file.endsWith('.html');
+    const whole = readFileSync(file, 'utf8');
+    const text = isPage ? withoutPlaces(whole).replace(CANONICAL, '') : whole;
+    if (relocate(text, { to: build.place, places }) !== text) fail(rel, `still has an address outside ${BASE}${build.place}`);
+    if (!isPage) continue;
+    checkPage(rel, whole, build.place);
+    if (build.at === 'newest') {
+      const canonical = /\bhref="([^"]*)"/.exec(CANONICAL.exec(whole)?.[0] ?? '')?.[1];
+      const wanted = ORIGIN + addressOf(rel.slice(build.place.length), placeOf(places, build.version));
+      if (canonical !== wanted) fail(rel, `its canonical link is ${canonical ?? 'missing'}, not ${wanted}`);
+    }
+  }
+}
+
+// ---- the switcher's own files, at the root ----------------------------------
+for (const own of OWN) {
+  const file = join(DIST, own.endsWith('/') ? `${own}index.html` : own);
+  if (!existsSync(file)) fail(`${BASE}${own}`, 'is missing at the root');
+  // the versions page is main's: outside its tables, it links into main's place.
+  else if (file.endsWith('.html')) checkPage(under(file), readFileSync(file, 'utf8'), places.unreleased);
+}
+
+if (errors.length) report(`${errors.length} wrong in ${builds.length} builds.`);
+console.log(
+  `${builds.length} builds (${builds.map((b) => `${BASE}${b.place} is ${b.version ?? 'main'}`).join(', ')}): ` +
+    `${pageCount} pages and ${linkCount} links stay inside their place and resolve.`,
+);

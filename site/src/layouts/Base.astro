@@ -47,6 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/png" sizes="16x16" href={url('icons/nalet_16.png')} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0D1117" />
+    <script is:inline defer src={url('versions.js')}></script>
   </head>
   <body>
     <a class="ds-skip" href="#content">skip to content</a>

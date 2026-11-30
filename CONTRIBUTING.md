@@ -112,10 +112,29 @@ npm run site:dev         # the guidelines site on :4321/design-system/
 npm run storybook        # the react subsite on :6006
 npm run site:build       # the guidelines site, static, into site/dist/
 npm run site:check       # every internal link in the built site resolves
+npm run site:place -- unreleased --out site/published
+                         # that build, moved to its place in the published folder
+npm run site:place -- 0.4.0 --checkout ../v0.4.0 --out site/published
+                         # a release, built from a checkout of its tag, in its place
+npm run site:check-places     # every build in site/published is whole and stays in its place
 ```
 
 Previews render on the dark canvas with the brand fonts. Do not add a light
 background.
+
+## a release and its documentation
+
+Every release keeps its documentation. `site/versions.json` lists the releases
+and names the places: the newest release is published at the root, `main`
+under `next/`, and every release under `v/<version>/`. A release adds one
+entry at the top of the list: its version, its tag, its date and how it builds
+(`guidelines`). With that entry on `main` and the tag on GitHub, the pages
+workflow builds the tag, the root moves to it, and the release before it stays
+at its own address; nothing else changes. The two can arrive in either order:
+the workflow stops while the tag is missing, and starts again by itself when
+the tag is pushed.
+
+Which build sits at which address is `places` in that file, and nowhere else.
 
 ## commits
 

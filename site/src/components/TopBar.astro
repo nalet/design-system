@@ -1,8 +1,10 @@
 ---
-// the top bar: the lockup home, the six sections, the react subsite and the repo.
+// the top bar: the lockup home, the six sections, the version, the react
+// subsite and the repo. the version is a link to the versions page until
+// versions.js (site/switcher.mjs) puts a select in its place.
 import { Lockup } from '../../../src';
 import { SECTIONS, sectionOf } from '../data/nav';
-import { url, REACT, REPO } from '../data/site';
+import { url, REACT, REPO, VERSIONS } from '../data/site';
 
 const current = sectionOf(Astro.url.pathname);
 const extras = [
@@ -28,6 +30,9 @@ const extras = [
       </ul>
     </nav>
     <ul class="ds-topbar__aside">
+      <li class="ds-topbar__version" data-ds-versions>
+        <a class="ds-toplink" href={VERSIONS}>versions</a>
+      </li>
       {extras.map((x) => (
         <li>
           <a
@@ -53,6 +58,9 @@ const extras = [
           </ul>
           <hr />
           <ul>
+            <li class="ds-menu__version" data-ds-versions="labelled">
+              <a href={VERSIONS}>versions</a>
+            </li>
             {extras.map((x) => (
               <li>
                 <a href={x.href}>{x.title}</a>

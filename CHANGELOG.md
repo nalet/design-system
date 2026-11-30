@@ -134,6 +134,19 @@ size.
   menu, avatar, rail, tab bar, progress bar, slider, stepper.
 - React: “the page's language” and “touch screens and tvs” in the setup, and a
   page for `Language`.
+- **Every release keeps its guidance.** The documentation of a release stays
+  readable as it was on the day it came out, at an address of its own:
+  `/design-system/v/0.4.0/`, and `/design-system/v/0.3.0/` and
+  `/design-system/v/0.2.0/` for the Storybook that was the whole site then.
+  The site's main address now shows the newest release and moves on with each
+  one, so what it describes can be installed. The unreleased work on `main` is
+  at `/design-system/next/` and says so; a page that is new since the newest
+  release is there until it is released. The version control at the top of
+  every page opens the page you are reading in another version, or that
+  version's start page when it has no such page, and a line across the top
+  says which version a page belongs to.
+  [Versions](https://nalet.github.io/design-system/get-started/versions/)
+  lists every version as plain links.
 
 ## 0.4.0 — 2026-11-06
 

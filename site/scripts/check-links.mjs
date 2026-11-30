@@ -18,17 +18,25 @@
 //   - every entry the react subsite had on 2026-10-18, resolved the way its
 //     index.html and iframe.html resolve a renamed one, and the redirect
 //     script in both of them.
+// this checks main's build where it was built, before it is moved to its place
+// (site/versions.json). a link to another build's place, as the versions page
+// has them, can't be followed here: site/scripts/check-places.mjs checks it
+// once every build is in place.
 // stdlib only.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOVED, REACT_RENAMED, RENAMED, STORIES_STAY, reactRedirectScript, resolveOld, resolveRenamedEntry } from '../redirects.mjs';
+import { whereIs } from '../versions.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const DIST = join(ROOT, 'site/dist');
 const BASE = '/design-system/';
 const ORIGIN = 'https://nalet.github.io';
 const NO_REACT = process.argv.includes('--no-react');
+const { places } = JSON.parse(readFileSync(join(ROOT, 'site/versions.json'), 'utf8'));
+/** whether a path under the base names another build's place: a release's, or the one main moves to. */
+const elsewhere = (rel) => (whereIs(rel, places)?.prefix ?? '') !== '';
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -94,6 +102,7 @@ function fileFor(pathname) {
 /** check one internal url (absolute path, query and hash). */
 function checkUrl(where, url) {
   const { pathname, search, hash } = url;
+  if (pathname.startsWith(BASE) && elsewhere(pathname.slice(BASE.length))) return;
   if (pathname === BASE + 'react/' || pathname === BASE + 'react/index.html' || pathname === BASE + 'react/iframe.html') {
     if (search) checkReactQuery(where, search);
     if (!reactIds) return;

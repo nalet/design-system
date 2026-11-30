@@ -3,7 +3,7 @@
 import Doc from '../../layouts/Doc.astro';
 import Term from '../../components/Term.astro';
 import { Content as Changelog, getHeadings } from '../../../../CHANGELOG.md';
-import { url } from '../../data/site';
+import { url, RELEASE, VERSIONS } from '../../data/site';
 
 const headings = [
   { depth: 2, slug: 'versioning', text: 'versioning' },
@@ -30,10 +30,18 @@ const headings = [
       <strong>One release per version.</strong> Tagging a version, such as v0.3.1, builds the library and attaches the
       packed package to a release on GitHub. Apps install it from that address; see <a href={url('develop/react/')}>React</a>.
     </li>
-    <li>
-      <strong>This site follows the latest code.</strong> It is rebuilt from the main branch after every change, so it can
-      describe changes that aren't in a release yet. The version in its code samples is the latest release.
-    </li>
+    {RELEASE ? (
+      <li>
+        <strong>These pages are version {RELEASE}.</strong> They stay as they were on the day of the release. The other
+        releases and the unreleased work are on <a href={VERSIONS}>versions</a>.
+      </li>
+    ) : (
+      <li>
+        <strong>This site follows the latest code.</strong> It is rebuilt from the main branch after every change, so it
+        can describe changes that aren't in a release yet. The version in its code samples is the latest release. Every
+        release keeps its own copy of the guidance; they are listed on <a href={VERSIONS}>versions</a>.
+      </li>
+    )}
   </ul>
   <p>Below is the <Term id="changelog">changelog</Term> file from the repository, shown as it is.</p>
   <Changelog />

@@ -1,0 +1,104 @@
+---
+// every version of the documentation as plain links: the way to another
+// version without a script, and what the version control lists. the places
+// and the releases come from site/versions.json.
+//
+// this page belongs to no version: main's build makes it, and it is published
+// once, at the root (OWN in site/versions.mjs). its tables name the other
+// builds' places on purpose, so they sit between the marks that moving a build
+// leaves alone.
+import Doc from '../../layouts/Doc.astro';
+import versions from '../../../versions.json';
+import { PLACES_END, PLACES_START, placeOf } from '../../../versions.mjs';
+import { url } from '../../data/site';
+
+const { places, versions: releases } = versions;
+const [newest] = releases;
+const at = (place: string) => url(place);
+const holds: Record<string, string> = {
+  guidelines: 'The guidelines and the React subsite',
+  storybook: 'The Storybook, which was the whole site then',
+};
+const headings = [
+  { depth: 2, slug: 'three-kinds-of-address', text: 'three kinds of address' },
+  { depth: 2, slug: 'every-release', text: 'every release' },
+  { depth: 2, slug: 'switching', text: 'switching' },
+];
+---
+<Doc
+  frontmatter={{
+    title: 'versions',
+    description: 'Every release of the nalet design system keeps its guidance at its own address: the list of them, the address that always shows the newest, and how to switch.',
+  }}
+  headings={headings}
+>
+  <h1>versions</h1>
+  <p>
+    Every release keeps its guidance as it was on the day it came out, at an address of its own. So a link you saved
+    still shows what you read, and an app on an older release can look up the rules it was built with.
+  </p>
+  <h2 id="three-kinds-of-address">three kinds of address</h2>
+  <Fragment set:html={PLACES_START} />
+  <div class="ds-table-frame">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">address</th>
+          <th scope="col">what it shows</th>
+          <th scope="col">use it for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href={at(places.newest)}><code>{at(places.newest)}</code></a></td>
+          <td>The newest release, today {newest.version}. The address stays the same when the next release comes out.</td>
+          <td>A link that should keep up with the releases</td>
+        </tr>
+        <tr>
+          <td><a href={at(places.unreleased)}><code>{at(places.unreleased)}</code></a></td>
+          <td>The unreleased work: the main branch, rebuilt after every change. It can describe things that aren't in a release yet.</td>
+          <td>Seeing what comes next</td>
+        </tr>
+        <tr>
+          <td><a href={at(placeOf(places, newest.version))}><code>{at(placeOf(places, newest.version))}</code></a></td>
+          <td>One release, here {newest.version}. It never changes.</td>
+          <td>A link that should keep showing what you read</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <Fragment set:html={PLACES_END} />
+  <h2 id="every-release">every release</h2>
+  <Fragment set:html={PLACES_START} />
+  <div class="ds-table-frame">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">version</th>
+          <th scope="col">released</th>
+          <th scope="col">what it holds</th>
+        </tr>
+      </thead>
+      <tbody>
+        {releases.map((r) => (
+          <tr>
+            <td>
+              <a href={at(placeOf(places, r.version))}>{r.version}</a>
+              {r === newest && ', the newest release'}
+            </td>
+            <td>{r.released}</td>
+            <td>{holds[r.kind]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <Fragment set:html={PLACES_END} />
+  <p>What changed in each is on <a href={url('get-started/versioning/')}>versioning & changelog</a>.</p>
+  <h2 id="switching">switching</h2>
+  <p>
+    The version control, in the top bar or in the line across the top of a page, opens the page you are reading in the
+    version you choose, or that version's start page when it has no such page. That line also says which version a page
+    belongs to.
+  </p>
+</Doc>

@@ -44,6 +44,8 @@
     "site:build": "ASTRO_TELEMETRY_DISABLED=1 astro build --root site && pagefind --site site/dist --output-subdir pagefind",
     "site:react": "STORYBOOK_BASE_PATH=/design-system/react/ storybook build --quiet --output-dir site/dist/react",
     "site:check": "node site/scripts/check-links.mjs",
+    "site:place": "node site/scripts/place-build.mjs",
+    "site:check-places": "node site/scripts/check-places.mjs",
     "site:preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --root site"
   },
   "peerDependencies": {

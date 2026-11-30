@@ -28,6 +28,15 @@ size.
   the top bar, and a tab bar at the foot of a phone held upright. The current
   view is blue with a bar on its edge. On a TV the rail holds the frame and
   opens with the views' names while the focus is in it.
+- **Spaces bar** (`SpacesBar`). The spaces of a portal's home page as words
+  in a bar under the top bar: links in a navigation landmark named “spaces”,
+  each a tab stop of its own, the current one brighter with a blue line over
+  the bar's rule. The bar measures its own width, and under 600 the spaces
+  share it; on a touch screen each is at least 48 × 48. With fewer than two
+  spaces it renders nothing. It does not decide who may open a space, hide,
+  sort or count anything, stick while the page scrolls, or draw a space's page
+  or the search across the spaces: those are the app's. Its guidance is the
+  spaces bar's own page and the spaces pattern, which shows it live.
 - **Progress bar, slider and stepper** (`ProgressBar`, `Slider`, `Stepper`).
   How far work of a known size has come, with its value in words and the ways
   to pause, stop and try again; a value in a range, on the browser's own range

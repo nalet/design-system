@@ -184,6 +184,10 @@ export interface Words {
   };
   sheet: Record<string, never>;
   slider: Record<string, never>;
+  spacesBar: {
+    /** The name of the landmark that holds a home page's spaces. */
+    spaces: string;
+  };
   stepper: {
     /** The minus button's name, where the app gives none. */
     minus: string;
@@ -326,6 +330,9 @@ export const english: Words = {
   },
   sheet: {},
   slider: {},
+  spacesBar: {
+    spaces: 'spaces',
+  },
   stepper: {
     minus: 'less',
     plus: 'more',
@@ -456,6 +463,9 @@ export const german: Words = {
   },
   sheet: {},
   slider: {},
+  spacesBar: {
+    spaces: 'bereiche',
+  },
   stepper: {
     minus: 'weniger',
     plus: 'mehr',

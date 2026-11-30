@@ -3,11 +3,16 @@ layout: ../../layouts/Doc.astro
 title: spaces
 description: The portal's home page in a few spaces — a bar of them under the top bar, each space a page with the tiles of one kind of work and an address of its own — and the one search finding tiles in all of them.
 draft: true
+draftNote: "This page is a proposal. Its bar of spaces is now built, as the spaces bar, and the page shows it live: under the top bar, with two, three and five spaces, on a phone, and while the search holds words. A space's page, the search across the spaces and what changes in home & tiles are still to be accepted, and a portal builds them itself."
 ---
 import { Kbd } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
-import { DoDont, Do, Dont } from '@site/blocks';
+import { DoDont, Do, Dont, Example } from '@site/blocks';
+import {
+  Playground as SpacesBarLive, TwoSpaces as TwoSpacesLive, FiveSpaces as FiveSpacesLive, Narrow as NarrowLive,
+  OnATouchScreen as PhoneUprightLive, OnAPhoneHeldSideways as PhoneSidewaysLive, NoneCurrent as SearchingLive,
+} from '@site/examples/spaces-bar';
 import {
   SpacesOverview, OneKindOrSeveral, AddonJoinsSpaceDo, AddonOwnSpaceDont, SpacesAnatomy, CurrentLineDo, ColourOnlyDont,
   AddressPerSpace, WhoSeesWhich, HiddenDo, FadedDont, SearchAcrossSpaces, SearchEverySpaceDo, SearchOneSpaceDont,
@@ -23,7 +28,7 @@ When different people do different kinds of work in a <Term id="portal">portal</
   <figcaption>A home page in three spaces, apps, manage and settings, in a bar under the top bar. It opens on apps: the current space, brighter, with a blue line under it. Under the bar come the space's title and its tiles.</figcaption>
 </figure>
 
-The bar of spaces is planned; the drawings on this page show the idea. The top bar over it is built. Inside a space, the tiles and the tile groups are the real components of [home & tiles](/design-system/patterns/home-and-tiles/).
+The bar of spaces is a component, the <C slug="spaces-bar" />, and so is the <C slug="top-bar">top bar</C> over it. The examples of the bar on this page are live, and the drawings show what is around it: who sees which space, a space's page, and the search. Inside a space, the tiles and the tile groups are the real components of [home & tiles](/design-system/patterns/home-and-tiles/). The page under the bar, and the search across the spaces, are the portal's to build; [today](#accessibility) lists them.
 
 ## spaces or one page
 
@@ -65,6 +70,12 @@ Splitting a home page into pages has a cost: people have to know which page an a
 </DoDont>
 
 ## the bar
+
+<Example label="the top bar and the bar of spaces, live: press a space, or type in the search">
+  <SpacesBarLive client:load />
+</Example>
+
+The example is the top of the home page itself: the top bar, and right under it the bar of spaces, over a placeholder for the space's page. The drawing names its parts:
 
 <figure class="ds-figure">
   <SpacesAnatomy />
@@ -112,6 +123,12 @@ People see only the spaces they may use, just as they see only the groups and th
   <figcaption>One home page, three people. Someone who may change the platform sees all three spaces, and someone who looks after the content sees two. Someone who only uses the apps sees no bar: their home page is the apps space.</figcaption>
 </figure>
 
+The bar lists the spaces it is given, and with fewer than two it isn't there. For someone who may open apps and manage, it is this one:
+
+<Example label="the bar of someone who may open two spaces, live">
+  <TwoSpacesLive client:visible />
+</Example>
+
 <DoDont>
   <Do caption="Only the spaces this person may open, apps and manage.">
     <HiddenDo />
@@ -135,6 +152,12 @@ The search in the top bar finds tiles in every space, not only in the one in vie
   <figcaption>Typing “log” in the manage space. The matching tiles of every space take the page's place, under their spaces' names: catalog in manage, logs in settings. Apps has no match, so it steps aside, and no space is current until the search is cleared.</figcaption>
 </figure>
 
+The bar while the search holds a word, with no current space. Pressing a space clears the search and opens that space:
+
+<Example label="the bar of spaces while the search holds a word, live: no space is current">
+  <SearchingLive client:visible />
+</Example>
+
 <DoDont>
   <Do caption="The search finds catalog in manage and logs in settings, each under its space's name.">
     <SearchEverySpaceDo />
@@ -151,6 +174,16 @@ On a phone, the spaces share the bar's width, and five of them fit across it wit
 - **At 390 pixels**, the width of a phone held upright that every screen works at ([layout](/design-system/foundations/layout/#phone-width)), each of five spaces gets 78 pixels. A name of eight letters, such as “settings”, takes 62 of them in the 13-pixel monospace face, and leaves room on each side.
 - **At 320 pixels**, which is what a 1280-pixel window becomes at 400% zoom, each gets 64, and eight letters still fit, without scrolling sideways. That is why a name has eight letters at most, and the bar five spaces.
 - **A sixth space, or a longer name, no longer fits.** The row would run past the edge, and the last spaces would be out of sight until people scroll it sideways, like the row of tabs in [app navigation](/design-system/patterns/app-navigation/#how-it-behaves).
+
+Five spaces in a wide bar, and in one as wide as a phone held upright:
+
+<Example label="five spaces in a wide bar, live">
+  <FiveSpacesLive client:visible />
+</Example>
+
+<Example label="five spaces sharing a bar 390 pixels wide, live">
+  <NarrowLive client:load />
+</Example>
 
 <DoDont>
   <Do caption="Five spaces, each one short word, share the phone's width: every name is whole, and each is one press away.">
@@ -174,11 +207,19 @@ On a phone, the spaces share the bar's width, and five of them fit across it wit
 - **Each space gets an equal share of the width**, at least 48 pixels high: on a touch screen, everything that can be touched answers in 48 ([layout](/design-system/foundations/layout/#on-a-touch-screen)).
 - **The tiles reflow** into fewer, wider columns, one on most phones, as tile groups do ([home & tiles](/design-system/patterns/home-and-tiles/#tile-groups)).
 
+<Example label="the bar of spaces on a phone held upright, a touch screen, live">
+  <PhoneUprightLive client:load />
+</Example>
+
 ### held sideways
 
 - **The spaces sit at their own width, from the left**, as on a computer: a phone held sideways is wider than five spaces need. They keep the touch height.
 - **The bar stays under the top bar**, and the tiles take more columns.
 - **Turning the phone keeps people's place**: the same space, the search as it was, and the page scrolled where it was.
+
+<Example label="the bar of spaces on a phone held sideways, a touch screen, live">
+  <PhoneSidewaysLive client:load />
+</Example>
 
 ### words at the top, not a tab bar
 
@@ -195,7 +236,7 @@ On a phone too, the spaces are words at the top, not a <Term id="tab-bar">tab ba
 
 ## a part of the shell, not tabs
 
-The bar of spaces looks like a row of <C slug="tabs" />: names in monospace and lowercase, over a thin line, with a blue line under the current one. But it isn't the tabs component. It belongs to the <Term id="shell">shell</Term>, like the top bar.
+The bar of spaces looks like a row of <C slug="tabs" />: names in monospace and lowercase, over a thin line, with a blue line under the current one. But it isn't the tabs component: it is a component of its own, the <C slug="spaces-bar" />. It belongs to the <Term id="shell">shell</Term>, like the top bar.
 
 - **Tabs switch between the parts of one thing, in place.** They have no addresses, the row is one <Term id="tab-stop">tab stop</Term>, and the arrow keys select as they move. The spaces are pages, each with its own address, so the bar is a row of links in a navigation <Term id="landmark">landmark</Term>, and each space is a tab stop of its own.
 - **It isn't in the top bar.** The top bar only holds what every screen shares ([top bar](/design-system/patterns/top-bar/#what-doesnt-go-in-it)), and the spaces belong to the home page.
@@ -253,7 +294,7 @@ The [top bar](/design-system/patterns/top-bar/) changes in one place: on the hom
 
 ## accessibility
 
-Planned, together with the bar:
+The bar brings its own part of this: the landmark and its name, the links, the current page, the contrast and the touch size. The rest is the portal's.
 
 - **Landmarks.** The top bar is the page's header landmark, as on every screen. The bar of spaces is a navigation landmark of its own, named “spaces”, between the header and the page's main landmark, so <Term id="screen-reader">screen reader</Term> users can jump to it.
 - **Each space is a link**, named by its word. The current space is marked as the current page, so a screen reader says “manage, current page”. While the search holds words, no space is.
@@ -263,6 +304,16 @@ Planned, together with the bar:
 - **Contrast.** The grey of the names and the blue of the line are tested at 4.5:1 on every background, like text, above the 3:1 a mark that carries meaning needs (WCAG 1.4.11); see [colour](/design-system/styles/colour/#contrast).
 - **Touch.** On a touch screen, each space is at least 48 by 48 pixels, Android's smallest touch target, and twice WCAG's 24 (2.5.8).
 - **Zoom.** At 400% zoom, five spaces still fit across without scrolling sideways, as WCAG 1.4.10 asks of a page at 320 pixels.
+
+Today:
+
+- The portal decides which spaces a person may open, and gives the bar only those, in the platform's order.
+- The portal draws a space's page: the space's name as its main heading, and its tiles.
+- A space whose tiles are all of one kind still shows a group's title, because a tile group always has one.
+- The portal's router gives each space its address, opens the first space where an address can't be opened, and sets the window's title.
+- The portal's search finds the tiles of every space and shows them under the spaces' names, and while it holds words it tells the bar that no space is current.
+- The portal keeps the bar in view with the top bar while the page scrolls, because neither bar sticks by itself.
+- A portal that loads a new page for each space puts the focus back on the space's link itself.
 
 ## the words
 
@@ -275,6 +326,7 @@ Planned, together with the bar:
 
 ## related
 
+- <C slug="spaces-bar">Spaces bar</C>: the component, with its states and its specs.
 - [Home & tiles](/design-system/patterns/home-and-tiles/): the tiles and tile groups inside a space, and the home page of one page that spaces grow from.
 - [Top bar](/design-system/patterns/top-bar/): the bar above the spaces, and its one search.
 - [App navigation](/design-system/patterns/app-navigation/): an app's own views, under the top bar once an app is open.
@@ -285,21 +337,22 @@ Planned, together with the bar:
 
 ## specs
 
-Planned. The values the drawings use, and where they come from:
+The values the bar is built with, and where they come from. The rows for a space's page and for the search say what a portal builds on top of it:
 
 | part | spec |
 | --- | --- |
 | Spaces | Two to five, in the platform's order; with one, no bar. Each named in one word of eight letters at most |
-| Bar | Under the top bar, across the whole width, on the page's background, with the 1px `--border` rule of a row of tabs along its foot. It stays in view with the top bar |
+| Bar | Under the top bar, across the whole width, on the page's background, with the 1px `--border` rule of a row of tabs along its foot. It stays in view with the top bar: the portal makes the two stick, because neither bar positions itself |
 | Space | A link: JetBrains Mono 500, 13px, lowercase, `--fg-muted`, with 8px 12px of padding, as a tab: 35px high. On a touch screen, at least 48 × 48px, the touch size of [layout](/design-system/foundations/layout/#touch-and-tv-sizes) |
 | Under the pointer | `--fg` |
 | Current space | `--fg`, with a 2px `--cloud-blue` line under it that lies over the bar's rule, as a tab's underline; `aria-current="page"` |
 | Focus | A 2px `--focus-ring` outline inside the link (`outline-offset: -2px`), as on a tab |
-| Width | 600px wide and more: each space as wide as its name and padding, from the left, the first name in line with the page's title. Under 600px: an equal share of the bar's width each, the name centred. 600 is where Android's compact width ends; [consumer navigation](/design-system/patterns/consumer-navigation/#a-phone-stays-a-phone) draws its line there too, on the screen's short side |
+| Width | 600px wide and more: each space as wide as its name and padding, from the left, the first name in line with the page's title: 16px from the bar's edge, or the page's own side padding, given as `--nc-spacesbar-inset`. Under 600px: an equal share of the bar's width each, the name centred. 600 is where Android's compact width ends; [consumer navigation](/design-system/patterns/consumer-navigation/#a-phone-stays-a-phone) draws its line there too, on the screen's short side |
 | Fit | Measured in this site's JetBrains Mono: 7.8px a letter at 13px, so eight letters take 62.4px. Five shares are 78px at 390px and 64px at 320px. At 320px, two names of eight letters side by side keep only 1.6px between them, so with five spaces most names should be shorter |
 | Page | The space's name as its `h1`, in the style of the home page's title; its tiles and tile groups as on [home & tiles](/design-system/patterns/home-and-tiles/#specs). A space of one kind lays its tiles out as a tile group without a title; today a tile group always has one |
 | While searching | The matching tiles of every space, under the spaces' names as headings at a group title's level, in the spaces' order; no space has `aria-current` |
 | Motion | The current mark changes at once, in place; the names' colour changes in 120ms `ease`, as a tab's |
 
-- **In code.** A `<nav aria-label="spaces">` with a list of links, after the top bar's `<header>` and before `<main>`. The current space's link has `aria-current="page"`. Every space has its own path; the home page's path opens the first space the person may open, and so does a path they can't open. The document's `<title>` starts with the space's name.
+- **In code.** The <C slug="spaces-bar" /> is the `<nav aria-label="spaces">` with its list of links: place it after the top bar's `<header>` and before `<main>`, and it renders nothing for fewer than two spaces. The current space's link has `aria-current="page"`. The rest is the portal's: every space has its own path; the home page's path opens the first space the person may open, and so does a path they can't open. The document's `<title>` starts with the space's name.
+- **Its own width.** The bar measures itself, as the top bar does: under 600px of its own width the spaces share it, whatever the window's width.
 - **Sources.** WCAG 2.2: 1.4.1 use of colour, 1.4.10 reflow, 1.4.11 non-text contrast, 2.4.2 page titled, 2.5.8 target size. WAI-ARIA 1.2: `aria-current`. Android: window size classes (compact is under 600 dp wide) and touch targets of 48 dp.

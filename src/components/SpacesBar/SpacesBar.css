@@ -1,0 +1,114 @@
+/* spaces bar — the spaces of a portal's home page as words in a bar under the
+   top bar. it borrows the look of a row of tabs: names in monospace over a
+   thin rule, the current one brighter, with a blue line that lies over the
+   rule. each space is a link.
+   - a bar 600 wide or more, and one that hasn't measured itself: each space as
+     wide as its name and padding, from the left.
+   - a narrower bar (.nc-spacesbar--narrow): each space an equal share of the
+     bar's width, its name in the middle.
+   - on a screen made for touch: every space at least 48 by 48. */
+
+.nc-spacesbar {
+  box-sizing: border-box;
+  /* in a column that has a fixed height, the bar keeps its own. */
+  flex: none;
+  inline-size: 100%;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+/* the first name starts where the page's title does: --nc-spacesbar-inset from
+   the bar's edge, the page's own side padding (16 unless the app says another).
+   a space's padding is part of that room. names that have no room on one line
+   go on to a second one: nothing is cut off. */
+.nc-spacesbar__list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0 calc(var(--nc-spacesbar-inset, var(--s-4)) - var(--s-3));
+  list-style: none;
+}
+
+.nc-spacesbar__cell {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* a space: 35 high, as a tab. its last 2 are the room of the current line,
+   the lower of which lies over the bar's rule. */
+.nc-spacesbar__space {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.1875rem;
+  margin-bottom: -1px;
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 2px solid transparent;
+  color: var(--fg-muted);
+  font-family: var(--ff-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  text-transform: lowercase;
+  white-space: nowrap;
+  transition: color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* one item whose text flows inline, so a name inside it (KeepCase) keeps its place. */
+.nc-spacesbar__name {
+  display: block;
+}
+
+.nc-spacesbar__space:hover {
+  color: var(--fg);
+}
+
+/* the current space: brighter, with its line. the line comes at once: only the
+   names' colour takes its 120ms. */
+.nc-spacesbar__space--current {
+  border-bottom-color: var(--cloud-blue);
+  color: var(--fg);
+}
+
+/* the focus rule names the bar too, so a page's own rule for its links doesn't move the outline. */
+.nc-spacesbar .nc-spacesbar__space:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ---- a narrow bar: the spaces share its width -------------------------------- */
+
+.nc-spacesbar--narrow .nc-spacesbar__list {
+  flex-wrap: nowrap;
+  padding: 0;
+}
+
+.nc-spacesbar--narrow .nc-spacesbar__cell {
+  flex: 1 1 0;
+}
+
+/* the whole share is the name's: five names of eight letters fit across 320. */
+.nc-spacesbar--narrow .nc-spacesbar__space {
+  min-inline-size: 0;
+  padding-inline: 0;
+}
+
+/* ---- a screen made for touch ------------------------------------------------- */
+
+[data-nc-screen='touch'] .nc-spacesbar__space {
+  min-inline-size: 3rem;
+  min-block-size: 3rem;
+}
+
+/* no pointer: a space that was pressed doesn't stay bright. */
+[data-nc-screen='touch'] .nc-spacesbar__space:hover {
+  color: var(--fg-muted);
+}
+
+[data-nc-screen='touch'] .nc-spacesbar__space--current:hover {
+  color: var(--fg);
+}

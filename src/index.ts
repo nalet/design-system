@@ -184,6 +184,10 @@ export type { TopBarProps, TopBarSearch, TopBarResult, TopBarResultGroup } from 
 export { UserMenu } from './components/UserMenu/UserMenu';
 export type { UserMenuProps, UserMenuItem } from './components/UserMenu/UserMenu';
 
+// patterns — the spaces of a home page, in a bar under the top bar
+export { SpacesBar } from './components/SpacesBar/SpacesBar';
+export type { SpacesBarProps, SpacesBarItem } from './components/SpacesBar/SpacesBar';
+
 // patterns — the worklist page layout
 export { Worklist } from './patterns/Worklist/Worklist';
 export type { WorklistProps } from './patterns/Worklist/Worklist';

@@ -1,0 +1,165 @@
+---
+layout: ../../layouts/Doc.astro
+title: spaces bar
+description: The spaces of a portal's home page as words in a bar under the top bar, each one a link to its own page. The current space is brighter, with a blue line under it.
+component: spaces-bar
+draft: true
+draftNote: "This page is new, and so is the component: the spaces bar is built as the spaces pattern describes its bar."
+---
+import { Kbd } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import Term from '@site/components/Term.astro';
+import { Example } from '@site/blocks';
+import { Playground, TwoSpaces, FiveSpaces, Narrow, OnATouchScreen, OnAPhoneHeldSideways, NoneCurrent } from '@site/examples/spaces-bar';
+
+# spaces bar
+
+A spaces bar lists the <Term id="space">spaces</Term> of a <Term id="portal">portal</Term>'s <Term id="home">home page</Term> as words, in a bar right under the <Term id="top-bar">top bar</Term>: apps, manage, settings. Each space is a link to its own page. The current space is brighter than the others, with a blue line under it.
+
+Why a home page comes in spaces, which spaces it has and who sees which of them is on [spaces](/design-system/patterns/spaces/). This page describes the component.
+
+<Example label="a spaces bar under the top bar, live: press a space, or type in the search">
+  <Playground client:load />
+</Example>
+
+The page under the bar is a placeholder in these examples: the bar draws only itself.
+
+## when to use
+
+- Once, on the home page of a portal whose home page comes in spaces, right under the top bar.
+- For people who may open two spaces or more. Someone who may open only one sees no bar, and the component draws none.
+- With up to five spaces, each named in one short word.
+
+## when to use something else
+
+- **For the parts of one thing, on one page.** Use <C slug="tabs" />. Tabs switch in place and have no addresses; the spaces are pages.
+- **For an app's own views.** They are in the app's [navigation](/design-system/patterns/app-navigation/), which takes the bar's place under the top bar once an app is open.
+- **For the views of a product for consumers.** Use a <C slug="rail" /> and a <C slug="tab-bar" />, which show a few views as icons.
+- **For a home page of one page.** It needs no bar; see [home & tiles](/design-system/patterns/home-and-tiles/).
+
+## anatomy
+
+1. **The bar**, as wide as the screen, on the page's background, with a thin line along its foot.
+2. **A space**: its name, in monospace and lowercase. Each one is a link to its page.
+3. **The current space.** Its name is brighter, and a blue line lies under it, over the bar's own line, the way a row of tabs marks its selected tab.
+
+The bar belongs under the top bar, with nothing between the two, and above the space's page. The first name starts where the page's title does.
+
+## variants and states
+
+| state | looks |
+| --- | --- |
+| At rest | The name in grey |
+| Under the pointer | The name brightens. A screen made for touch has no pointer, so there nothing changes |
+| Current | The name in the brightest text colour, with a blue line under it |
+| Focused | An outline inside the space, when a keyboard brings <Term id="focus">focus</Term> to it |
+
+### two to five spaces
+
+The bar lists the spaces a person may open. Someone who may open two of three sees those two, in the same order:
+
+<Example label="a spaces bar with two spaces, live">
+  <TwoSpaces client:load />
+</Example>
+
+With one space, there is no bar: a bar of one offers no choice, and it would take a row from the tiles. Five are the most a bar holds:
+
+<Example label="a spaces bar with five spaces, live">
+  <FiveSpaces client:load />
+</Example>
+
+### a narrow bar
+
+The bar measures its own width, as the top bar does. At 600 pixels and more, each space is as wide as its name, from the left. When the bar is narrower, as on a phone held upright, the spaces share its width in equal parts, each name in the middle of its share. Five names of eight letters still fit across 320 pixels; see [up to five](/design-system/patterns/spaces/#up-to-five-so-a-phone-fits-them).
+
+<Example label="a narrow spaces bar with five spaces, live">
+  <Narrow client:load />
+</Example>
+
+### no current space
+
+While the search in the top bar holds words, the page shows tiles from every space, so no space is current. The bar stays where it is, and pressing a space opens it.
+
+<Example label="a spaces bar with no current space, while the search holds a word, live">
+  <NoneCurrent client:load />
+</Example>
+
+### on a touch screen
+
+On a screen made for touch, every space is at least 48 pixels high and 48 wide; see [layout](/design-system/foundations/layout/#touch-and-tv-sizes). A phone held upright is narrow, so the spaces share the width:
+
+<Example label="a spaces bar on a phone held upright, a touch screen, live">
+  <OnATouchScreen client:load />
+</Example>
+
+Held sideways, the phone is wider than the spaces need. Each is as wide as its name again, and keeps the touch height:
+
+<Example label="a spaces bar on a phone held sideways, a touch screen, live">
+  <OnAPhoneHeldSideways client:load />
+</Example>
+
+## behaviour
+
+- **A space is a link.** A press opens its page, and it opens in a new tab the way any link does. A portal that changes the page under the bar without loading takes the press over; the address still changes with the space.
+- **Pressing the current space** is passed on as well, so the portal can go back to the top of the space.
+- **Each space is a <Term id="tab-stop">tab stop</Term> of its own.** <Kbd>tab</Kbd> moves through the spaces one at a time, then on to the page, and <Kbd>enter</Kbd> opens the one that has the focus. The arrow keys do nothing in the bar: it is a row of links, not a row of tabs.
+- **The current mark changes at once**, in place. Nothing slides from one space to the next; only the names' colour takes a moment to change.
+- **The bar shows the spaces it is given**, in the order it is given them. The portal passes the spaces this person may open; the bar doesn't hide, sort or count anything.
+- **With fewer than two spaces, there is no bar.** The portal can always place the component: it draws nothing until a person may open a second space.
+- **The bar stays where the screen puts it.** A portal that keeps it in view with the top bar while the page scrolls makes the two stick itself, as with the top bar alone.
+
+The keyboard map is on the bar's [React page](/design-system/react/?path=/docs/components-navigation-spaces-bar--docs).
+
+## accessibility
+
+- **A landmark.** The bar is a navigation <Term id="landmark">landmark</Term> named “spaces”, which <Term id="screen-reader">screen reader</Term> users can jump to. Placed after the top bar and before the page, it is read and reached in that order.
+- **Each space is a link**, named by its word.
+- **The current space is told, not only drawn.** A screen reader hears “manage, current page”. While no space is current, none is told as current.
+- **Never by colour alone.** The current space has its line as well as its brighter name.
+- **Contrast.** The grey of the names and the blue of the line are tested at 4.5:1 on the page's background, like text; see [colour](/design-system/styles/colour/#contrast).
+- **Every space is big enough to hit** on a touch screen: at least 48 by 48 pixels.
+- **Zoom.** A window zoomed to 400% is 320 pixels wide. The bar is narrow there, and five spaces fit across it without scrolling sideways.
+
+Today:
+
+- Until the bar has measured itself, and on a page drawn on the server, each space is as wide as its name, in a narrow bar too. Names that don't fit on one line then go on to a second one.
+- The bar draws the row of spaces and nothing else. The space's page, the search across the spaces, each space's address and the window's title are the portal's to build; [spaces](/design-system/patterns/spaces/#accessibility) lists them.
+- The bar has no look of its own for a TV.
+
+## content
+
+- **A space's name.** One word of eight letters at most, lowercase, after the kind of work in the space: “apps”, “manage”, “settings”. It is the same word as the title of the space's page. A name that needs its own capitals is marked to keep them, as in any monospace label.
+- **No counts or badges.** A number someone must act on is a <Term id="number-tile">number tile</Term> in its space.
+- **No space for the rest.** No “all”, “other” or “more”: every tile has a space.
+- **The word the bar brings itself**, “spaces”, comes in the page's language: English and German are built in.
+
+## related
+
+- [Spaces](/design-system/patterns/spaces/): when a home page comes in spaces, what a space is, who sees which, and the search across all of them.
+- <C slug="top-bar">Top bar</C>: the bar above the spaces, and its one search.
+- <C slug="tabs">Tabs</C>: the parts of one thing, which the bar looks like but isn't.
+- <C slug="rail">Rail</C> and <C slug="tab-bar">tab bar</C>: the views of a product for consumers, as icons.
+- [Home & tiles](/design-system/patterns/home-and-tiles/): the tiles and tile groups of a space's page.
+- [Layout](/design-system/foundations/layout/#phone-width): the phone's width, a window zoomed to 400%, and the touch area.
+
+## specs
+
+| part | spec |
+| --- | --- |
+| Bar | A `<nav>` named by `label` (default “spaces”), as wide as what holds it. `--bg`, with a 1px `--border` rule along its foot. 35px high in all, 48px on a touch screen |
+| Space | `spaces`: each an `href` and a `name`. A link: JetBrains Mono 500, 13px, lowercase, `--fg-muted`, with 8px 12px of padding, 35px high, as a tab |
+| Under the pointer | `--fg`. No change inside `data-nc-screen="touch"` |
+| Current | `current`, the space's `href`. `--fg`, with a 2px `--cloud-blue` line along the link's foot, the lower half of which lies over the bar's rule. `aria-current="page"` |
+| Focus | The 2px `--focus-ring` outline inside the link (`outline-offset: -2px`), on keyboard focus only |
+| Width | A bar 600px wide and more: each space as wide as its name and padding, from the left. Under 600px: an equal share of the bar's width each, without side padding, the name centred |
+| On a touch screen | `data-nc-screen="touch"`: each space at least 48 × 48px |
+| Motion | The names' colour changes in 120ms `ease`. The current line changes at once |
+
+- **Presses.** `onNavigate` is called with the press and the link's `href`, before the browser follows the link, on a press that opens the link in place. Preventing the press's default leaves the navigation to a router.
+- **Keys.** Every link is in the tab order, and the bar handles no key.
+- **Fewer than two.** With one space or none, the component renders nothing.
+- **Measured, not asked.** The bar's width is its own, measured with a `ResizeObserver` at the usual text size: at twice the text size, it is narrow under 1200px. Until it has measured itself, and where it can't, it shows each space at its name's width, and wraps.
+- **In line with the page's title.** In a bar that isn't narrow, the first name starts 16px from the bar's edge, where the top bar's first part starts. A page with another side padding gives it to the bar as `--nc-spacesbar-inset`.
+- **Sticking.** The bar doesn't position itself. Wrap it and the top bar in one element that sticks, or make each stick, to keep them in view while the page scrolls.
+- **In code.** Place it after the top bar's `<header>` and before `<main>`.
+- **Words.** The landmark's name is the `spacesBar` block of the page's language.

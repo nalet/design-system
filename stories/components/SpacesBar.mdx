@@ -1,0 +1,81 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as SpacesBarStories from './SpacesBar.stories';
+
+<Meta of={SpacesBarStories} />
+
+# spaces bar
+
+When a home page comes in spaces, how many there are and how they are named is on the guidelines site: **[spaces bar guidance →](https://nalet.github.io/design-system/components/spaces-bar/)** and the **[spaces pattern →](https://nalet.github.io/design-system/patterns/spaces/)**
+
+<Canvas of={SpacesBarStories.Playground} />
+
+## examples
+
+`spaces` are the spaces this person may open, in the platform's order, each with an `href` and a `name`. `current` is the `href` of the current space. The stories draw the bar under a `TopBar`, over a placeholder for the space's page, and take every press over in `onNavigate`, as a router would.
+
+```tsx
+<TopBar product="platform" search={search} userMenu={userMenu} />
+<SpacesBar
+  spaces={[
+    { href: '/', name: 'apps' },
+    { href: '/manage', name: 'manage' },
+    { href: '/settings', name: 'settings' },
+  ]}
+  current="/manage"
+  onNavigate={(event, href) => {
+    event.preventDefault();
+    router.push(href);
+  }}
+/>
+<main>…</main>
+```
+
+Pass only the spaces the person may open. With two, the bar lists two; with one, or none, it renders nothing.
+
+<Canvas of={SpacesBarStories.TwoSpaces} />
+
+Five spaces are the most a bar holds.
+
+<Canvas of={SpacesBarStories.FiveSpaces} />
+
+In a frame 390px wide, the bar is narrower than 600px: each space takes an equal share of its width, with its name in the middle.
+
+<Canvas of={SpacesBarStories.Narrow} />
+
+Under `data-nc-screen="touch"`, every space is at least 48px high and 48px wide. A phone held upright is narrow, so the spaces share the width.
+
+<Canvas of={SpacesBarStories.OnATouchScreen} />
+
+The same phone held sideways is wider than 600px: each space is as wide as its name, and still 48px high.
+
+<Canvas of={SpacesBarStories.OnAPhoneHeldSideways} />
+
+Without `current`, no space is the current one. The story's top bar holds a word in its search, so its page stands for the matching tiles of every space. Pressing a space clears the search and opens that space.
+
+<Canvas of={SpacesBarStories.NoneCurrent} />
+
+## implementation notes
+
+- It renders a `<nav>` named by `label`: “spaces” by default, in the page's language (`words.spacesBar.spaces`). Inside it, the spaces are a list of links. Put it after the top bar's `<header>` and before `<main>`.
+- With fewer than two `spaces`, it renders nothing: no `<nav>`, and the `ref` stays empty.
+- Each space is an `<a href>` with its `name` as its text. Every link is in the tab order; the bar handles no keys.
+- `name` is written in lowercase by the stylesheet. Wrap a name that keeps its capitals in `KeepCase`.
+- The current space's link has `aria-current="page"`. `current` is compared with each space's `href`; without it, or with an address that is none of them, no link has `aria-current`.
+- `onNavigate` is called on a press of the main button without a modifier key, with the event and the link's `href`. A press that opens the link elsewhere doesn't call it. It is called for the current space too.
+- The bar shows the `spaces` it is given, in the order it is given them. It doesn't hide, sort or count anything, and it holds no badge.
+- The bar measures its own content box with a `ResizeObserver`, in px at the usual text size. Below 600 it has the class `nc-spacesbar--narrow`, and each space is an equal share of its width, without side padding. Until it has measured itself, and where `ResizeObserver` doesn't exist, each space is as wide as its name and padding, and the names wrap onto a second line when one line has no room for them.
+- In a bar that isn't narrow, the first name starts 16px from the bar's left edge, in line with the product's name in the top bar. Set `--nc-spacesbar-inset` on the bar, or on an element around it, to the side padding of the page under it, and the first name lines up with the page's title.
+- The bar is as wide as what holds it and 35px high, 48px on a touch screen. It doesn't position itself. To keep it in view with the top bar while the page scrolls, make the two sticky together from outside.
+- `data-nc-screen="touch"` on any ancestor gives every space a height and a width of at least 48px, and removes the change under the pointer. The bar has no rules of its own for a TV.
+- More than five `spaces` logs a warning in the console.
+- Other `<nav>` attributes and the `ref` reach the `<nav>`.
+- axe-core finds no violations: with a current space, with two and five spaces, with no current space, in a narrow bar, and on a touch screen.
+
+| key | does |
+| --- | --- |
+| `tab` | Moves to the next space, then out of the bar. `shift` `tab` goes back. |
+| `enter` | Opens the focused space, as on any link. |
+
+## props
+
+<ArgTypes of={SpacesBarStories} />

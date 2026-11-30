@@ -7,6 +7,13 @@ attached to its GitHub release.
 
 ## unreleased
 
+### fixed
+
+- **The user menu stays inside a narrow window at a large text size.** Its
+  smallest width, 12rem, was more than a phone has once the reader's text is
+  set to 200%, and the menu's left side was cut off. The smallest width now
+  gives way to the window's.
+
 ### documentation
 
 - **The version control opens a version on Enter only.** A choice made with

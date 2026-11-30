@@ -82,8 +82,8 @@ jobs:
 
       # a release never changes, so its finished copy is kept. it is made again
       # when its tag names another commit, when the list of versions changes
-      # (the newest release is also the root, and every note names the newest),
-      # or when the way a copy is made changes.
+      # (the newest release is also the root), or when the way a copy is made
+      # changes.
       - name: restore the finished copy
         id: copy
         uses: actions/cache@v6
@@ -110,11 +110,6 @@ jobs:
         if: steps.copy.outputs.cache-hit != 'true'
         working-directory: tag
         run: npm ci
-
-      # main's tokens: the note across the top of a page takes its colours from them.
-      - name: build tokens
-        if: steps.copy.outputs.cache-hit != 'true'
-        run: node tokens/build.mjs
 
       - name: build the tag and put it in its place
         if: steps.copy.outputs.cache-hit != 'true'
@@ -168,8 +163,6 @@ jobs:
           path: site/published
           merge-multiple: true
 
-      # after the releases: main's versions page stands in at the root only
-      # where the newest release has none.
       - name: move main's build to its place
         run: npm run site:place -- unreleased --out site/published
 

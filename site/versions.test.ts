@@ -22,7 +22,8 @@ import {
   withNoindex,
   withoutPlaces,
 } from './versions.mjs';
-import { FRAME, STYLE, note, script, scriptTag, start, style } from './switcher.mjs';
+import { MOVED, STORIES_STAY, resolveOld } from './redirects.mjs';
+import { STYLE, script, scriptTag, start, style } from './switcher.mjs';
 
 // the tests bring their own list and places, so a release (a new entry in
 // site/versions.json) or a swap of the places changes no test. the relocation
@@ -388,59 +389,11 @@ describe("asking search engines not to list main's pages", () => {
   });
 });
 
-describe('the note across the top of a page', () => {
-  const [newest, older] = releases;
-  const of = (page: object) => note({ newest, places, base: BASE, ...page } as Parameters<typeof note>[0]);
-  const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)">([^<]*)</g)].map((m) => `${m[2]} -> ${m[1]}`);
-
-  it('says at the root that the address always shows the newest release, and links to the same page at the fixed address', () => {
-    const html = of({ at: 'newest', entry: newest, path: 'patterns/top-bar/' });
-    expect(html).toContain('<b>version 0.4.0</b> <span>this address always shows the newest release</span>');
-    expect(hrefs(html)).toEqual([
-      'fixed address of 0.4.0 -> /design-system/v/0.4.0/patterns/top-bar/',
-      'unreleased -> /design-system/next/',
-      'all versions -> /design-system/get-started/versions/',
-    ]);
-  });
-
-  it("says on main's pages that the work is unreleased, after the newest release", () => {
-    const html = of({ at: 'unreleased', entry: null, path: 'patterns/top-bar/' });
-    expect(html).toContain('<b>unreleased</b> <span>the work on main after 0.4.0, not in a release yet</span>');
-    expect(hrefs(html)).toEqual(['newest release -> /design-system/', 'all versions -> /design-system/get-started/versions/']);
-  });
-
-  it('says which version an older release is, and links to the newest and to the unreleased work', () => {
-    const html = of({ at: 'release', entry: older, path: 'index.html' });
-    expect(html).toContain('<b>version 0.3.0</b> <span>released 2026-10-17</span>');
-    expect(hrefs(html)).toEqual(['newest release -> /design-system/', 'unreleased -> /design-system/next/', 'all versions -> /design-system/get-started/versions/']);
-  });
-
-  it('says at its own address that the newest release is the newest', () => {
-    const html = of({ at: 'release', entry: newest, path: 'patterns/top-bar/' });
-    expect(html).toContain('<b>version 0.4.0</b> <span>the newest release, from 2026-11-06</span>');
-    expect(hrefs(html)).toEqual(['unreleased -> /design-system/next/', 'all versions -> /design-system/get-started/versions/']);
-  });
-
-  it("leads to the versions page of the newest release's place, wherever that is", () => {
-    const html = note({ at: 'release', entry: older, newest, places: mainAtRoot, base: BASE });
-    expect(hrefs(html)).toEqual(['newest release -> /design-system/current/', 'unreleased -> /design-system/', 'all versions -> /design-system/current/get-started/versions/']);
-  });
-
-  it("keeps a place for the select where the page's own bar has none", () => {
-    expect(of({ at: 'release', entry: older, select: true })).toContain('</p> <span class="ds-vnote__select"></span></aside>');
-    expect(of({ at: 'release', entry: older })).not.toContain('ds-vnote__select');
-  });
-
-  it('is one labelled piece that moving and the checks leave alone', () => {
-    const html = of({ at: 'release', entry: older, app: true });
-    expect(html.startsWith(`${PLACES_START}<aside id="ds-version-note" class="ds-vnote ds-vnote--app" aria-label="version" data-pagefind-ignore>`)).toBe(true);
-    expect(withoutPlaces(`<body>${html}<div id="root"></div></body>`)).toBe('<body><div id="root"></div></body>');
-    expect(toNext(html)).toBe(html);
-  });
-});
-
 describe("the switcher's style", () => {
   const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+  /** the declarations of the rule that has this selector to itself. */
+  const rule = (css: string, selector: string) => new RegExp(`^${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`, 'm').exec(css)?.[1] ?? '';
+  const declarations = (block: string) => Object.fromEntries([...block.matchAll(/([a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 
   it('names tokens only: no colour of its own', () => {
     expect(STYLE).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
@@ -452,24 +405,27 @@ describe("the switcher's style", () => {
 
   it('carries every value, for a page that has no tokens', () => {
     const css = style(tokens);
-    expect(css).not.toMatch(/var\(--(?!ds-)/);
+    expect(css).not.toMatch(/var\(--/);
     expect(css).toContain("font-family: 'JetBrains Mono', ui-monospace, monospace");
     expect(css).toContain('border-color: #58A6FF');
   });
 
-  it('gives the note one height, with a select in it or without, and the select one size', () => {
-    // the select's 28, the space of 4 above and under it, and the line of 1
-    expect(STYLE).toMatch(/\.ds-vnote \{[^}]*min-height: 37px;[^}]*padding: var\(--s-1\) var\(--s-5\);[^}]*border-bottom: 1px solid/);
-    expect(STYLE).toMatch(/\.ds-vs__select \{[^}]*width: 120px;\s*height: 28px;/);
-    expect(STYLE).toMatch(/\.ds-vnote__select \{[^}]*width: 120px;\s*height: 28px;/);
+  it("draws \"older release\" as the design system's badge is drawn", () => {
+    const badge = declarations(rule(readFileSync('src/components/Badge/Badge.css', 'utf8'), '.nc-badge'));
+    const older = declarations(rule(STYLE, '.ds-vs__older'));
+    for (const property of ['height', 'padding', 'border', 'border-radius', 'background', 'color', 'font-family', 'font-size', 'line-height', 'letter-spacing', 'text-transform', 'white-space']) {
+      expect(`${property}: ${older[property]}`).toBe(`${property}: ${badge[property]}`);
+    }
   });
 
-  it("makes room for the note over a storybook's frame without a script: the note its lines, the app the rest", () => {
-    expect(FRAME).toBe('data-ds-frame');
-    expect(STYLE).toMatch(/body\[data-ds-frame\] \{\s*display: flex;\s*flex-direction: column;[^}]*margin: 0;/);
-    expect(STYLE).toMatch(/body\[data-ds-frame\] > #root \{\s*flex: 1 1 0;/);
-    expect(STYLE).toMatch(/body\[data-ds-frame\] > #root > div \{\s*height: 100%;/);
-    expect(STYLE).not.toMatch(/position: absolute;\s*top: 0/);
+  it('has no line across the top of a page, and takes no room from a storybook', () => {
+    expect(STYLE).not.toMatch(/ds-vnote|data-ds-frame|#root/);
+  });
+
+  it("keeps the control of a storybook out of sight until its corner is found", () => {
+    const corner = declarations(rule(STYLE, '.ds-vs-corner'));
+    expect(corner.position).toBe('fixed');
+    expect(corner.visibility).toBe('hidden');
   });
 
   it("stops when it names a token the system doesn't have", () => {
@@ -478,13 +434,18 @@ describe("the switcher's style", () => {
 });
 
 describe('the switcher in a page', () => {
+  /** the list once a release has followed: 0.4.0 is an older release in it. */
+  const later = { places, versions: [{ version: '0.5.0', tag: 'v0.5.0', released: '2026-11-30', kind: 'guidelines' }, ...releases] };
+  const OLD = { resolve: resolveOld, moved: MOVED, stay: STORIES_STAY };
+
   /** a page at a path, with what the server answers for each address. */
   function page(
     pathname: string,
     body: string,
-    { search = '', hash = '', pages = {} as Record<string, number>, stories = {} as Record<string, object>, served = list as object } = {},
+    { search = '', hash = '', head = '', pages = {} as Record<string, number>, stories = {} as Record<string, object>, served = list as object, drawn = null as null | (() => void) } = {},
   ) {
     const doc = document.implementation.createHTMLDocument('page');
+    doc.head.innerHTML = head;
     doc.body.innerHTML = body;
     const assign = vi.fn();
     const fetch = vi.fn(async (url: string, init?: { method?: string }) => {
@@ -498,9 +459,11 @@ describe('the switcher in a page', () => {
       if (status === 405 && init?.method !== 'HEAD') return { ok: true, status: 200 };
       return { ok: status === 200, status };
     });
-    const win = { location: { pathname, search, hash, assign }, fetch, addEventListener: vi.fn() };
-    start(doc, win as unknown as Window, `${ORIGIN}${BASE}versions.js`, '.ds-vs{}', '', whereIs);
-    return { doc, assign, fetch };
+    const listeners: Record<string, () => void> = {};
+    const win = { location: { pathname, search, hash, assign }, fetch, addEventListener: vi.fn((type: string, listener: () => void) => (listeners[type] = listener)) };
+    drawn?.call(doc);
+    start(doc, win as unknown as Window, `${ORIGIN}${BASE}versions.js`, '.ds-vs{}', '', whereIs, OLD);
+    return { doc, assign, fetch, listeners };
   }
   const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
   const options = (select: HTMLSelectElement) => [...select.options].map((o) => `${o.selected ? '*' : ' '}${o.textContent} -> ${o.value}`);
@@ -509,14 +472,21 @@ describe('the switcher in a page', () => {
     select.dispatchEvent(new Event('change'));
     await settled();
     await settled();
+    await settled();
   }
 
+  /** the top bar from 0.5.0 on: it asks for the control in the bar and in the menu of a narrow screen. */
   const HEADER =
-    '<ul><li data-ds-versions><a href="/design-system/get-started/versions/">versions</a></li></ul>' +
-    '<ul><li data-ds-versions="labelled"><a href="/design-system/get-started/versions/">versions</a></li></ul>';
-  const NOTE = '<aside id="ds-version-note"></aside>';
-  /** a storybook's frame, as place-build leaves it: the note over the app, with a place kept for the select. */
-  const FRAME = '<aside id="ds-version-note" class="ds-vnote ds-vnote--app"><p></p> <span class="ds-vnote__select"></span></aside><div id="root"></div>';
+    '<header class="ds-topbar"><ul class="ds-topbar__aside"><li data-ds-versions><a href="/design-system/get-started/versions/">versions</a></li><li><a>search</a></li></ul>' +
+    '<div class="ds-menu__panel"><ul><li><a>styles</a></li></ul><hr><ul><li data-ds-versions="labelled"><a href="/design-system/get-started/versions/">versions</a></li><li><a>search</a></li></ul></div></header>';
+  /** the top bar of 0.4.0: no place for the control. */
+  const BAR_040 =
+    '<header class="ds-topbar"><ul class="ds-topbar__sections"><li><a>styles</a></li></ul>' +
+    '<ul class="ds-topbar__aside"><li><a>search</a></li><li><a>react</a></li><li><a>github</a></li></ul>' +
+    '<details class="ds-menu"><div class="ds-menu__panel"><nav><ul><li><a>styles</a></li></ul><hr><ul><li><a>search</a></li><li><a>react</a></li><li><a>github</a></li></ul></nav></div></details></header>';
+  /** a storybook's frame: its own script in the head, and the app with the story's canvas in it. */
+  const SB_HEAD = '<link href="./sb-manager/runtime.js" rel="modulepreload">';
+  const SB = '<div id="root"><div id="sidebar"></div><div id="storybook-preview-wrapper"></div></div>';
   const key = (select: HTMLSelectElement, name: string) => select.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
   /** what a key that changes a closed select does: the key, then the new value and its change event. */
   function arrowTo(select: HTMLSelectElement, value: string) {
@@ -540,36 +510,166 @@ describe('the switcher in a page', () => {
     for (const select of selects) {
       expect(doc.querySelector(`label[for="${select.id}"]`)?.textContent).toBe('version');
     }
-    expect(doc.querySelector('[data-ds-versions]:not([data-ds-versions="labelled"]) label')?.className).toContain('ds-vs__label--hidden');
-    expect(doc.querySelector('[data-ds-versions="labelled"] label')?.className).toBe('ds-vs__label');
+    expect(doc.querySelector('.ds-topbar__aside label')?.className).toContain('ds-vs__label--hidden');
+    expect(doc.querySelector('.ds-menu__panel label')?.className).toBe('ds-vs__label');
     expect(doc.querySelector('[data-ds-versions] a')).toBeNull();
     expect(doc.head.querySelector('style')?.textContent).toBe('.ds-vs{}');
   });
 
-  it('shows the newest release as chosen at the root, in the note of a page that asks for no select', async () => {
-    const { doc } = page('/design-system/patterns/top-bar/', NOTE);
+  it('says nothing beside the select at the root, at the newest release’s own address, and under next/', async () => {
+    for (const path of ['/design-system/patterns/top-bar/', '/design-system/v/0.5.0/patterns/top-bar/', '/design-system/next/patterns/top-bar/']) {
+      const { doc } = page(path, HEADER, { served: later });
+      await settled();
+      expect(doc.querySelectorAll('select')).toHaveLength(2);
+      expect(doc.querySelector('.ds-vs__older')).toBeNull();
+      expect(doc.querySelector('select')?.hasAttribute('aria-describedby')).toBe(false);
+    }
+    const { doc } = page('/design-system/patterns/top-bar/', HEADER, { served: later });
     await settled();
-    expect(options(doc.querySelector<HTMLSelectElement>('#ds-version-note select')!)).toEqual([
-      ' unreleased -> next/',
-      '*0.4.0 -> v/0.4.0/',
-      ' 0.3.0 -> v/0.3.0/',
-      ' 0.2.0 -> v/0.2.0/',
-    ]);
+    expect(options(doc.querySelector('select')!)).toEqual([' unreleased -> next/', '*0.5.0 -> v/0.5.0/', ' 0.4.0 -> v/0.4.0/', ' 0.3.0 -> v/0.3.0/', ' 0.2.0 -> v/0.2.0/']);
+  });
+
+  it('says "older release" beside the select on a page of one, and ties the two together', async () => {
+    const { doc } = page('/design-system/v/0.4.0/patterns/top-bar/', HEADER, { served: later });
+    await settled();
+    const selects = [...doc.querySelectorAll('select')];
+    expect(selects).toHaveLength(2);
+    for (const select of selects) {
+      const badge = select.nextElementSibling!;
+      expect(badge.className).toBe('ds-vs__older');
+      expect(badge.textContent).toBe('older release');
+      expect(select.getAttribute('aria-describedby')).toBe(badge.id);
+      expect(select.value).toBe('v/0.4.0/');
+    }
+  });
+
+  it("puts the control into a top bar that has no place for it: first beside search, react and github, and first in the menu's list of them", async () => {
+    const { doc } = page('/design-system/v/0.4.0/patterns/top-bar/', BAR_040, { served: later });
+    await settled();
+    expect(doc.querySelectorAll('select')).toHaveLength(2);
+    const aside = doc.querySelector('.ds-topbar__aside')!;
+    expect([...aside.children].map((li) => li.className || li.textContent)).toEqual(['ds-vs-bar', 'search', 'react', 'github']);
+    expect(aside.querySelector('.ds-vs-bar label')?.className).toContain('ds-vs__label--hidden');
+    expect(aside.querySelector('.ds-vs-bar .ds-vs__older')?.textContent).toBe('older release');
+    const lists = doc.querySelectorAll('.ds-menu__panel ul');
+    expect([...lists[0].children].map((li) => li.className || li.textContent)).toEqual(['styles']);
+    expect([...lists[1].children].map((li) => li.className || li.textContent)).toEqual(['ds-vs-menu', 'search', 'react', 'github']);
+    expect(lists[1].querySelector('.ds-vs-menu label')?.className).toBe('ds-vs__label');
+    expect(lists[1].querySelector('.ds-vs-menu .ds-vs__older')?.textContent).toBe('older release');
+    // nowhere else, and nothing else: no line, no corner
+    expect(doc.querySelector('.ds-vs-corner, #ds-version-note')).toBeNull();
+    expect(doc.body.firstElementChild?.tagName).toBe('HEADER');
+  });
+
+  it("gives way where the top bar has no room, so its own links stay where they are: the space after it, a word, both, and the select's spare pixels", async () => {
+    // its own links end at 800 without the control. the select takes 124, or 120 without
+    // its spare pixels, the space after it 8, "older" 60 and " release" 50.
+    const bar = (ends: number) =>
+      function (this: Document) {
+        const row = this.querySelector('.ds-topbar')!;
+        row.className = 'ds-topbar ds-topbar__inner';
+        row.getBoundingClientRect = () => ({ right: ends }) as DOMRect;
+        this.querySelector<HTMLElement>('.ds-topbar__aside')!.getBoundingClientRect = () => {
+          const control = this.querySelector('.ds-topbar__aside .ds-vs');
+          const name = control?.className ?? '';
+          const words = !control?.querySelector('.ds-vs__older') || name.includes('bare') ? 0 : name.includes('short') ? 60 : 110;
+          return { right: 800 + (control ? (name.includes('narrow') ? 120 : 124) + (name.includes('snug') ? 0 : 8) + words : 0) } as DOMRect;
+        };
+      };
+    const shown = async (path: string, markup: string, ends: number) => {
+      const { doc } = page(path, markup, { served: later, drawn: bar(ends) });
+      await settled();
+      const control = doc.querySelector('.ds-topbar__aside .ds-vs')!;
+      const select = control.querySelector('select')!;
+      const words = select.getAttribute('aria-describedby');
+      // whatever is shown, the two words stay in the page for a screen reader, tied to the select
+      if (words) expect(doc.getElementById(words)?.textContent).toBe('older release');
+      expect(doc.querySelector('.ds-menu__panel .ds-vs')?.className).toBe('ds-vs');
+      return `${control.className} | ${select.getAttribute('title')}`;
+    };
+    const old = '/design-system/v/0.4.0/patterns/top-bar/';
+    expect(await shown(old, BAR_040, 1042)).toBe('ds-vs | null');
+    expect(await shown(old, BAR_040, 1040)).toBe('ds-vs ds-vs--snug | null');
+    expect(await shown(old, BAR_040, 1000)).toBe('ds-vs ds-vs--snug ds-vs--short | null');
+    expect(await shown(old, BAR_040, 930)).toBe('ds-vs ds-vs--snug ds-vs--bare | older release');
+    expect(await shown(old, BAR_040, 920)).toBe('ds-vs ds-vs--snug ds-vs--bare ds-vs--narrow | older release');
+    // a page with no words beside the select has only its space and its spare pixels to give
+    expect(await shown('/design-system/next/patterns/top-bar/', HEADER, 932)).toBe('ds-vs | null');
+    expect(await shown('/design-system/next/patterns/top-bar/', HEADER, 930)).toBe('ds-vs ds-vs--snug | null');
+    expect(await shown('/design-system/next/patterns/top-bar/', HEADER, 921)).toBe('ds-vs ds-vs--snug ds-vs--narrow | null');
+    expect(STYLE).toMatch(/\.ds-vs--short \.ds-vs__rest,\s*\.ds-vs--bare \.ds-vs__older \{/);
+    expect(STYLE).toMatch(/\.ds-vs--snug \{\s*margin-right: calc\(0px - var\(--s-2\)\);/);
+  });
+
+  it("puts one small control over a storybook's frame, in the corner of the story's canvas", async () => {
+    const drawn = function (this: Document) {
+      const box = (left: number, top: number, right: number, bottom: number) => () => ({ left, top, right, bottom, width: right - left, height: bottom - top }) as DOMRect;
+      // the canvas between the sidebar and the panel: 300..1280 across, 40..500 down, in a window of 1280 by 800
+      this.getElementById('storybook-preview-wrapper')!.getBoundingClientRect = box(300, 40, 1280, 500);
+      Object.defineProperty(this.documentElement, 'clientWidth', { value: 1280 });
+      Object.defineProperty(this.documentElement, 'clientHeight', { value: 800 });
+    };
+    const { doc } = page('/design-system/v/0.3.0/', SB, { head: SB_HEAD, served: later, drawn });
+    await settled();
+    expect(doc.querySelectorAll('select')).toHaveLength(1);
+    const corner = doc.querySelector<HTMLElement>('body > .ds-vs-corner')!;
+    expect(corner.querySelector('.ds-vs > select')).not.toBeNull();
+    expect(corner.querySelector('label')?.className).toContain('ds-vs__label--hidden');
+    expect(corner.querySelector('.ds-vs__older')?.textContent).toBe('older release');
+    expect(options(corner.querySelector('select')!)).toEqual([' unreleased -> next/', ' 0.5.0 -> v/0.5.0/', ' 0.4.0 -> v/0.4.0/', '*0.3.0 -> v/0.3.0/', ' 0.2.0 -> v/0.2.0/']);
+    // inside the canvas's own corner, clear of its scrollbars: over the panel under it, nothing
+    expect(`${corner.style.right} ${corner.style.bottom} ${corner.style.visibility}`).toBe('24px 324px visible');
+    // the storybook itself is as it was: no line above it, nothing written into it
+    expect(doc.body.firstElementChild?.id).toBe('root');
+    expect(doc.getElementById('root')?.getAttribute('style')).toBeNull();
+    expect(doc.querySelector('#ds-version-note')).toBeNull();
+  });
+
+  it('follows the canvas when the storybook redraws itself, and stays out of sight until there is one', async () => {
+    let bottom = 0;
+    const drawn = function (this: Document) {
+      this.getElementById('storybook-preview-wrapper')!.getBoundingClientRect = () => ({ left: 0, top: 40, right: bottom ? 390 : 0, bottom, width: bottom ? 390 : 0, height: bottom ? bottom - 40 : 0 }) as DOMRect;
+      Object.defineProperty(this.documentElement, 'clientWidth', { value: 390 });
+      Object.defineProperty(this.documentElement, 'clientHeight', { value: 800 });
+    };
+    const { doc, listeners } = page('/design-system/next/react/', SB, { head: SB_HEAD, served: later, drawn });
+    await settled();
+    const corner = doc.querySelector<HTMLElement>('.ds-vs-corner')!;
+    expect(corner.style.visibility).toBe('');
+    expect(corner.querySelector('.ds-vs__older')).toBeNull();
+    bottom = 760; // the narrow layout: the canvas ends where the storybook's bar at the foot starts
+    listeners.resize();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(`${corner.style.right} ${corner.style.bottom} ${corner.style.visibility}`).toBe('24px 64px visible');
+  });
+
+  it("draws nothing on a story's canvas, nor on a page that only redirects", async () => {
+    const canvas = page('/design-system/v/0.3.0/iframe.html', '<div id="storybook-root"></div>', { served: later });
+    const moved = page('/design-system/v/0.4.0/components/object-status/', '<p>Redirecting to: <a href="/design-system/v/0.4.0/components/status/">status</a></p>', { served: later });
+    await settled();
+    for (const { doc, fetch } of [canvas, moved]) {
+      expect(fetch).not.toHaveBeenCalled();
+      expect(doc.querySelector('select, style, .ds-vs-corner')).toBeNull();
+    }
   });
 
   it('opens the same page in the unreleased work when it is there', async () => {
-    const { doc, assign, fetch } = page('/design-system/patterns/top-bar/', NOTE, { hash: '#search', pages: { '/design-system/next/patterns/top-bar/': 200 } });
+    const { doc, assign, fetch } = page('/design-system/patterns/top-bar/', HEADER, { hash: '#search', pages: { '/design-system/next/patterns/top-bar/': 200 } });
     await settled();
     await choose(doc.querySelector('select')!, 'next/');
     expect(fetch).toHaveBeenCalledWith('https://nalet.github.io/design-system/next/patterns/top-bar/', { method: 'HEAD' });
     expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/next/patterns/top-bar/#search');
   });
 
-  it('opens the same page in a release, from the unreleased work', async () => {
+  it("opens the same page in a release, from the unreleased work and from an older release's own top bar", async () => {
     const { doc, assign } = page('/design-system/next/patterns/top-bar/', HEADER, { pages: { '/design-system/v/0.4.0/patterns/top-bar/': 200 } });
     await settled();
     await choose(doc.querySelector('select')!, 'v/0.4.0/');
     expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/patterns/top-bar/');
+    const old = page('/design-system/v/0.4.0/patterns/top-bar/', BAR_040, { served: later, pages: { '/design-system/v/0.5.0/patterns/top-bar/': 200 } });
+    await settled();
+    await choose(old.doc.querySelector('select')!, 'v/0.5.0/');
+    expect(old.assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.5.0/patterns/top-bar/');
   });
 
   it("opens the version's start page when it has no such page", async () => {
@@ -595,21 +695,14 @@ describe('the switcher in a page', () => {
     expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/#home-title');
   });
 
-  it('puts the select in the place the note keeps for it', async () => {
-    const { doc } = page('/design-system/v/0.3.0/', FRAME);
-    await settled();
-    expect(doc.querySelectorAll('select')).toHaveLength(1);
-    expect(doc.querySelector('.ds-vnote__select > .ds-vs > select')).not.toBeNull();
-    expect(options(doc.querySelector('select')!)).toEqual([' unreleased -> next/', ' 0.4.0 -> v/0.4.0/', '*0.3.0 -> v/0.3.0/', ' 0.2.0 -> v/0.2.0/']);
-  });
-
   describe("from a storybook's entry", () => {
     const button = '?path=/docs/components-actions-button--docs';
     const has = { v: 5, entries: { 'components-actions-button--docs': {}, 'components-actions-button--playground': {} } };
     const lacks = { v: 5, entries: { 'react-getting-started--docs': {} } };
+    const frame = (pathname: string, more: object) => page(pathname, SB, { head: SB_HEAD, ...more });
 
     it("opens the same entry in the target's react subsite when its own list has it", async () => {
-      const { doc, assign, fetch } = page('/design-system/next/react/', FRAME, { search: button, stories: { '/design-system/v/0.4.0/react/index.json': has } });
+      const { doc, assign, fetch } = frame('/design-system/next/react/', { search: button, stories: { '/design-system/v/0.4.0/react/index.json': has } });
       await settled();
       await choose(doc.querySelector('select')!, 'v/0.4.0/');
       expect(fetch).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/index.json');
@@ -617,7 +710,7 @@ describe('the switcher in a page', () => {
     });
 
     it("opens the subsite's start page when the list doesn't have it", async () => {
-      const { doc, assign } = page('/design-system/next/react/', FRAME, {
+      const { doc, assign } = frame('/design-system/next/react/', {
         search: '?path=/docs/components-navigation-spaces-bar--docs',
         hash: '#props',
         stories: { '/design-system/v/0.4.0/react/index.json': has },
@@ -628,7 +721,7 @@ describe('the switcher in a page', () => {
     });
 
     it('keeps a story, its settings and the place on the page', async () => {
-      const { doc, assign } = page('/design-system/v/0.4.0/react/', FRAME, {
+      const { doc, assign } = frame('/design-system/v/0.4.0/react/', {
         search: '?path=/story/components-actions-button--playground&args=size:lg',
         hash: '#x',
         stories: { '/design-system/next/react/index.json': has },
@@ -639,7 +732,7 @@ describe('the switcher in a page', () => {
     });
 
     it('finds the storybook of a version that is one: its start page', async () => {
-      const { doc, assign } = page('/design-system/next/react/', FRAME, { search: button, stories: { '/design-system/v/0.3.0/index.json': has, '/design-system/v/0.2.0/index.json': lacks } });
+      const { doc, assign } = frame('/design-system/next/react/', { search: button, stories: { '/design-system/v/0.3.0/index.json': has, '/design-system/v/0.2.0/index.json': lacks } });
       await settled();
       await choose(doc.querySelector('select')!, 'v/0.3.0/');
       expect(assign).toHaveBeenLastCalledWith(`https://nalet.github.io/design-system/v/0.3.0/${button}`);
@@ -647,21 +740,75 @@ describe('the switcher in a page', () => {
       expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.2.0/');
     });
 
-    it("finds the react subsite from a version that is a storybook, and reads an older storybook's list", async () => {
-      const older = { v: 3, stories: { 'components-actions-button--docs': {} } };
-      const { doc, assign } = page('/design-system/v/0.3.0/', FRAME, { search: button, stories: { '/design-system/v/0.4.0/react/index.json': older, '/design-system/next/react/index.json': lacks } });
+    it("keeps an entry of the react subsite in the react subsite: its guidance page is the old storybook's way", async () => {
+      // the old-address map knows this title, and sends the old storybook's docs page to the guidance
+      expect(MOVED['components-actions-button']).toBe('components/button/');
+      const { doc, assign, fetch } = frame('/design-system/next/react/', { search: button, pages: { '/design-system/v/0.4.0/components/button/': 200 }, stories: { '/design-system/v/0.4.0/react/index.json': has } });
       await settled();
       await choose(doc.querySelector('select')!, 'v/0.4.0/');
-      expect(assign).toHaveBeenLastCalledWith(`https://nalet.github.io/design-system/v/0.4.0/react/${button}`);
-      await choose(doc.querySelector('select')!, 'next/');
-      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/next/react/');
+      expect(fetch).not.toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/components/button/', { method: 'HEAD' });
+      expect(assign).toHaveBeenCalledWith(`https://nalet.github.io/design-system/v/0.4.0/react/${button}`);
     });
 
     it("opens the version's start page when it has no storybook, or none that answers", async () => {
-      const { doc, assign } = page('/design-system/next/react/', FRAME, { search: button });
+      const { doc, assign } = frame('/design-system/next/react/', { search: button });
       await settled();
       await choose(doc.querySelector('select')!, 'v/0.4.0/');
       expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/');
+    });
+  });
+
+  describe('from a page of the storybook that was the whole site', () => {
+    const colour = '?path=/docs/foundations-colour--docs';
+    const react = { v: 5, entries: { 'components-actions-button--docs': {}, 'components-actions-button--playground': {} } };
+    const frame = (more: object) => page('/design-system/v/0.3.0/', SB, { head: SB_HEAD, served: later, ...more });
+
+    it('opens the guidance page its content moved to, in a version of the guidelines', async () => {
+      expect(MOVED['foundations-colour']).toBe('styles/colour/');
+      const { doc, assign, fetch } = frame({ search: colour, hash: '#contrast', pages: { '/design-system/v/0.4.0/styles/colour/': 200, '/design-system/next/styles/colour/': 200 }, stories: { '/design-system/v/0.4.0/react/index.json': react } });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.4.0/');
+      expect(fetch).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.4.0/styles/colour/', { method: 'HEAD' });
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.4.0/styles/colour/#contrast');
+      await choose(doc.querySelector('select')!, 'next/');
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/next/styles/colour/#contrast');
+    });
+
+    it("opens a component's guidance for its docs page, and its story where the stories stayed: in the react subsite", async () => {
+      const pages = { '/design-system/v/0.4.0/components/button/': 200 };
+      const stories = { '/design-system/v/0.4.0/react/index.json': react };
+      const docs = frame({ search: '?path=/docs/components-actions-button--docs', pages, stories });
+      await settled();
+      await choose(docs.doc.querySelector('select')!, 'v/0.4.0/');
+      expect(docs.assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/components/button/');
+      const story = frame({ search: '?path=/story/components-actions-button--playground', pages, stories });
+      await settled();
+      await choose(story.doc.querySelector('select')!, 'v/0.4.0/');
+      expect(story.assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/?path=/story/components-actions-button--playground');
+    });
+
+    it("falls back to the entry, and then to the react subsite's start page, where the guidance page isn't there", async () => {
+      const there = frame({ search: '?path=/docs/components-actions-button--docs', stories: { '/design-system/v/0.4.0/react/index.json': react } });
+      await settled();
+      await choose(there.doc.querySelector('select')!, 'v/0.4.0/');
+      expect(there.fetch).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/components/button/', { method: 'HEAD' });
+      expect(there.assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/?path=/docs/components-actions-button--docs');
+      const nowhere = frame({ search: colour, stories: { '/design-system/v/0.4.0/react/index.json': react } });
+      await settled();
+      await choose(nowhere.doc.querySelector('select')!, 'v/0.4.0/');
+      expect(nowhere.assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/');
+    });
+
+    it("goes by the entry alone to another storybook that was the whole site, and for a title the map doesn't know", async () => {
+      const { doc, assign, fetch } = frame({ search: colour, pages: { '/design-system/v/0.2.0/styles/colour/': 200 }, stories: { '/design-system/v/0.2.0/index.json': react } });
+      await settled();
+      await choose(doc.querySelector('select')!, 'v/0.2.0/');
+      expect(fetch).not.toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.2.0/styles/colour/', { method: 'HEAD' });
+      expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/v/0.2.0/');
+      const unknown = frame({ search: '?path=/docs/foundations-colors--docs', stories: { '/design-system/v/0.4.0/react/index.json': react } });
+      await settled();
+      await choose(unknown.doc.querySelector('select')!, 'v/0.4.0/');
+      expect(unknown.assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/react/');
     });
   });
 
@@ -739,7 +886,7 @@ describe('the switcher in a page', () => {
   });
 
   it('follows the places it is served: main at the root, the newest release under current/', async () => {
-    const { doc, assign } = page('/design-system/current/patterns/top-bar/', NOTE, {
+    const { doc, assign } = page('/design-system/current/patterns/top-bar/', HEADER, {
       served: { places: mainAtRoot, versions: releases },
       pages: { '/design-system/patterns/top-bar/': 200 },
     });
@@ -750,32 +897,22 @@ describe('the switcher in a page', () => {
     expect(assign).toHaveBeenLastCalledWith('https://nalet.github.io/design-system/patterns/top-bar/');
   });
 
-  it("uses the page's own places before the note: never two selects for one page", async () => {
-    const { doc } = page('/design-system/patterns/top-bar/', `${NOTE}${HEADER}`);
-    await settled();
-    expect(doc.querySelectorAll('select')).toHaveLength(2);
-    expect(doc.querySelector('#ds-version-note select')).toBeNull();
-  });
-
-  it('does nothing on a page with no place for it, and keeps the link when the list does not load', async () => {
-    const canvas = page('/design-system/v/0.3.0/iframe.html', '<div id="storybook-root"></div>');
-    await settled();
-    expect(canvas.fetch).not.toHaveBeenCalled();
-    expect(canvas.doc.head.querySelector('style')).toBeNull();
-
+  it('keeps the plain link when the list does not load', async () => {
     const doc = document.implementation.createHTMLDocument('page');
     doc.body.innerHTML = HEADER;
     const win = { location: { pathname: '/design-system/next/', search: '', hash: '', assign: vi.fn() }, fetch: vi.fn(async () => Promise.reject(new Error('offline'))), addEventListener: vi.fn() };
-    start(doc, win as unknown as Window, `${ORIGIN}${BASE}versions.js`, '', '', whereIs);
+    start(doc, win as unknown as Window, `${ORIGIN}${BASE}versions.js`, '', '', whereIs, OLD);
     await settled();
     expect(doc.querySelectorAll('select')).toHaveLength(0);
     expect(doc.querySelectorAll('[data-ds-versions] a')).toHaveLength(2);
   });
 
-  it('is one plain script, loaded by the same tag everywhere', () => {
+  it('is one plain script, loaded by the same tag everywhere, with the old-address map in it', () => {
     const code = script({ css: style(readFileSync('src/styles/tokens.css', 'utf8')), font: '/design-system/_astro/mono.woff2' });
     expect(() => new Function(code)).not.toThrow();
     expect(code).not.toMatch(/\bimport\b|\bexport\b/);
+    expect(code).toContain('"foundations-colour":"styles/colour/"');
+    expect(code).not.toMatch(/ds-version-note|ds-vnote/);
     expect(scriptTag(BASE)).toBe('<script defer src="/design-system/versions.js"></script>');
   });
 });

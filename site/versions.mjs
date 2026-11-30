@@ -27,18 +27,9 @@ export const ORIGIN = 'https://nalet.github.io';
 
 /**
  * the page that lists every version, inside a build. every build that has it
- * keeps its own copy, like any other page; the note's "all versions" leads to
- * the copy in the newest release's place.
+ * keeps its own copy, like any other page.
  */
 export const VERSIONS_PAGE = 'get-started/versions/';
-
-/**
- * the mark on main's copy of the versions page where it stands in for the
- * newest release's: a release from before the page existed has none, and the
- * notes still need the list. it goes when a release that has the page takes
- * the place.
- */
-export const STAND_IN = '<!--ds-stand-in-->';
 
 /**
  * the switcher's own addresses, relative to the base: its script and its
@@ -50,9 +41,8 @@ export const OWN = ['versions.js', 'versions.json'];
 
 /**
  * marks around a piece of a page that names other builds' places on purpose:
- * the note across the top of a page, the tables of the versions page. moving
- * the page leaves them as they are, and the checks don't count their links as
- * the page's own.
+ * the tables of the versions page. moving the page leaves them as they are,
+ * and the checks don't count their links as the page's own.
  */
 export const PLACES_START = '<!--ds-places-->';
 export const PLACES_END = '<!--/ds-places-->';

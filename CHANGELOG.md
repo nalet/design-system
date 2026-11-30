@@ -13,6 +13,22 @@ attached to its GitHub release.
   the arrow keys and then left, with tab or a click elsewhere, is given up:
   the control shows the page's own version again and no page opens. It used
   to open the choice on leaving.
+- **The line across the top of every page is gone.** It put a strip that is
+  not part of the design system above the system's own top bar. The version
+  control sits in the top bar alone now, and in its menu on a narrow screen;
+  on the pages of 0.4.0, whose bar had no place for it, it joins the bar
+  beside search, react and github. What it shows is the version of the page
+  you are on, and a page of an older release says so in a badge beside it. On
+  the React subsite, and in the two releases that are a Storybook, it is a
+  small control in a corner of the example, and the Storybook has its full
+  height again. Every address of a version is on
+  [versions](https://nalet.github.io/design-system/get-started/versions/), as
+  before.
+- **A docs page of the old Storybook leads to its guidance again.** Choosing
+  a version of the guidelines on a page of 0.3.0 opens the page that content
+  moved to, where there is one: its colour page opens the colour guidance.
+  Since the control began to look an entry up, it had opened the React
+  subsite's start page.
 
 ## 0.5.0 — 2026-11-30
 

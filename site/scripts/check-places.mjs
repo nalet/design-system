@@ -13,21 +13,18 @@
 //     file that is there. so main's pages link only into main's place, a
 //     release's only into its own, and the root neither into main's nor into
 //     a release's. the ways across are the switcher's script and list, and
-//     the pieces of a page that name other places on purpose (the note across
-//     the top, the tables of the versions page); those are checked to lead
-//     somewhere;
+//     the pieces of a page that name other places on purpose (the tables of
+//     the versions page); those are checked to lead somewhere;
 //   - every page loads the switcher;
 //   - every page of the newest release at the root has a canonical link to
 //     the same page at the release's own address;
 //   - every page of main asks search engines not to list it.
-// and the switcher's script and its list are at the root, and so is a versions
-// page: the newest release's own, or main's copy standing in for it, which is
-// checked as main's page.
+// and the switcher's script and its list are at the root.
 // stdlib only.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASE, ORIGIN, OWN, STAND_IN, VERSIONS_PAGE, addressOf, copies, placeOf, placesOf, problems, relocate, whereIs, withoutPlaces } from '../versions.mjs';
+import { BASE, ORIGIN, OWN, addressOf, copies, placeOf, placesOf, problems, relocate, whereIs, withoutPlaces } from '../versions.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const DIST = resolve(process.argv[2] ?? join(ROOT, 'site/published'));
@@ -133,8 +130,6 @@ for (const build of builds) {
     if (!TEXT.has(extname(file)) || rel.startsWith(`${build.place}pagefind/`)) continue;
     const isPage = file.endsWith('.html');
     const whole = readFileSync(file, 'utf8');
-    // main's versions page standing in for this build's: checked below, as main's.
-    if (isPage && whole.endsWith(STAND_IN)) continue;
     const text = isPage ? withoutPlaces(whole).replace(CANONICAL, '') : whole;
     if (relocate(text, { to: build.place, places }) !== text) fail(rel, `still has an address outside ${BASE}${build.place}`);
     if (!isPage) continue;
@@ -147,22 +142,9 @@ for (const build of builds) {
   }
 }
 
-// ---- the switcher's own files, and the versions page the notes lead to -------
+// ---- the switcher's own files ------------------------------------------------
 for (const own of OWN) {
   if (!existsSync(join(DIST, own))) fail(`${BASE}${own}`, 'is missing at the root');
-}
-const listed = `${places.newest}${VERSIONS_PAGE}index.html`;
-if (!existsSync(join(DIST, listed))) {
-  fail(`${BASE}${places.newest}${VERSIONS_PAGE}`, 'is missing: the notes lead to it');
-} else {
-  const whole = readFileSync(join(DIST, listed), 'utf8');
-  if (whole.endsWith(STAND_IN)) {
-    // main's copy: outside its tables it links into main's place, and it is the page of this address.
-    checkPage(listed, whole, places.unreleased);
-    const wanted = ORIGIN + BASE + places.newest + VERSIONS_PAGE;
-    if (canonicalOf(whole) !== wanted) fail(listed, `its canonical link is ${canonicalOf(whole) ?? 'missing'}, not ${wanted}`);
-    if (NOINDEX.test(whole)) fail(listed, 'stands in at the root, and asks search engines not to list it');
-  }
 }
 
 if (errors.length) report(`${errors.length} wrong in ${builds.length} builds.`);

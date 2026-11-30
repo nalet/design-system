@@ -5,19 +5,27 @@
 //
 // main's build makes both (site/src/pages/versions.js.ts and versions.json.ts)
 // and they are published once, at the root, so a page of any release shows
-// the list as it is today. the script puts a native <select> where a page
-// asks for one (data-ds-versions, as the top bar does), or into the page's
-// note when it asks for none. choosing a version opens the same page there
-// when it has one, and its start page when it doesn't.
+// the list as it is today. the script puts one native <select> on a page:
 //
-// the note is the line across the top of a page: which build it is, and the
-// ways to the others. site/scripts/place-build.mjs writes it into the page,
-// so it is there without a script, at the height it keeps once the select has
-// joined it.
+//   - where the page asks for one (data-ds-versions), as the top bar and its
+//     menu do from 0.5.0 on;
+//   - on a page of the guidelines from before that, 0.4.0, into the same two
+//     places of its top bar, beside search, react and github;
+//   - on a storybook's frame, which has no bar of this site, as a small
+//     control in the corner of the story's canvas, over none of the
+//     storybook's own controls.
+//
+// the select's value says which version a page is. a page of an older release
+// says that too, in a badge beside the select. choosing a version opens the
+// same page there when it has one, and its start page when it doesn't.
+//
+// nothing of it is written into a page: site/scripts/place-build.mjs adds the
+// script tag where a build has none, and that is all.
 //
 // STYLE names tokens only; `style` writes their values in, because a page of
 // an older build, or a storybook's frame, may not have today's tokens.
-import { OWN, PLACES_END, PLACES_START, VERSIONS_PAGE, placeOf, whereIs } from './versions.mjs';
+import { MOVED, STORIES_STAY, resolveOld } from './redirects.mjs';
+import { OWN, whereIs } from './versions.mjs';
 
 export const STYLE = `
 .ds-vs {
@@ -32,10 +40,16 @@ export const STYLE = `
   font-weight: 500;
   text-transform: lowercase;
 }
-.ds-vs__label--hidden {
+/* read out, not shown: the label where the select's place says what it is, and the words beside it that a full top bar has no room for. */
+.ds-vs__label--hidden,
+.ds-vs--short .ds-vs__rest,
+.ds-vs--bare .ds-vs__older {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -81,75 +95,58 @@ export const STYLE = `
   font-style: normal;
   font-weight: 500;
 }
-.ds-vnote {
-  display: flex;
-  flex-wrap: wrap;
+/* "older release", beside the select on a page of one: the design system's badge (src/components/Badge/Badge.css). */
+.ds-vs__older {
+  display: inline-flex;
   align-items: center;
-  gap: var(--s-1) var(--s-4);
   box-sizing: border-box;
-  /* a select's 28, the space above and under it, and the line: the same with and without one. */
-  min-height: 37px;
-  margin: 0;
-  padding: var(--s-1) var(--s-5);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-2);
+  height: 1.25rem;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--border-2);
+  border-radius: 0;
+  background: var(--surface-2);
   color: var(--fg-muted);
   font-family: var(--ff-mono);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  white-space: nowrap;
 }
-.ds-vnote p {
+/* the second word begins with its space, and keeps it. */
+.ds-vs__rest {
+  white-space: pre;
+}
+/* in a top bar with no room to spare the space after the control goes: the bar's own links stay where they are. */
+.ds-vs--snug {
+  margin-right: calc(0px - var(--s-2));
+}
+/* the select is as wide as its longest word, "unreleased", and four pixels more. */
+.ds-vs--narrow .ds-vs__select {
+  width: 116px;
+}
+/* the two places in a top bar from before it had them: the bar, and the menu of a narrow screen. */
+.ds-vs-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s-4);
-  margin: 0;
+  align-items: center;
+  margin-right: var(--s-2);
 }
-.ds-vnote b {
-  color: var(--fg);
-  font-weight: 600;
+.ds-vs-menu .ds-vs {
+  min-height: 40px;
+  padding: 0 var(--s-2);
 }
-.ds-vnote a {
-  color: var(--fg-2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ds-vnote a:hover {
-  color: var(--cloud-blue);
-}
-.ds-vnote a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-/* where the select goes on a page whose own bar has none: kept free from the first paint. */
-.ds-vnote__select {
-  display: inline-flex;
-  width: 120px;
-  height: 28px;
-  margin-left: auto;
-}
-/* on a page of the guidelines the note lines up with the top bar under it. */
-.ds-vnote:not(.ds-vnote--app) {
-  padding-right: max(var(--s-5), calc(50% - 680px + var(--s-5)));
-  padding-left: max(var(--s-5), calc(50% - 680px + var(--s-5)));
-}
-/* over an app that fills the window, a storybook's frame: the note takes the lines it needs and the app the rest. */
-body[data-ds-frame] {
+/* on a storybook's frame: in the corner of the story's canvas, once the script has found it. */
+.ds-vs-corner {
+  position: fixed;
+  right: var(--s-5);
+  bottom: var(--s-5);
+  /* over the canvas, under whatever the storybook opens over itself. */
+  z-index: 5;
   display: flex;
-  flex-direction: column;
-  /* the app takes the page's margin away once it runs: the note is in its place before that. */
-  margin: 0;
-}
-body[data-ds-frame] > .ds-vnote {
-  flex: none;
-}
-body[data-ds-frame] > #root {
-  flex: 1 1 0;
-  height: auto;
-  min-height: 0;
-}
-body[data-ds-frame] > #root > div {
-  height: 100%;
+  padding: var(--s-1);
+  border: 1px solid var(--border-2);
+  background: var(--bg-2);
+  visibility: hidden;
 }
 `;
 
@@ -169,45 +166,6 @@ export function style(tokensCss) {
     .trim();
 }
 
-/**
- * the note across the top of a page, as html.
- *
- * @param {object} page
- * @param {'unreleased' | 'release' | 'newest'} page.at  which copy the page is in
- * @param {{ version: string, released: string } | null} page.entry  the release the page belongs to; none for main's build
- * @param {{ version: string }} page.newest                           the newest release
- * @param {{ unreleased: string, newest: string, release: string }} page.places
- * @param {string} page.base
- * @param {string} [page.path]  the page inside its build, "patterns/top-bar/": the copy that moves links to it at the release's own address
- * @param {boolean} [page.app]  the page is an app that fills the window (a storybook's frame); its body carries FRAME
- * @param {boolean} [page.select]  the page's own bar has no place for the select: the note keeps one
- */
-export function note({ at, entry, newest, places, base, path = '', app = false, select = false }) {
-  const isNewest = entry?.version === newest.version;
-  const toNewest = [base + places.newest, 'newest release'];
-  const toUnreleased = [base + places.unreleased, 'unreleased'];
-  const [is, says, ways] =
-    at === 'unreleased'
-      ? ['unreleased', `the work on main after ${newest.version}, not in a release yet`, [toNewest]]
-      : at === 'newest'
-        ? [`version ${entry.version}`, 'this address always shows the newest release', [[base + placeOf(places, entry.version) + path, `fixed address of ${entry.version}`], toUnreleased]]
-        : isNewest
-          ? [`version ${entry.version}`, `the newest release, from ${entry.released}`, [toUnreleased]]
-          : [`version ${entry.version}`, `released ${entry.released}`, [toNewest, toUnreleased]];
-  // the versions page of the newest release: the list that is current.
-  const links = [...ways, [base + places.newest + VERSIONS_PAGE, 'all versions']];
-  return (
-    `${PLACES_START}<aside id="ds-version-note" class="ds-vnote${app ? ' ds-vnote--app' : ''}" aria-label="version" data-pagefind-ignore>` +
-    `<p><b>${is}</b> <span>${says}</span></p> ` +
-    `<p>${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join(' ')}</p>` +
-    (select ? ' <span class="ds-vnote__select"></span>' : '') +
-    `</aside>${PLACES_END}`
-  );
-}
-
-/** the mark on the body of an app that fills the window: the note above it, the app in what is left. */
-export const FRAME = 'data-ds-frame';
-
 /** the tag that loads the switcher, the same on every page. */
 export const scriptTag = (base) => `<script defer src="${base}${OWN[0]}"></script>`;
 
@@ -221,12 +179,16 @@ export const scriptTag = (base) => `<script defer src="${base}${OWN[0]}"></scrip
  * @param {string} css    its style
  * @param {string} font   a file of the monospace face, for a page that loads none
  * @param {typeof whereIs} where
+ * @param {{ resolve: typeof resolveOld, moved: Record<string, string>, stay: string[] }} old  where the pages of the storybook that was the whole site went
  */
-export function start(doc, win, src, css, font, where) {
-  var mounts = doc.querySelectorAll('[data-ds-versions]');
-  var note = doc.getElementById('ds-version-note');
-  // a page with no place for it: a story's canvas, for one.
-  if (!mounts.length && !note) return;
+export function start(doc, win, src, css, font, where, old) {
+  var asked = doc.querySelectorAll('[data-ds-versions]');
+  // a top bar of this site from before it asked for the control: 0.4.0.
+  var bar = asked.length ? null : doc.querySelector('.ds-topbar__aside');
+  // a storybook's frame: the app that draws its sidebar and toolbar around a story's canvas.
+  var frame = !asked.length && !bar && !!doc.getElementById('root') && !!doc.querySelector('link[href*="sb-manager/"], script[src*="sb-manager/"]');
+  // a page with no place for it: a story's canvas, a page that only redirects.
+  if (!asked.length && !bar && !frame) return;
   var base = src.slice(0, src.lastIndexOf('/') + 1);
   var basePath = base.replace(/^[a-z]+:\/\/[^/]+/, '');
 
@@ -244,9 +206,6 @@ export function start(doc, win, src, css, font, where) {
       : "@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(" + font + ") format('woff2')}");
   doc.head.appendChild(sheet);
 
-  // the note of an app that fills the window: this page is a storybook's frame.
-  var frame = !!note && /\bds-vnote--app\b/.test(note.className);
-
   if (!win.fetch) return;
   win
     .fetch(base + 'versions.json')
@@ -263,7 +222,32 @@ export function start(doc, win, src, css, font, where) {
       if (!at) return;
       var newest = data.versions[0];
       var shown = at.build === 'release' ? at.version : at.build === 'newest' && newest ? newest.version : '';
+      // a release that isn't the newest, at its own address: the page says so beside the select.
+      var older = at.build === 'release' && !!newest && at.version !== newest.version;
       var selects = [];
+
+      /** whether a page is there: asked with HEAD, and with GET where HEAD is not allowed. */
+      function exists(url, then) {
+        win
+          .fetch(url, { method: 'HEAD' })
+          .then(function (head) {
+            if (head.status !== 405 && head.status !== 501) return head.ok;
+            return win.fetch(url).then(function (get) {
+              return get.ok;
+            });
+          })
+          .then(then, function () {
+            then(false);
+          });
+      }
+
+      /** whether a place holds a version of the guidelines: every one but the storybooks that were the whole site. */
+      function guidelines(place) {
+        for (var k = 0; k < data.versions.length; k++) {
+          if (places.release.replace('{version}', data.versions[k].version) === place) return data.versions[k].kind !== 'storybook';
+        }
+        return true;
+      }
 
       // a storybook names its page in the address's query. a build keeps its storybook at its
       // start page or in react/: the entry opens in the target's when its own list has it, and
@@ -305,23 +289,25 @@ export function start(doc, win, src, css, font, where) {
         var now = here();
         var rest = now ? now.rest : '';
         var tail = win.location.search + win.location.hash;
-        if (frame) return story(home, rest, tail);
+        if (frame) {
+          // from a storybook that was the whole site to a version of the guidelines: the page
+          // its content moved to, as the guidelines' own start page sends an old address on.
+          // where that page isn't there, the entry is tried, and then the start page.
+          var moved =
+            rest.indexOf('react/') !== 0 && guidelines(select.value)
+              ? old.resolve(win.location.pathname, win.location.search, win.location.hash, home, old.moved, old.stay)
+              : null;
+          if (!moved || moved.indexOf(home + 'react/') === 0) return story(home, rest, tail);
+          return exists(moved.split('#')[0], function (found) {
+            if (found) win.location.assign(moved);
+            else story(home, rest, tail);
+          });
+        }
         if (!rest) return win.location.assign(home + tail);
         var same = home + rest;
-        var land = function (found) {
+        exists(same, function (found) {
           win.location.assign(found ? same + tail : home);
-        };
-        win
-          .fetch(same, { method: 'HEAD' })
-          .then(function (head) {
-            if (head.status !== 405 && head.status !== 501) return head.ok;
-            return win.fetch(same).then(function (get) {
-              return get.ok;
-            });
-          })
-          .then(land, function () {
-            land(false);
-          });
+        });
       }
 
       function control(labelled) {
@@ -394,14 +380,109 @@ export function start(doc, win, src, css, font, where) {
         selects.push(select);
         wrap.appendChild(label);
         wrap.appendChild(select);
+        if (older) {
+          var badge = doc.createElement('span');
+          badge.id = select.id + '-older';
+          badge.className = 'ds-vs__older';
+          badge.textContent = 'older';
+          var rest = doc.createElement('span');
+          rest.className = 'ds-vs__rest';
+          rest.textContent = ' release';
+          badge.appendChild(rest);
+          select.setAttribute('aria-describedby', badge.id);
+          wrap.appendChild(badge);
+        }
         return wrap;
       }
 
-      for (var i = 0; i < mounts.length; i++) {
-        mounts[i].textContent = '';
-        mounts[i].appendChild(control(mounts[i].getAttribute('data-ds-versions') === 'labelled'));
+      for (var i = 0; i < asked.length; i++) {
+        asked[i].textContent = '';
+        asked[i].appendChild(control(asked[i].getAttribute('data-ds-versions') === 'labelled'));
       }
-      if (note && !mounts.length) (note.querySelector('.ds-vnote__select') || note).appendChild(control(false));
+
+      if (bar) {
+        // the same two places a later top bar has: first in the list beside search, react and
+        // github, and first in that list of the menu a narrow screen shows instead.
+        var place = function (list, name, labelled) {
+          if (!list) return;
+          var item = doc.createElement('li');
+          item.className = name;
+          item.appendChild(control(labelled));
+          list.insertBefore(item, list.firstChild);
+        };
+        var lists = doc.querySelectorAll('.ds-menu__panel ul');
+        place(bar, 'ds-vs-bar', false);
+        place(lists[lists.length - 1], 'ds-vs-menu', true);
+      }
+
+      // a top bar has the room its own links leave, and they must not move when the control
+      // arrives. where it doesn't fit, it gives way step by step: the space after it goes;
+      // of the two words beside the select one goes, then both; last the select gives up the
+      // few pixels it has to spare. without the words the select still says them: to a
+      // screen reader, and to a pointer that rests on it.
+      var row = doc.querySelector('.ds-topbar__inner');
+      var list = row && row.querySelector('.ds-topbar__aside');
+      if (list) {
+        var steps = older
+          ? ['', ' ds-vs--snug', ' ds-vs--snug ds-vs--short', ' ds-vs--snug ds-vs--bare', ' ds-vs--snug ds-vs--bare ds-vs--narrow']
+          : ['', ' ds-vs--snug', ' ds-vs--snug ds-vs--narrow'];
+        var fit = function () {
+          var inBar = list.querySelectorAll('.ds-vs');
+          var edge = row.getBoundingClientRect().right - (win.getComputedStyle ? parseFloat(win.getComputedStyle(row).paddingRight) || 0 : 0);
+          for (var step = 0; step < steps.length; step++) {
+            for (var k = 0; k < inBar.length; k++) {
+              inBar[k].className = 'ds-vs' + steps[step];
+              var its = inBar[k].querySelector('select');
+              if (/bare/.test(steps[step])) its.title = 'older release';
+              else its.removeAttribute('title');
+            }
+            if (list.getBoundingClientRect().right <= edge + 0.01) break;
+          }
+        };
+        fit();
+        win.addEventListener('resize', fit);
+        if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fit);
+      }
+
+      if (frame) {
+        // the corner of the story's canvas: the storybook's sidebar, toolbar, panel and the bars
+        // of its narrow layout are all outside it. the storybook draws and redraws itself, so
+        // the corner is looked up again whenever it does.
+        var corner = doc.createElement('div');
+        corner.className = 'ds-vs-corner';
+        corner.appendChild(control(false));
+        doc.body.appendChild(corner);
+        var settle = function () {
+          var canvas = doc.getElementById('storybook-preview-wrapper');
+          var box = canvas && canvas.getBoundingClientRect();
+          if (!box || !box.width || !box.height) return;
+          var view = doc.documentElement;
+          // far enough in to clear a scrollbar of the canvas, where a browser draws one.
+          corner.style.right = Math.max(0, view.clientWidth - box.right) + 24 + 'px';
+          corner.style.bottom = Math.max(0, view.clientHeight - box.bottom) + 24 + 'px';
+          corner.style.visibility = 'visible';
+        };
+        var due = false;
+        var soon = function () {
+          if (due) return;
+          due = true;
+          var again = function () {
+            due = false;
+            settle();
+          };
+          if (win.requestAnimationFrame) win.requestAnimationFrame(again);
+          else setTimeout(again, 16);
+        };
+        settle();
+        // a storybook that never shows a canvas of that name: the corner of the window, then.
+        setTimeout(function () {
+          corner.style.visibility = 'visible';
+        }, 4000);
+        if (win.MutationObserver) {
+          new win.MutationObserver(soon).observe(doc.getElementById('root'), { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        win.addEventListener('resize', soon);
+      }
 
       // back from the page a choice opened: the select says where this page is again.
       win.addEventListener('pageshow', function (event) {
@@ -412,7 +493,7 @@ export function start(doc, win, src, css, font, where) {
       });
     })
     .catch(function () {
-      // without the list a page keeps what it had: its link to the versions page, and the note.
+      // without the list a page keeps what it had: its plain link to the versions page.
     });
 }
 
@@ -431,6 +512,12 @@ export function script({ css, font = '' }) {
     JSON.stringify(font) +
     ',' +
     whereIs.toString() +
-    ');};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();})();\n'
+    ',{resolve:' +
+    resolveOld.toString() +
+    ',moved:' +
+    JSON.stringify(MOVED) +
+    ',stay:' +
+    JSON.stringify(STORIES_STAY) +
+    '});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();})();\n'
   );
 }

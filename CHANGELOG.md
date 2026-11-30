@@ -5,12 +5,11 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
-## unreleased
+## 0.5.0 — 2026-11-30
 
-On `main` and on the site, under review; it becomes 0.5.0. The parts that were
-drafts with drawings are built: a screen can be put together from the package
-for a computer, a phone and a TV, in the page's language, at the reader's text
-size.
+The parts that were drafts with drawings are built: a screen can be put
+together from the package for a computer, a phone and a TV, in the page's
+language, at the reader's text size.
 
 ### added
 

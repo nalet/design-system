@@ -683,14 +683,20 @@ describe('the switcher in a page', () => {
       expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.4.0/patterns/top-bar/');
     });
 
-    it('opens the choice when the select loses the focus', async () => {
+    it('takes the choice back when the select loses the focus: tab or a click elsewhere opens no page', async () => {
       const { doc, assign } = page('/design-system/next/', HEADER);
       await settled();
       const select = doc.querySelector('select')!;
       arrowTo(select, 'v/0.3.0/');
-      expect(assign).not.toHaveBeenCalled();
+      expect(select.value).toBe('v/0.3.0/');
       select.dispatchEvent(new FocusEvent('blur'));
-      expect(assign).toHaveBeenCalledWith('https://nalet.github.io/design-system/v/0.3.0/');
+      await settled();
+      expect(assign).not.toHaveBeenCalled();
+      expect(select.value).toBe('next/');
+      // and Enter afterwards has nothing left to open.
+      key(select, 'Enter');
+      await settled();
+      expect(assign).not.toHaveBeenCalled();
     });
 
     it('takes the choice back on Escape, and opens nothing when the choice is where the page is', async () => {

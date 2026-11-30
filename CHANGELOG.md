@@ -5,6 +5,15 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### documentation
+
+- **The version control opens a version on Enter only.** A choice made with
+  the arrow keys and then left, with tab or a click elsewhere, is given up:
+  the control shows the page's own version again and no page opens. It used
+  to open the choice on leaving.
+
 ## 0.5.0 — 2026-11-30
 
 The parts that were drafts with drawings are built: a screen can be put

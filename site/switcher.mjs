@@ -356,11 +356,17 @@ export function start(doc, win, src, css, font, where) {
         group('older releases', data.versions.slice(1));
         // a choice made with a pointer or a finger, or confirmed in the open list, opens at once.
         // a key that changes the closed select's value, as an arrow does in firefox and in chrome
-        // on windows and linux, only chooses: Enter opens the choice, and so does leaving the
-        // select; Escape takes it back.
+        // on windows and linux, only chooses: Enter opens the choice. Escape takes it back, and
+        // so does leaving the select: moving on with tab, or a click elsewhere, opens no page.
         var keyAt = 0;
         var enterAt = 0;
         var waiting = false;
+        // a choice not opened yet is given up: the select shows the page's own version again.
+        var back = function () {
+          if (!waiting) return;
+          waiting = false;
+          for (var j = 0; j < select.options.length; j++) select.options[j].selected = select.options[j].defaultSelected;
+        };
         select.addEventListener('keydown', function (event) {
           if (event.key === 'Enter') {
             if (waiting) {
@@ -370,10 +376,7 @@ export function start(doc, win, src, css, font, where) {
               enterAt = Date.now();
             }
           } else if (event.key === 'Escape') {
-            if (waiting) {
-              waiting = false;
-              for (var j = 0; j < select.options.length; j++) select.options[j].selected = select.options[j].defaultSelected;
-            }
+            back();
           } else {
             keyAt = Date.now();
           }
@@ -387,11 +390,7 @@ export function start(doc, win, src, css, font, where) {
           waiting = false;
           go(select);
         });
-        select.addEventListener('blur', function () {
-          if (!waiting) return;
-          waiting = false;
-          go(select);
-        });
+        select.addEventListener('blur', back);
         selects.push(select);
         wrap.appendChild(label);
         wrap.appendChild(select);

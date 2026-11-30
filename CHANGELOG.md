@@ -119,6 +119,13 @@ size.
 
 ### documentation
 
+- **Accepted.** The spaces pattern was a proposal under review, and so were
+  the pages and sections that describe the parts new in this release: top bar
+  and user menu, avatar, rail, tab bar, spaces bar, progress bar, slider and
+  stepper, and the sections on touch and TV sizes, the page's language and
+  text size. They are the guidelines now. A home page in spaces is described
+  beside the home page of one page, which stays for a portal whose people all
+  do the same kind of work.
 - The pages that described these parts as planned now describe what is built,
   with live examples: top bar, consumer navigation, loading and progress,
   forms and settings, TV focus, layout (touch and TV sizes), interaction,

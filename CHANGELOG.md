@@ -101,9 +101,12 @@ size.
   62.5%, scales every component with it.
 - **`height` is `min-height`** on buttons, text fields, selects and the multi
   select.
-- **The old names stay one more release.** `ObjectStatus`, `MessageStrip`,
-  `IllustratedMessage` and their types, announced to go in 0.5.0, still work
-  and go in 0.6.0.
+- **The old names are gone**, as 0.4.0 announced. Write `Status`, `Banner`
+  and `EmptyState` where code says `ObjectStatus`, `MessageStrip` and
+  `IllustratedMessage`; their types and helpers follow the same way
+  (`StatusProps`, `State`, `STATES`, `BannerProps`, `EmptyStateProps`,
+  `EmptyStateSize`). Nothing else about the three components changed with the
+  names, so the rename is all an app has to do.
 
 ### documentation
 

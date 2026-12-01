@@ -44,7 +44,8 @@ export const Playground: Story = {
   render: function AppUnderTheTopBar(args) {
     const where = useWhere(args.current, args.groups);
     return (
-      <AppScreen>
+      // high enough that the views, opened in a narrow window, end inside the screen.
+      <AppScreen height="38rem">
         <AppLayout {...args} current={where.current} onNavigate={where.onNavigate}>
           <ViewPage title={where.title} />
         </AppLayout>
@@ -105,9 +106,9 @@ export const OnAPhone: Story = {
   render: function AppOnAPhone() {
     const where = useWhere(FIRST);
     return (
-      <AppScreen width="390px" height="40rem" screen="touch">
+      <AppScreen width="390px" height="46rem" screen="touch">
         <AppLayout app="downloads" groups={GROUPS} current={where.current} onNavigate={where.onNavigate}>
-          <ViewPage title={where.title} rows={10} />
+          <ViewPage title={where.title} rows={12} />
         </AppLayout>
       </AppScreen>
     );

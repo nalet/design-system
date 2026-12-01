@@ -51,6 +51,30 @@ describe('AppLayout.css', () => {
     expect(body('.nc-sidenav__panel', all.filter((r) => r.file === LIST))).toMatch(/overflow-y:\s*auto/);
   });
 
+  it('places its parts in a grid: the button across the top, the list in the first column, the content in the second', () => {
+    const bar = body('.nc-applayout__bar');
+    expect(bar).toMatch(/grid-column:\s*1 \/ -1/);
+    expect(bar).toMatch(/grid-row:\s*1;/);
+    const list = body('.nc-applayout__nav');
+    expect(list).toMatch(/grid-column:\s*1;/);
+    expect(list).toMatch(/grid-row:\s*2;/);
+    const content = body('.nc-applayout__content');
+    expect(content).toMatch(/grid-column:\s*2;/);
+    expect(content).toMatch(/grid-row:\s*2;/);
+  });
+
+  it('lets the menu be the list’s frame: the list inside is as wide and as high as its views, without a scroll, a surface or a rule of its own', () => {
+    const list = body('.nc-applayout__menu .nc-sidenav');
+    expect(list).toMatch(/inline-size:\s*auto/);
+    expect(list).toMatch(/block-size:\s*auto/);
+    expect(body('.nc-applayout__menu .nc-sidenav::after')).toMatch(/content:\s*none/);
+    const panel = body('.nc-applayout__menu .nc-sidenav__panel');
+    // one scroll, the menu's: a list that kept its own height and scroll would scroll inside a menu that scrolls.
+    expect(panel).toMatch(/block-size:\s*auto/);
+    expect(panel).toMatch(/overflow-y:\s*visible/);
+    expect(panel).toMatch(/background:\s*transparent/);
+  });
+
   it('opens the views in the action menu’s surface, frame and shadow', () => {
     const menu = body('.nc-applayout__menu');
     const actionMenu = body('.nc-actionmenu', all);
@@ -59,10 +83,25 @@ describe('AppLayout.css', () => {
       expect(value, property).toBeDefined();
       expect(new RegExp(`(?:^|;|\\s)${property}:\\s*([^;]+);`).exec(menu)?.[1], property).toBe(value);
     }
-    // over the content, and never higher than the room under the button.
-    expect(menu).toMatch(/grid-row:\s*2/);
-    expect(menu).toMatch(/max-block-size:\s*calc\(100% - var\(--s-4\)\)/);
+  });
+
+  it('places the views under the button and over the content: they size neither the layout nor the page', () => {
+    const menu = body('.nc-applayout__menu');
+    // placed against the button's landmark, 4 under its rule, 8 from either side.
+    expect(body('.nc-applayout__bar')).toMatch(/position:\s*relative/);
+    expect(menu).toMatch(/position:\s*absolute/);
+    expect(menu).toMatch(/top:\s*calc\(100% \+ 1px \+ var\(--s-1\)\)/);
+    expect(menu).toMatch(/left:\s*var\(--s-2\)/);
+    expect(menu).toMatch(/right:\s*var\(--s-2\)/);
+    // not an item of the layout's grid, whose row it would make higher.
+    expect(menu).not.toMatch(/grid-(row|column|area)/);
+    // its height is the script's to bound, by the window: the stylesheet gives it none against the layout.
+    expect(menu).not.toMatch(/block-size/);
+    // it scrolls inside, and the page behind it stays where it is.
     expect(menu).toMatch(/overflow-y:\s*auto/);
+    expect(menu).toMatch(/overscroll-behavior:\s*contain/);
+    // what the layout stacks stays under what its host keeps above it.
+    expect(body('.nc-applayout')).toMatch(/isolation:\s*isolate/);
   });
 
   it('gives the button that opens the views a row of 48, and lets its words wrap', () => {
@@ -75,6 +114,8 @@ describe('AppLayout.css', () => {
     const source = readFileSync(join('src', 'components', 'AppLayout', 'AppLayout.tsx'), 'utf8');
     expect(/const MENU_BELOW = (\d+);/.exec(source)?.[1]).toBe(String(37.5 * 16));
     expect(/const SHRUNK_BELOW = (\d+);/.exec(source)?.[1]).toBe(String(52.5 * 16));
+    // and holds a frame for more than a scrollbar takes, the widest of which is 17.
+    expect(Number(/const HOLD = (\d+);/.exec(source)?.[1])).toBeGreaterThan(17);
     expect(Array.from(queries.keys())).toEqual([NARROW, MEDIUM]);
   });
 
@@ -106,7 +147,7 @@ describe('AppLayout.css', () => {
           .join(', '),
         body: tidy(r.body),
       }));
-    expect(shrunk.length).toBeGreaterThanOrEqual(4);
+    expect(shrunk.length).toBeGreaterThanOrEqual(5);
     expect(queries.get(MEDIUM)).toEqual(shrunk);
   });
 

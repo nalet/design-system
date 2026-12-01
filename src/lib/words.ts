@@ -161,7 +161,7 @@ export interface Words {
     content: string;
   };
   navigation: {
-    /** The name of the landmark that holds a product's views: the rail, or the tab bar. */
+    /** The name of the landmark that holds a product's or an app's views: the rail, the tab bar, the side navigation. */
     views: string;
   };
   progressBar: {
@@ -188,8 +188,8 @@ export interface Words {
   };
   sheet: Record<string, never>;
   sideNav: {
-    /** The name of the landmark that holds an app's views. */
-    views: string;
+    /** What a screen reader hears after the name of a view that is marked for attention, where the app gives it no name of its own. */
+    attention: string;
   };
   slider: Record<string, never>;
   spacesBar: {
@@ -341,7 +341,7 @@ export const english: Words = {
   },
   sheet: {},
   sideNav: {
-    views: 'views',
+    attention: 'needs attention',
   },
   slider: {},
   spacesBar: {
@@ -480,7 +480,7 @@ export const german: Words = {
   },
   sheet: {},
   sideNav: {
-    views: 'ansichten',
+    attention: 'erfordert aufmerksamkeit',
   },
   slider: {},
   spacesBar: {

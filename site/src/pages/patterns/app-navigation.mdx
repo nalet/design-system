@@ -76,7 +76,7 @@ A simple way to tell them apart: tabs change what you are looking at, the side n
 
 ### on a medium-sized screen
 
-When the app has less than 840 pixels to itself, the list shrinks to its icons, which keep their place from the edge. The names are still there for a screen reader. Resting the pointer on an icon, or moving to it with the keyboard, shows its name beside it. A number becomes a small mark on its icon.
+When the app has less than 840 pixels to itself, the list shrinks to its icons, which keep their place from the edge. Once it has its names, it keeps them a little longer, down to 816 pixels, so a scrollbar that comes and goes can't switch it back and forth. The names are still there for a screen reader. Resting the pointer on an icon, or moving to it with the keyboard, shows its name beside it. A number becomes a small mark on its icon.
 
 <Example label="the same app with less than 840 pixels to itself, live: rest the pointer on an icon to read its name">
   <MediumLive client:visible />
@@ -90,14 +90,14 @@ Under 600 pixels there is no list down the side. A button across the top of the 
   <PhoneLive client:visible />
 </Example>
 
-Pressed, it opens the views in a menu right under it: the same groups, the same views, the current one marked. Choosing a view closes the menu.
+Pressed, it opens the views in a menu right under it: the same groups, the same views, the current one marked. The menu lies over the content, and a list too long for the screen scrolls inside it. Choosing a view closes the menu.
 
 <Example label="the same app on a phone with its views open, live">
   <PhoneMenuLive client:visible />
 </Example>
 
 <DoDont>
-  <Do caption="On a phone, the views open as a menu from the app's name.">
+  <Do caption="On a phone, a row under the top bar names the app and the view. The views open as a menu from it.">
     <PhoneMenu />
   </Do>
   <Dont caption="A row of tabs that runs off the screen and has to be scrolled sideways.">
@@ -119,14 +119,15 @@ For a downloads app, that gives:
 
 ## using it with a keyboard
 
-- **The list is one stop.** <Kbd>tab</Kbd> moves onto the current view, and once more into the content. The up and down arrow keys move through the views, from one group into the next; <Kbd>home</Kbd> and <Kbd>end</Kbd> jump to the first and the last; <Kbd>enter</Kbd> opens the view. That keeps the way to the content short, however many views an app has; see [interaction](/design-system/foundations/interaction/#the-keyboard-model).
-- **On a phone, the button is the stop.** <Kbd>enter</Kbd> opens the views and puts the <Term id="focus">focus</Term> on the current one. <Kbd>esc</Kbd> closes them and puts the focus back on the button.
+- **The list is one stop.** <Kbd>tab</Kbd> moves onto the current view, and the next press moves on to the content. The up and down arrow keys move through the views, from one group into the next; <Kbd>home</Kbd> and <Kbd>end</Kbd> jump to the first and the last; <Kbd>enter</Kbd> opens the view. That keeps the way to the content short, however many views an app has; see [interaction](/design-system/foundations/interaction/#the-keyboard-model).
+- **The content is a stop while it scrolls.** A view longer than the screen takes the <Term id="focus">focus</Term> itself first, so the arrow keys and the space bar can scroll it; the next press of <Kbd>tab</Kbd> moves into what it holds. A view that fits is no stop: <Kbd>tab</Kbd> goes straight to its first control.
+- **On a phone, the button is the stop.** <Kbd>enter</Kbd> opens the views and puts the focus on the current one. <Kbd>esc</Kbd> closes them and puts the focus back on the button.
 
 ## accessibility
 
-- **A landmark.** The views are a navigation <Term id="landmark">landmark</Term> named “views”, between the top bar and the content. Each group is a list with its name.
-- **The current view is told, not only drawn.** A <Term id="screen-reader">screen reader</Term> hears “needs attention 3, current page”.
-- **Never by colour alone.** The current view has its bar and its heavier text. A number in the warning colour stands beside a name that says what it counts.
+- **One landmark.** The views are a navigation <Term id="landmark">landmark</Term> named “views”, between the top bar and the content: the list, or, on a phone, the button with the views it opens. Each group is a list with its name.
+- **The current view is told, not only drawn.** A <Term id="screen-reader">screen reader</Term> hears “on its way 12, current page”.
+- **Never by colour alone.** The current view has its bar and its heavier text. A view marked for attention is read with the words “needs attention”, which the warning colour says to the eye.
 - **Names for everyone.** In the shrunk list the names are still read out, and they show on keyboard focus as they do under the pointer.
 - **A finger's size.** On a touch screen every view is a row 48 pixels high, and the phone's button is 48 high on every screen.
 
@@ -135,7 +136,8 @@ Today:
 - The components draw the navigation and the frame. The app gives its views and their addresses, says which one is current, opens a view when one is pressed, and decides who sees the setup group.
 - Each view's page, its title and the window's title are the app's. The first view, the one that shows what needs attention, is the one the app opens on, and the one its tile leads to.
 - The message on the first view, “2 things to set up before it can work”, and the settings that list each app's setup are the app's and the shell's; see [settings and setup](/design-system/patterns/settings-and-setup/).
-- On a phone the app's name is in the app's own button, under the top bar, which shows the product's name there.
+- On a phone the app's name is in the app's own row, under the top bar, which shows the product's name there: the app's frame can't reach into the shell's bar.
+- The frame keeps the list in place only in a shell that gives the app a height. In a page that scrolls as a whole, the app sets its own: the window's height less the shell's bar; see the [app layout](/design-system/components/app-layout/#the-height-it-needs).
 - On a touch screen, the shrunk list has no way to show a view's name. The view's title says where people are.
 
 ## related
@@ -160,13 +162,13 @@ The values the two components use, and where they come from:
 | Number | JetBrains Mono 400, 12px, `--fg-muted`, with the thousands separator of the page's language. `--state-warning` when it means attention. Not shown for zero |
 | Keyboard focus | The 2px `--focus-ring` outline inside the row, on keyboard focus only |
 | Shrunk list | 48px wide: 16px on either side of the icon, which keeps its place from the edge. A number is a 6px square off the icon's corner; a 1px `--border` rule stands between two groups. A view's name shows beside it in the tooltip's look, under the pointer and on keyboard focus |
-| Widths | The app's own width, not the window's: 840px and more, the list with its names; 600 to 839px, shrunk; under 600px, the phone's menu. 600 is where Android's compact width ends, and where the top bar and the spaces bar turn narrow. 840 is where Android's expanded width starts: the content keeps 600 beside the list's 240 |
+| Widths | The app's own width, not the window's: 840px and more, the list with its names; 600 to 839px, shrunk; under 600px, the phone's menu. 600 is where Android's compact width ends, and where the top bar and the spaces bar turn narrow. 840 is where Android's expanded width starts: the content keeps 600 beside the list's 240. A frame that is drawn is kept for 24px under the width it starts at, more than a scrollbar takes: down to 816px and to 576px |
 | Phone's button | Across the top of the app, 48px high, on `--bg-2` with a 1px `--border` rule under it: the app's name in `--fg` at weight 600, a slash in `--fg-dim`, the view's name in `--fg-2`, JetBrains Mono 14px, and an arrow of 12px that turns when the menu is open |
-| Phone's menu | Under the button, over the content: `--surface`, a 1px `--border-2` frame and the action menu's shadow, 8px from either side. Inside it the list, as wide as the menu |
+| Phone's menu | Under the button, over the content, taking no room of its own: `--surface`, a 1px `--border-2` frame and the action menu's shadow, 8px from either side. Inside it the list, as wide as the menu. At most as high as the room down to the window's foot less 16px; beyond that it scrolls inside |
 | On a touch screen | Every view a row at least 48px high, in the list and in the menu; shrunk, 48 × 48px, the touch size of [layout](/design-system/foundations/layout/#touch-and-tv-sizes) |
-| Scrolling | The top bar and the list stay in place; the content scrolls in its own box, and the list in its own when it is too low for its views |
+| Scrolling | In a frame with a height, the top bar and the list stay in place; the content scrolls in its own box, and the list in its own when it is too low for its views. A new view starts at its top |
 | Motion | The current mark, the frame and the menu change at once; nothing slides |
 
-- **In code.** The <C slug="app-layout" /> stands after the top bar's `<header>`, in a column as high as the window, with the current view as its content. It takes the app's name, the views in their groups, the current view's address and a handler for the app's router. The <C slug="side-navigation" /> inside it is a `<nav aria-label="views">`: each group a list named after it, each view a link, the current one with `aria-current="page"`.
+- **In code.** The <C slug="app-layout" /> stands after the top bar's `<header>`, in a column as high as the window, with the current view as its content. It takes the app's name, the views in their groups, the current view's address and a handler for the app's router. The <C slug="side-navigation" /> inside it is a `<nav aria-label="views">`: each group a list named after it, each view a link, the current one with `aria-current="page"`. On a phone the `<nav>` holds the button and, once open, the same lists.
 - **Its own width.** The layout measures itself, as the top bar does. Before it has, the stylesheet reads the same two widths with a container query, so the first frame is already the right one.
 - **Sources.** WCAG 2.2: 1.4.1 use of colour, 1.4.10 reflow, 1.4.11 non-text contrast, 1.4.13 content on hover or focus, 2.1.1 keyboard, 2.4.7 focus visible, 2.5.8 target size. WAI-ARIA 1.2: `aria-current`, `aria-expanded`. Android: window size classes (compact under 600 dp, expanded from 840 dp) and touch targets of 48 dp. This system: the selected row of a table, the action menu's surface, the tooltip, the token contrast test.

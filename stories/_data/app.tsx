@@ -20,7 +20,8 @@ const view = (name: string, glyph: LucideIcon, more: Partial<SideNavView> = {}):
 export const WORK: SideNavGroup = {
   name: 'work',
   views: [
-    view('needs attention', TriangleAlert, { count: 3, attention: true }),
+    // marked for attention, and named after it: its label keeps a screen reader from hearing the words twice.
+    view('needs attention', TriangleAlert, { count: 3, attention: true, label: 'needs attention, 3' }),
     view('on its way', Download, { count: 12 }),
     view('requests', Inbox),
     view('missing', SearchX),

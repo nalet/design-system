@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppLayout, type AppLayoutProps } from './AppLayout';
 import type { SideNavGroup, SideNavView } from '../SideNav/SideNav';
@@ -8,35 +8,47 @@ import { Language } from '../../lib/language';
 import type { NavigateHandler } from '../../lib/navigation';
 import { expectNoAxeViolations } from '../../test/axe';
 
-// jsdom measures nothing: a stand-in ResizeObserver says how wide the layout is.
+// jsdom measures nothing: a stand-in ResizeObserver says how wide the layout is, and remembers
+// what it was asked to watch. `quiet` keeps it from reporting, as before a browser's first frame.
 let layoutWidth = 1200;
+let quiet = false;
 const observers = new Set<FakeResizeObserver>();
 class FakeResizeObserver {
+  readonly watched = new Set<Element>();
   constructor(private readonly callback: ResizeObserverCallback) {
     observers.add(this);
   }
-  observe() {
-    this.report();
+  observe(target: Element) {
+    this.watched.add(target);
+    if (!quiet) this.report();
   }
-  unobserve() {}
-  disconnect() {}
+  unobserve(target: Element) {
+    this.watched.delete(target);
+  }
+  disconnect() {
+    this.watched.clear();
+  }
   report() {
     this.callback([{ contentRect: { width: layoutWidth } } as ResizeObserverEntry], this as unknown as ResizeObserver);
   }
 }
 function resizeTo(width: number) {
   layoutWidth = width;
-  act(() => observers.forEach((o) => o.report()));
+  act(() => observers.forEach((o) => o.watched.size && o.report()));
 }
+/** everything any observer watches now. */
+const watched = () => new Set(Array.from(observers).flatMap((o) => Array.from(o.watched)));
 
 beforeEach(() => {
   layoutWidth = 1200;
+  quiet = false;
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   observers.clear();
+  document.documentElement.removeAttribute('style');
 });
 
 const icon = <svg viewBox="0 0 24 24" width="1rem" height="1rem" />;
@@ -55,11 +67,16 @@ const WORK: SideNavGroup = {
 const FIND: SideNavGroup = { name: 'find', views: [view('search'), view('discover')] };
 const SETUP: SideNavGroup = { name: 'setup', views: [view('search sources'), view('clients'), view('settings')] };
 const GROUPS = [WORK, FIND, SETUP];
+// the first view is marked for attention and has no label: a screen reader hears the words after its number.
+const FIRST = 'needs attention 3 needs attention';
 
 const link = (name: string | RegExp) => screen.getByRole('link', { name });
 const nav = () => screen.getByRole('navigation', { name: 'views' });
 const toggle = () => screen.getByRole('button', { name: /^downloads/ });
 const root = () => document.querySelector('.nc-applayout') as HTMLElement;
+const content = () => document.querySelector('.nc-applayout__content') as HTMLElement;
+const menu = () => document.querySelector('.nc-applayout__menu') as HTMLElement | null;
+const frame = () => root().className.match(/nc-applayout--(\w+)/)?.[1];
 
 function app(props: Partial<AppLayoutProps> = {}, width = 1200) {
   layoutWidth = width;
@@ -71,6 +88,23 @@ function app(props: Partial<AppLayoutProps> = {}, width = 1200) {
   );
 }
 
+/** the listeners of one kind that were added to a target and not removed again: the same function, in the same phase. */
+function listenersLeft(target: Document | Window, type: string) {
+  const added = vi.mocked(target.addEventListener).mock.calls.filter(([t]) => t === type);
+  const gone = vi
+    .mocked(target.removeEventListener)
+    .mock.calls.filter(([t]) => t === type)
+    .map(([, fn, phase]) => [fn, phase === true] as const);
+  return added
+    .map(([, fn, phase]) => [fn, phase === true] as const)
+    .filter(([fn, phase]) => {
+      const at = gone.findIndex(([f, p]) => f === fn && p === phase);
+      if (at < 0) return true;
+      gone.splice(at, 1);
+      return false;
+    });
+}
+
 describe('AppLayout', () => {
   describe('a wide layout', () => {
     it('lists the views down the side with their names, beside the app’s content', () => {
@@ -79,11 +113,10 @@ describe('AppLayout', () => {
       expect(nav()).toHaveClass('nc-sidenav', 'nc-applayout__nav');
       expect(nav()).not.toHaveClass('nc-sidenav--shrunk');
       expect(within(nav()).getAllByRole('link')).toHaveLength(10);
-      expect(link('needs attention 3')).toHaveAttribute('aria-current', 'page');
+      expect(link(FIRST)).toHaveAttribute('aria-current', 'page');
       // the content comes after the list, and holds what the app gave.
-      const content = document.querySelector('.nc-applayout__content') as HTMLElement;
-      expect(content).toContainElement(screen.getByRole('button', { name: 'refresh' }));
-      expect(nav().compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(content()).toContainElement(screen.getByRole('button', { name: 'refresh' }));
+      expect(nav().compareDocumentPosition(content()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(root().children).toHaveLength(2);
     });
 
@@ -91,10 +124,11 @@ describe('AppLayout', () => {
       app();
       expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['refresh']);
       expect(document.querySelector('.nc-applayout__bar')).toBeNull();
-      expect(document.querySelector('.nc-applayout__menu')).toBeNull();
+      expect(menu()).toBeNull();
       expect(screen.queryByRole('banner')).toBeNull();
       expect(screen.queryByRole('main')).toBeNull();
       expect(document.querySelector('header')).toBeNull();
+      expect(screen.getAllByRole('navigation')).toHaveLength(1);
     });
 
     it('hands a press on a view to the app’s router, and leaves a modified press to the browser', async () => {
@@ -137,26 +171,97 @@ describe('AppLayout', () => {
   });
 
   describe('its width', () => {
+    it.each([
+      [320, 'narrow'],
+      [599, 'narrow'],
+      [599.6, 'narrow'],
+      [600, 'medium'],
+      [839, 'medium'],
+      [839.6, 'medium'],
+      [840, 'wide'],
+      [1440, 'wide'],
+    ])('decides its first frame at 600 and 840 exactly, as its stylesheet does: %s is %s', (width, expected) => {
+      app({}, width);
+      expect(frame()).toBe(expected);
+    });
+
     it('is its own: from 840 the names, from 600 the icons, under 600 no list', () => {
-      app();
-      const frame = () => root().className.match(/nc-applayout--(\w+)/)?.[1];
-      expect(frame()).toBe('wide');
-      resizeTo(840);
-      expect(frame()).toBe('wide');
+      const wide = app({}, 840);
       expect(nav()).not.toHaveClass('nc-sidenav--shrunk');
-      resizeTo(839);
-      expect(frame()).toBe('medium');
-      expect(nav()).toHaveClass('nc-sidenav--shrunk');
-      resizeTo(600);
-      expect(frame()).toBe('medium');
-      expect(nav()).toHaveClass('nc-sidenav--shrunk');
-      resizeTo(599);
-      expect(frame()).toBe('narrow');
-      expect(screen.queryByRole('navigation')).toBeNull();
-      expect(toggle()).toBeInTheDocument();
-      resizeTo(1440);
-      expect(frame()).toBe('wide');
       expect(screen.queryByRole('button', { name: /^downloads/ })).toBeNull();
+      wide.unmount();
+      const medium = app({}, 839);
+      expect(nav()).toHaveClass('nc-sidenav--shrunk');
+      expect(screen.queryByRole('button', { name: /^downloads/ })).toBeNull();
+      medium.unmount();
+      app({}, 599);
+      expect(document.querySelector('.nc-sidenav')).toBeNull();
+      expect(toggle()).toBeInTheDocument();
+    });
+
+    it('holds a frame for 24 under the width it starts at, so a scrollbar that comes and goes can’t flip it', () => {
+      app({}, 1200);
+      const at = (width: number) => {
+        resizeTo(width);
+        return frame();
+      };
+      // the list keeps its names down to 816, and gets them back at 840.
+      expect(at(840)).toBe('wide');
+      expect(at(823)).toBe('wide'); // 840 less a scrollbar of 17
+      expect(at(816)).toBe('wide');
+      expect(at(815.9)).toBe('medium');
+      expect(at(839.9)).toBe('medium');
+      expect(at(840)).toBe('wide');
+      // it stays down the side down to 576, and comes back at 600.
+      expect(at(700)).toBe('medium');
+      expect(at(600)).toBe('medium');
+      expect(at(583)).toBe('medium'); // 600 less a scrollbar of 17
+      expect(at(576)).toBe('medium');
+      expect(at(575.9)).toBe('narrow');
+      expect(at(599.9)).toBe('narrow');
+      expect(at(600)).toBe('medium');
+      // a wide layout that loses a lot at once passes through the same widths.
+      expect(at(900)).toBe('wide');
+      expect(at(590)).toBe('medium');
+      expect(at(900)).toBe('wide');
+      expect(at(500)).toBe('narrow');
+      // and a narrow one that gains a lot at once.
+      expect(at(830)).toBe('medium');
+      expect(at(500)).toBe('narrow');
+      expect(at(840)).toBe('wide');
+    });
+
+    it('counts its width at the usual text size: at twice the size, the names come at 1680', () => {
+      document.documentElement.style.fontSize = '32px';
+      for (const [width, expected] of [[1679, 'medium'], [1680, 'wide'], [1200, 'medium'], [1199, 'narrow']] as const) {
+        const { unmount } = app({}, width);
+        expect(frame()).toBe(expected);
+        unmount();
+      }
+    });
+
+    it('keeps its frame, its list and the focus when its host hides it, and has no width', async () => {
+      const user = userEvent.setup();
+      app({ current: '/missing' }, 700);
+      const list = nav();
+      await user.tab();
+      await user.keyboard('{ArrowDown}');
+      expect(link('series')).toHaveFocus();
+      resizeTo(0);
+      expect(frame()).toBe('medium');
+      expect(nav()).toBe(list);
+      expect(link('series')).toHaveFocus();
+      // shown again at the width it had: nothing changes.
+      resizeTo(700);
+      expect(frame()).toBe('medium');
+      expect(nav()).toBe(list);
+    });
+
+    it('has no frame while it was never drawn, and the frame of its width once it is', () => {
+      app({}, 0);
+      expect(frame()).toBe('unmeasured');
+      resizeTo(1200);
+      expect(frame()).toBe('wide');
     });
 
     it('keeps the content, and what it holds, while the frame around it changes', () => {
@@ -171,7 +276,7 @@ describe('AppLayout', () => {
     it('shrinks the list in a medium-sized layout: the names stay for a screen reader', () => {
       app({}, 800);
       expect(nav()).toHaveClass('nc-sidenav--shrunk');
-      expect(link('needs attention 3')).toHaveAttribute('aria-current', 'page');
+      expect(link(FIRST)).toHaveAttribute('aria-current', 'page');
       expect(screen.getByRole('list', { name: 'setup' })).toContainElement(link('clients'));
       expect(document.querySelector('.nc-applayout__bar')).toBeNull();
     });
@@ -180,30 +285,33 @@ describe('AppLayout', () => {
       vi.unstubAllGlobals(); // nothing can measure
       app();
       expect(root()).toHaveClass('nc-applayout--unmeasured');
-      expect(nav()).not.toHaveClass('nc-sidenav--shrunk');
-      expect(toggle()).toHaveAttribute('aria-expanded', 'false');
-      expect(document.querySelector('.nc-applayout__bar')).not.toBeNull();
-      // pressing the button opens nothing before the layout knows it is narrow.
-      fireEvent.click(toggle());
-      expect(document.querySelector('.nc-applayout__menu')).toBeNull();
+      expect(document.querySelector('.nc-applayout > .nc-sidenav')).not.toHaveClass('nc-sidenav--shrunk');
+      // without the stylesheet the button's landmark is hidden: one navigation landmark, never two of one name.
+      const bar = document.querySelector('.nc-applayout__bar') as HTMLElement;
+      expect(bar.tagName).toBe('NAV');
+      expect(bar).toHaveAttribute('hidden');
       expect(screen.getAllByRole('navigation')).toHaveLength(1);
+      expect(screen.getByRole('button', { name: /^downloads/, hidden: true })).toHaveAttribute('aria-expanded', 'false');
     });
   });
 
   describe('a narrow layout', () => {
-    it('has no list down the side: a button names the app and the current view', () => {
+    it('has no list down the side: one navigation landmark holds a button that names the app and the current view', () => {
       app({}, 390);
       expect(root()).toHaveClass('nc-applayout--narrow');
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(document.querySelector('.nc-sidenav')).toBeNull();
       expect(screen.queryByRole('link')).toBeNull();
+      expect(screen.getAllByRole('navigation')).toHaveLength(1);
+      expect(nav()).toHaveClass('nc-applayout__bar');
+      expect(nav()).not.toHaveAttribute('hidden');
+      expect(nav()).toContainElement(toggle());
       expect(toggle()).toHaveAccessibleName('downloads needs attention');
       expect(toggle()).toHaveTextContent('downloads / needs attention');
       expect(toggle()).toHaveAttribute('aria-expanded', 'false');
       expect(toggle()).not.toHaveAttribute('aria-controls');
       expect(toggle()).toHaveAttribute('type', 'button');
       // the button comes before the content.
-      const content = document.querySelector('.nc-applayout__content') as HTMLElement;
-      expect(toggle().compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(toggle().compareDocumentPosition(content()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('names the app alone where no view is current', () => {
@@ -213,30 +321,36 @@ describe('AppLayout', () => {
     });
 
     it('keeps the capitals of a name that is marked to keep them', () => {
+      layoutWidth = 390;
       render(
         <AppLayout app={<KeepCase>Kiosk</KeepCase>} groups={GROUPS} current="/requests">
           <p>content</p>
         </AppLayout>,
       );
-      resizeTo(390);
       expect(screen.getByRole('button', { name: 'Kiosk requests' }).querySelector('.nc-keep-case')).toHaveTextContent('Kiosk');
     });
 
-    it('opens the same groups and views from the button, the current one marked, with the focus on it', async () => {
+    it('opens the same groups and views in the same landmark, the current one marked, with the focus on it', async () => {
       const user = userEvent.setup();
       app({ current: '/missing' }, 390);
+      const landmark = nav();
       await user.click(toggle());
       expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-      const menu = document.getElementById(toggle().getAttribute('aria-controls') ?? '') as HTMLElement;
-      expect(menu).toHaveClass('nc-applayout__menu');
-      expect(menu).toContainElement(nav());
-      expect(nav()).not.toHaveClass('nc-sidenav--shrunk');
+      const views = document.getElementById(toggle().getAttribute('aria-controls') ?? '') as HTMLElement;
+      expect(views).toBe(menu());
+      // still one navigation landmark, the one that held the button: now it holds the views too.
+      expect(screen.getAllByRole('navigation')).toHaveLength(1);
+      expect(nav()).toBe(landmark);
+      expect(landmark).toContainElement(toggle());
+      expect(landmark).toContainElement(views);
+      expect(views.querySelector('nav')).toBeNull();
+      expect(views.querySelector('.nc-sidenav')).not.toHaveClass('nc-sidenav--shrunk');
       expect(screen.getAllByRole('list').map((ul) => ul.getAttribute('aria-labelledby')).map((id) => document.getElementById(id ?? '')?.textContent)).toEqual([
         'work',
         'find',
         'setup',
       ]);
-      expect(within(nav()).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      expect(within(views).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
         '/needs-attention',
         '/on-its-way',
         '/requests',
@@ -248,13 +362,12 @@ describe('AppLayout', () => {
         '/clients',
         '/settings',
       ]);
-      expect(link('needs attention 3')).toHaveClass('nc-sidenav__view--attention');
+      expect(link(FIRST)).toHaveClass('nc-sidenav__view--attention');
       expect(link('missing')).toHaveAttribute('aria-current', 'page');
       expect(link('missing')).toHaveFocus();
-      // the menu stands between the button and the content.
-      const content = document.querySelector('.nc-applayout__content') as HTMLElement;
-      expect(toggle().compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(menu.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // the views stand between the button and the content.
+      expect(toggle().compareDocumentPosition(views) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(views.compareDocumentPosition(content()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('puts the focus on the first view where none is current, and moves with the arrow keys', async () => {
@@ -262,20 +375,23 @@ describe('AppLayout', () => {
       app({ current: undefined }, 390);
       toggle().focus();
       await user.keyboard('{Enter}');
-      expect(link('needs attention 3')).toHaveFocus();
+      expect(link(FIRST)).toHaveFocus();
       await user.keyboard('{ArrowDown}{ArrowDown}');
       expect(link('requests')).toHaveFocus();
       await user.keyboard('{End}');
       expect(link('settings')).toHaveFocus();
     });
 
-    it('opens with the down arrow key too', async () => {
-      const user = userEvent.setup();
+    it('opens with the down arrow key too, and keeps the key from scrolling the page', () => {
       app({}, 390);
       toggle().focus();
-      await user.keyboard('{ArrowDown}');
+      // fireEvent says whether the key was left to the browser.
+      expect(fireEvent.keyDown(toggle(), { key: 'ArrowDown' })).toBe(false);
       expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-      expect(link('needs attention 3')).toHaveFocus();
+      expect(link(FIRST)).toHaveFocus();
+      // another key on the button is the browser's.
+      act(() => toggle().focus());
+      expect(fireEvent.keyDown(toggle(), { key: 'ArrowUp' })).toBe(true);
     });
 
     it('closes when a view is chosen, gives the focus back to the button, and hands the press to the router', async () => {
@@ -289,7 +405,9 @@ describe('AppLayout', () => {
       expect(onNavigate).toHaveBeenCalledTimes(1);
       expect(onNavigate.mock.calls[0][1]).toBe('/series');
       expect(onMenuOpenChange).toHaveBeenLastCalledWith(false);
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(onMenuOpenChange).toHaveBeenCalledTimes(2);
+      expect(menu()).toBeNull();
+      expect(screen.queryByRole('link')).toBeNull();
       expect(toggle()).toHaveAttribute('aria-expanded', 'false');
       expect(toggle()).toHaveFocus();
     });
@@ -307,7 +425,7 @@ describe('AppLayout', () => {
       await user.click(link('series'));
       document.removeEventListener('click', page);
       expect(reached[reached.length - 1]).toBe(false);
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(menu()).toBeNull();
     });
 
     it('stays open for a press that opens a view elsewhere', async () => {
@@ -322,7 +440,7 @@ describe('AppLayout', () => {
       document.removeEventListener('click', stay);
       expect(onNavigate).not.toHaveBeenCalled();
       expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-      expect(nav()).toBeInTheDocument();
+      expect(menu()).not.toBeNull();
     });
 
     it('closes with esc from the list and from the button, and gives the focus back to the button', async () => {
@@ -341,7 +459,7 @@ describe('AppLayout', () => {
       await user.keyboard('{ArrowDown}');
       expect(link('missing')).toHaveFocus();
       await user.keyboard('{Escape}');
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(menu()).toBeNull();
       expect(toggle()).toHaveFocus();
       expect(outer).not.toHaveBeenCalled();
       // from the button, with the list open by itself.
@@ -357,18 +475,35 @@ describe('AppLayout', () => {
       expect(outer).toHaveBeenCalledTimes(1);
     });
 
+    it('marks esc as handled while the views are open, for a page that listens after it', async () => {
+      const user = userEvent.setup();
+      // a dialog listens on the document, and closes only on an esc nobody took.
+      const taken: boolean[] = [];
+      const page = (e: KeyboardEvent) => e.key === 'Escape' && taken.push(e.defaultPrevented);
+      document.addEventListener('keydown', page, true);
+      app({}, 390);
+      await user.click(toggle());
+      // fireEvent says whether the key was left to the browser.
+      expect(fireEvent.keyDown(link('requests'), { key: 'Escape' })).toBe(false);
+      expect(menu()).toBeNull();
+      // closed, the key is nobody's.
+      expect(fireEvent.keyDown(toggle(), { key: 'Escape' })).toBe(true);
+      document.removeEventListener('keydown', page, true);
+      expect(taken).toHaveLength(2);
+    });
+
     it('closes with a press outside, and leaves the focus where the press put it', async () => {
       const user = userEvent.setup();
       app({}, 390);
       await user.click(toggle());
-      expect(nav()).toBeInTheDocument();
+      expect(menu()).not.toBeNull();
       await user.click(screen.getByRole('button', { name: 'refresh' }));
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(menu()).toBeNull();
       expect(screen.getByRole('button', { name: 'refresh' })).toHaveFocus();
       // a press on plain content closes them too.
       await user.click(toggle());
       fireEvent.pointerDown(screen.getByText('3 things need attention.'));
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(menu()).toBeNull();
     });
 
     it('stays open for a press inside the list, and closes with a second press on the button', async () => {
@@ -376,9 +511,9 @@ describe('AppLayout', () => {
       app({}, 390);
       await user.click(toggle());
       fireEvent.pointerDown(screen.getByText('find'));
-      expect(nav()).toBeInTheDocument();
+      expect(menu()).not.toBeNull();
       await user.click(toggle());
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(menu()).toBeNull();
       expect(toggle()).toHaveAttribute('aria-expanded', 'false');
     });
 
@@ -390,26 +525,306 @@ describe('AppLayout', () => {
       // the list is one tab stop: the next one is the content's.
       await user.tab();
       expect(screen.getByRole('button', { name: 'refresh' })).toHaveFocus();
-      expect(screen.queryByRole('navigation')).toBeNull();
+      expect(menu()).toBeNull();
     });
 
     it('can be open on the first render, and leaves the focus where it is', () => {
       app({ defaultMenuOpen: true }, 390);
       expect(toggle()).toHaveAttribute('aria-expanded', 'true');
-      expect(nav()).toBeInTheDocument();
+      expect(menu()).not.toBeNull();
       expect(document.body).toHaveFocus();
     });
 
     it('closes the views when the layout grows past a phone’s width, and they stay closed', () => {
       const onMenuOpenChange = vi.fn();
       app({ defaultMenuOpen: true, onMenuOpenChange }, 390);
-      expect(document.querySelector('.nc-applayout__menu')).not.toBeNull();
+      expect(menu()).not.toBeNull();
       resizeTo(900);
-      expect(document.querySelector('.nc-applayout__menu')).toBeNull();
+      expect(menu()).toBeNull();
       expect(onMenuOpenChange).toHaveBeenLastCalledWith(false);
       resizeTo(390);
       expect(toggle()).toHaveAttribute('aria-expanded', 'false');
-      expect(document.querySelector('.nc-applayout__menu')).toBeNull();
+      expect(menu()).toBeNull();
+      expect(onMenuOpenChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives the views the room under the button, down to the window’s foot less 16, and no more', async () => {
+      const user = userEvent.setup();
+      // jsdom lays nothing out: the views are said to start 101 under the window's top, in a window 768 high.
+      let top = 101;
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const y = this.classList.contains('nc-applayout__menu') ? top : 0;
+        return { top: y, bottom: y, left: 0, right: 0, width: 0, height: 0, x: 0, y, toJSON: () => ({}) } as DOMRect;
+      });
+      app({}, 390);
+      await user.click(toggle());
+      expect(menu()).toHaveStyle({ maxBlockSize: '651px' });
+      // the page scrolls, and the button with it: the room is measured again.
+      top = 71;
+      fireEvent.scroll(document);
+      expect(menu()).toHaveStyle({ maxBlockSize: '681px' });
+      // the window gets lower.
+      vi.stubGlobal('innerHeight', 400);
+      fireEvent(window, new Event('resize'));
+      expect(menu()).toHaveStyle({ maxBlockSize: '313px' });
+      // a button under the window's foot leaves no room: never less than none.
+      top = 500;
+      fireEvent.scroll(document);
+      expect(menu()).toHaveStyle({ maxBlockSize: '0px' });
+    });
+
+    it('scrolls the views, not the page, to the current one when they open', async () => {
+      const user = userEvent.setup();
+      // the views are 300 high from 100; the current view's row lies at 700, under their foot.
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const box = (y: number, height: number) => ({ top: y, bottom: y + height, left: 0, right: 0, width: 0, height, x: 0, y, toJSON: () => ({}) }) as DOMRect;
+        if (this.classList.contains('nc-applayout__menu')) return box(100, 300);
+        if (this.getAttribute('aria-current')) return box(700, 36);
+        return box(0, 0);
+      });
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      app({ current: '/settings' }, 390);
+      await user.click(toggle());
+      expect(link('settings')).toHaveFocus();
+      // the focus is asked not to scroll anything: the layout scrolls its own list by what the row was under it.
+      expect(focus.mock.calls.some(([options]) => options?.preventScroll === true)).toBe(true);
+      expect(menu()?.scrollTop).toBe(336);
+    });
+
+    it('lets go of the document and the window when the views close, and when the layout goes', async () => {
+      const user = userEvent.setup();
+      for (const target of [document, window]) {
+        vi.spyOn(target, 'addEventListener');
+        vi.spyOn(target, 'removeEventListener');
+      }
+      const { unmount } = app({}, 390);
+      expect(listenersLeft(document, 'pointerdown')).toHaveLength(0);
+      await user.click(toggle());
+      // a press anywhere is heard before the page hears it; a scroll anywhere, and the window's size.
+      expect(listenersLeft(document, 'pointerdown')).toEqual([[expect.any(Function), true]]);
+      expect(listenersLeft(window, 'scroll')).toEqual([[expect.any(Function), true]]);
+      expect(listenersLeft(window, 'resize')).toHaveLength(1);
+      await user.keyboard('{Escape}');
+      expect(listenersLeft(document, 'pointerdown')).toHaveLength(0);
+      expect(listenersLeft(window, 'scroll')).toHaveLength(0);
+      expect(listenersLeft(window, 'resize')).toHaveLength(0);
+      // open again, and the layout goes with its views open.
+      await user.click(toggle());
+      expect(listenersLeft(document, 'pointerdown')).toHaveLength(1);
+      unmount();
+      expect(listenersLeft(document, 'pointerdown')).toHaveLength(0);
+      expect(listenersLeft(window, 'scroll')).toHaveLength(0);
+      expect(listenersLeft(window, 'resize')).toHaveLength(0);
+    });
+  });
+
+  describe('telling the app that the views open and close', () => {
+    it('says nothing of how a wide layout starts, open at first or not, and nothing when it narrows', () => {
+      const onMenuOpenChange = vi.fn();
+      app({ defaultMenuOpen: true, onMenuOpenChange }, 1200);
+      expect(onMenuOpenChange).not.toHaveBeenCalled();
+      // open at first was for the first frame: narrow later, the views are closed.
+      resizeTo(390);
+      expect(menu()).toBeNull();
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+      expect(onMenuOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('says nothing of a narrow layout that starts with its views open, then says each change once', async () => {
+      const user = userEvent.setup();
+      const onMenuOpenChange = vi.fn();
+      app({ defaultMenuOpen: true, onMenuOpenChange }, 390);
+      expect(menu()).not.toBeNull();
+      expect(onMenuOpenChange).not.toHaveBeenCalled();
+      await user.click(toggle());
+      expect(onMenuOpenChange.mock.calls).toEqual([[false]]);
+      await user.click(toggle());
+      await user.keyboard('{Escape}');
+      await user.click(toggle());
+      fireEvent.pointerDown(document.body);
+      expect(onMenuOpenChange.mock.calls).toEqual([[false], [true], [false], [true], [false]]);
+    });
+
+    it('opens nothing, and says nothing, for a press before it has measured itself', () => {
+      const onMenuOpenChange = vi.fn();
+      quiet = true; // the first frame hasn't come
+      app({ onMenuOpenChange }, 390);
+      expect(frame()).toBe('unmeasured');
+      fireEvent.click(screen.getByRole('button', { name: /^downloads/, hidden: true }));
+      expect(menu()).toBeNull();
+      expect(onMenuOpenChange).not.toHaveBeenCalled();
+      // measured, it is narrow, and closed: the press is not kept for later.
+      quiet = false;
+      resizeTo(390);
+      expect(frame()).toBe('narrow');
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false');
+      expect(menu()).toBeNull();
+      expect(onMenuOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('takes the app’s newest handler', async () => {
+      const user = userEvent.setup();
+      const first = vi.fn();
+      const second = vi.fn();
+      const { rerender } = app({ onMenuOpenChange: first }, 390);
+      rerender(
+        <AppLayout app="downloads" groups={GROUPS} current="/needs-attention" onMenuOpenChange={second}>
+          <p>content</p>
+        </AppLayout>,
+      );
+      await user.click(toggle());
+      expect(first).not.toHaveBeenCalled();
+      expect(second.mock.calls).toEqual([[true]]);
+    });
+  });
+
+  describe('the content', () => {
+    const page = (current: string | undefined, inside = false) => (
+      <AppLayout app="downloads" groups={GROUPS} current={current} inside={inside}>
+        <p>content</p>
+      </AppLayout>
+    );
+
+    it('starts a new view at its top, and keeps its place on a screen inside the same view', () => {
+      const { rerender } = render(page('/requests'));
+      content().scrollTop = 300;
+      // the same view again: nothing moves.
+      rerender(page('/requests'));
+      expect(content().scrollTop).toBe(300);
+      // one request, opened from the list of requests: the address changes, the view doesn't.
+      rerender(page('/requests', true));
+      expect(content().scrollTop).toBe(300);
+      rerender(page('/series'));
+      expect(content().scrollTop).toBe(0);
+      // a screen that belongs to no view is another view too.
+      content().scrollTop = 120;
+      rerender(page(undefined));
+      expect(content().scrollTop).toBe(0);
+    });
+
+    it('doesn’t touch the content’s place when it first draws itself', () => {
+      const scrolled = vi.fn();
+      const set = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')?.set;
+      // an app that restores a place before the layout's effects run keeps it: nothing writes a 0 at mount.
+      const spy = vi.spyOn(Element.prototype, 'scrollTop', 'set').mockImplementation(function (this: Element, value: number) {
+        scrolled(value);
+        set?.call(this, value);
+      });
+      render(page('/requests'));
+      expect(scrolled).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it('gives the app a ref to the element that scrolls', () => {
+      const ref = { current: null as HTMLDivElement | null };
+      const { unmount } = render(
+        <AppLayout app="downloads" groups={GROUPS} contentRef={ref}>
+          <p>content</p>
+        </AppLayout>,
+      );
+      expect(ref.current).toBe(content());
+      unmount();
+      const seen: (HTMLDivElement | null)[] = [];
+      render(
+        <AppLayout app="downloads" groups={GROUPS} contentRef={(el) => void seen.push(el)}>
+          <p>content</p>
+        </AppLayout>,
+      );
+      expect(seen).toContain(content());
+    });
+
+    // jsdom lays nothing out, so `scrollHeight` and `clientHeight` are given here, and the stand-in
+    // observers are made to report. what these tests show is what the layout does once it is told the
+    // content scrolls, and what it listens to. that a browser's own observers tell it, for content that
+    // grows, shrinks and changes, can only be seen in a browser: jsdom has no layout to observe.
+    const scrolls = (el: HTMLElement, height = 1600) => {
+      vi.spyOn(el, 'scrollHeight', 'get').mockReturnValue(height);
+      vi.spyOn(el, 'clientHeight', 'get').mockReturnValue(480);
+    };
+
+    it('makes the content a named group and a tab stop while it scrolls, so the keyboard can scroll it', () => {
+      app();
+      expect(content()).not.toHaveAttribute('tabindex');
+      expect(content()).not.toHaveAttribute('role');
+      expect(content()).not.toHaveAttribute('aria-label');
+      scrolls(content());
+      resizeTo(1200);
+      // a group, not a region: the app's own main landmark stands inside it.
+      expect(screen.getByRole('group', { name: 'content' })).toBe(content());
+      expect(content()).toHaveAttribute('tabindex', '0');
+      expect(screen.queryByRole('region')).toBeNull();
+      scrolls(content(), 480);
+      resizeTo(1200);
+      expect(content()).not.toHaveAttribute('tabindex');
+      expect(content()).not.toHaveAttribute('role');
+      expect(screen.queryByRole('group')).toBeNull();
+    });
+
+    it('finds content that grows inside a part as high as the content itself, which never changes its size', async () => {
+      render(
+        <AppLayout app="downloads" groups={GROUPS}>
+          <main style={{ blockSize: '100%' }}>
+            <ul />
+          </main>
+        </AppLayout>,
+      );
+      expect(content()).not.toHaveAttribute('role');
+      // rows arrive: nothing the observers watch changes its size, so none of them reports.
+      scrolls(content());
+      act(() => {
+        document.querySelector('main ul')?.append(document.createElement('li'));
+      });
+      await waitFor(() => expect(content()).toHaveAttribute('role', 'group'));
+      expect(content()).toHaveAttribute('tabindex', '0');
+      // text that is rewritten in place counts too, and so does a picture that has loaded.
+      scrolls(content(), 480);
+      act(() => {
+        (document.querySelector('main li') as HTMLElement).textContent = 'one row';
+      });
+      await waitFor(() => expect(content()).not.toHaveAttribute('role'));
+      scrolls(content());
+      const picture = document.createElement('img');
+      act(() => {
+        document.querySelector('main li')?.append(picture);
+      });
+      await waitFor(() => expect(content()).toHaveAttribute('role', 'group'));
+      scrolls(content(), 480);
+      act(() => {
+        fireEvent.load(picture);
+      });
+      await waitFor(() => expect(content()).not.toHaveAttribute('role'));
+    });
+
+    it('watches what the content holds anew when the view changes', async () => {
+      const { rerender } = render(
+        <AppLayout app="downloads" groups={GROUPS} current="/requests">
+          <section data-view="requests" />
+        </AppLayout>,
+      );
+      const first = document.querySelector('[data-view="requests"]') as HTMLElement;
+      expect(watched()).toContain(content());
+      expect(watched()).toContain(first);
+      rerender(
+        <AppLayout app="downloads" groups={GROUPS} current="/series">
+          <article data-view="series" />
+        </AppLayout>,
+      );
+      const second = document.querySelector('[data-view="series"]') as HTMLElement;
+      // the new view's part is watched for its size, and the one that went is let go.
+      await waitFor(() => expect(watched()).toContain(second));
+      expect(watched()).not.toContain(first);
+      expect(watched()).toContain(content());
+      // and it is the new part's growth that is seen.
+      scrolls(content());
+      resizeTo(1200);
+      expect(content()).toHaveAttribute('role', 'group');
+    });
+
+    it('stops watching when the layout goes', () => {
+      const { unmount } = app();
+      expect(watched().size).toBeGreaterThan(0);
+      unmount();
+      expect(watched().size).toBe(0);
     });
   });
 
@@ -422,6 +837,7 @@ describe('AppLayout', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     resizeTo(390);
+    expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(root().children).toHaveLength(1);
     // without the setup group, the list holds the other two.
@@ -435,23 +851,7 @@ describe('AppLayout', () => {
     expect(screen.queryByText('setup')).toBeNull();
   });
 
-  it('makes the content a named tab stop while it scrolls, so the keyboard can scroll it', () => {
-    app();
-    const content = document.querySelector('.nc-applayout__content') as HTMLElement;
-    expect(content).not.toHaveAttribute('tabindex');
-    expect(content).not.toHaveAttribute('role');
-    vi.spyOn(content, 'scrollHeight', 'get').mockReturnValue(1600);
-    vi.spyOn(content, 'clientHeight', 'get').mockReturnValue(480);
-    resizeTo(1200);
-    expect(screen.getByRole('region', { name: 'content' })).toBe(content);
-    expect(content).toHaveAttribute('tabindex', '0');
-    vi.spyOn(content, 'scrollHeight', 'get').mockReturnValue(480);
-    resizeTo(1200);
-    expect(content).not.toHaveAttribute('tabindex');
-    expect(screen.queryByRole('region')).toBeNull();
-  });
-
-  it('takes the names it brings from the page’s language, and a name for the landmark first', () => {
+  it('takes the names it brings from the page’s language, and a name for the landmark first, in every frame', () => {
     const { rerender } = render(
       <Language lang="de">
         <AppLayout app="downloads" groups={GROUPS}>
@@ -459,18 +859,22 @@ describe('AppLayout', () => {
         </AppLayout>
       </Language>,
     );
-    expect(screen.getByRole('navigation', { name: 'ansichten' })).toBeInTheDocument();
-    const content = document.querySelector('.nc-applayout__content') as HTMLElement;
-    vi.spyOn(content, 'scrollHeight', 'get').mockReturnValue(1600);
-    vi.spyOn(content, 'clientHeight', 'get').mockReturnValue(480);
+    expect(screen.getByRole('navigation', { name: 'ansichten' })).toHaveClass('nc-sidenav');
+    vi.spyOn(content(), 'scrollHeight', 'get').mockReturnValue(1600);
+    vi.spyOn(content(), 'clientHeight', 'get').mockReturnValue(480);
     resizeTo(1200);
-    expect(screen.getByRole('region', { name: 'inhalt' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'inhalt' })).toBeInTheDocument();
+    // the narrow layout's landmark has the same name.
+    resizeTo(390);
+    expect(screen.getByRole('navigation', { name: 'ansichten' })).toHaveClass('nc-applayout__bar');
     rerender(
       <AppLayout app="downloads" groups={GROUPS} navLabel="downloads">
         <p>content</p>
       </AppLayout>,
     );
-    expect(screen.getByRole('navigation', { name: 'downloads' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'downloads' })).toHaveClass('nc-applayout__bar');
+    resizeTo(1200);
+    expect(screen.getByRole('navigation', { name: 'downloads' })).toHaveClass('nc-sidenav');
   });
 
   it('gives its ref the frame, and passes other attributes on to it', () => {
@@ -498,7 +902,7 @@ describe('AppLayout', () => {
     const { container } = app({}, 390);
     await expectNoAxeViolations(container);
     await user.click(toggle());
-    expect(nav()).toBeInTheDocument();
+    expect(menu()).not.toBeNull();
     await expectNoAxeViolations(container);
   });
 
@@ -509,14 +913,23 @@ describe('AppLayout', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('has no axe violations while its content scrolls', async () => {
-    const { container } = app();
-    const content = document.querySelector('.nc-applayout__content') as HTMLElement;
-    vi.spyOn(content, 'scrollHeight', 'get').mockReturnValue(1600);
-    vi.spyOn(content, 'clientHeight', 'get').mockReturnValue(480);
-    resizeTo(1200);
-    expect(screen.getByRole('region', { name: 'content' })).toBeInTheDocument();
-    await expectNoAxeViolations(container);
+  it('has no axe violations while its content scrolls around the app’s own main landmark, in every frame', async () => {
+    // as the layout's page says to use it: the app's <main> inside.
+    const { container } = render(
+      <AppLayout app="downloads" groups={GROUPS} current="/requests" defaultMenuOpen>
+        <main>
+          <h1>requests</h1>
+          <button type="button">refresh</button>
+        </main>
+      </AppLayout>,
+    );
+    vi.spyOn(content(), 'scrollHeight', 'get').mockReturnValue(1600);
+    vi.spyOn(content(), 'clientHeight', 'get').mockReturnValue(480);
+    for (const width of [1200, 800, 390]) {
+      resizeTo(width);
+      expect(screen.getByRole('group', { name: 'content' })).toContainElement(screen.getByRole('main'));
+      await expectNoAxeViolations(container);
+    }
   });
 
   it('has no axe violations before it has measured itself, and without views', async () => {
@@ -541,7 +954,7 @@ describe('AppLayout', () => {
         </AppLayout>
       </div>,
     );
-    expect(nav()).toBeInTheDocument();
+    expect(menu()).not.toBeNull();
     await expectNoAxeViolations(container);
   });
 });

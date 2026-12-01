@@ -62,6 +62,31 @@ describe('SideNav.css', () => {
     expect(mark).not.toMatch(/\bcolor:/);
   });
 
+  it('lets a shrunk list that is too low scroll up and down only, behind the thin scrollbar', () => {
+    const panel = body('.nc-sidenav--shrunk .nc-sidenav__panel');
+    expect(panel).toMatch(/overflow-x:\s*hidden/);
+    expect(panel).toMatch(/scrollbar-width:\s*thin/);
+    // the mark ends 36 from the list's left edge: 12 are left for a scrollbar in the list's 48.
+    const mark = body('.nc-sidenav--shrunk .nc-sidenav__count');
+    expect(mark).toMatch(/left:\s*1\.875rem/);
+    expect(mark).toMatch(/inline-size:\s*0\.375rem/);
+  });
+
+  it('draws its marks as the badge draws its dot: 6 square, in the text’s colour', () => {
+    const dot = cssRules()
+      .filter((r) => r.selector === '.nc-badge__dot')
+      .map((r) => r.body)
+      .join('\n');
+    const size = /width:\s*([^;]+);/.exec(dot)?.[1];
+    expect(size).toBe('0.375rem');
+    expect(dot).toMatch(/background:\s*currentColor/);
+    for (const selector of ['.nc-sidenav__count--mark', '.nc-sidenav--shrunk .nc-sidenav__count']) {
+      expect(body(selector), selector).toMatch(new RegExp(`inline-size:\\s*${size}`));
+      expect(body(selector), selector).toMatch(new RegExp(`block-size:\\s*${size}`));
+      expect(body(selector), selector).toMatch(/background:\s*currentColor/);
+    }
+  });
+
   it('writes a number in the muted grey, and in the warning colour only where it means attention', () => {
     expect(body('.nc-sidenav__count')).toMatch(/color:\s*var\(--fg-muted\)/);
     expect(body('.nc-sidenav__view--attention .nc-sidenav__count')).toMatch(/color:\s*var\(--state-warning\)/);
@@ -98,6 +123,25 @@ describe('SideNav.css', () => {
       expect(value, property).toBeDefined();
       expect(new RegExp(`(?:^|;|\\s)${property}:\\s*([^;]+);`).exec(tip)?.[1], property).toBe(value);
     }
+    // and at the tooltip's own distance from what it names.
+    const gap = cssRules()
+      .filter((r) => r.selector === '.nc-tooltip__bubble--right')
+      .map((r) => r.body)
+      .join('\n');
+    expect(/left:\s*calc\(100% \+ ([^)]+)\)/.exec(gap)?.[1]).toBe('0.375rem');
+    expect(tip).toMatch(/margin-left:\s*0\.375rem/);
+  });
+
+  it('wraps a name too long for one line inside the bubble, in a word where a word is too long', () => {
+    const tip = body('.nc-sidenav__tip');
+    expect(tip).toMatch(/max-inline-size:\s*15rem/);
+    expect(tip).not.toMatch(/white-space/);
+    expect(tip).toMatch(/position:\s*fixed/);
+    const name = body('.nc-sidenav__tip-name');
+    expect(name).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(name).toMatch(/min-inline-size:\s*0/);
+    // the number keeps its place beside a name of several lines.
+    expect(body('.nc-sidenav__tip-count')).toMatch(/flex:\s*none/);
   });
 
   it('has no look of its own for a tv', () => {

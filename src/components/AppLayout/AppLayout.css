@@ -1,11 +1,14 @@
 /* app layout — the frame of an app under the top bar: the side navigation
    down the left, the app's content beside it. it fills the height it is
-   given; the list and the content each scroll by themselves.
+   given; the list and the content each scroll by themselves. without a height
+   it is as high as its content, and the page around it scrolls.
    - a layout 840 wide or more (.nc-applayout--wide): the list with its names.
    - from 600 (.nc-applayout--medium): the list shrunk to its icons.
    - under 600 (.nc-applayout--narrow): no list down the side. a button across
      the top names the app and the current view, and opens the views as a menu
      over the content.
+   - once drawn, a frame is kept for 24 under the width it starts at: the
+     script holds it (AppLayout.tsx), the stylesheet draws what it says.
    - before it has measured itself (.nc-applayout--unmeasured): the stylesheet
      reads the layout's own width and draws the same three; see the end. */
 
@@ -24,6 +27,9 @@
   min-inline-size: 0;
   min-block-size: 0;
   background: var(--bg);
+  /* the menu lies over the layout's own content, and over nothing else: a bar
+     the host keeps above the layout stays above the menu. */
+  isolation: isolate;
 }
 
 .nc-applayout__nav {
@@ -51,9 +57,12 @@
 
 /* ---- a narrow layout: the app's name opens the views -------------------------- */
 
+/* the narrow layout's navigation landmark: the button, and under it the views
+   once they are open. the views are placed against it. */
 .nc-applayout__bar {
   grid-column: 1 / -1;
   grid-row: 1;
+  position: relative;
   box-sizing: border-box;
   display: flex;
   border-bottom: 1px solid var(--border);
@@ -124,21 +133,24 @@
 }
 
 /* the views, open: the side navigation in the action menu's surface, frame and
-   shadow, under the button and over the content. it is as high as its views,
-   and scrolls where the layout is too low for them. */
+   shadow, under the button and over the content. they are placed, not laid
+   out: opening them changes neither the layout's height nor the page's. they
+   are as high as their views, at most the room down to the window's foot less
+   16, which the script measures (AppLayout.tsx), and scroll inside beyond
+   that: the page behind them stays where it is. */
 .nc-applayout__menu {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  align-self: start;
-  position: relative;
+  position: absolute;
+  /* 4 under the button's rule. */
+  top: calc(100% + 1px + var(--s-1));
+  left: var(--s-2);
+  right: var(--s-2);
   z-index: 150;
   box-sizing: border-box;
-  max-block-size: calc(100% - var(--s-4));
-  margin: var(--s-1) var(--s-2) 0;
   border: 1px solid var(--border-2);
   background: var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* the list is the menu's content: as wide as the menu, on its surface,
@@ -202,6 +214,11 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
+  }
+
+  .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__panel {
+    overflow-x: hidden;
+    scrollbar-width: thin;
   }
 
   .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__group + .nc-sidenav__group {

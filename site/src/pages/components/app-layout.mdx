@@ -54,6 +54,8 @@ The layout has three frames, and its own width decides which one it draws:
 | 600 to 839 pixels | The list shrunk to its icons, 48 pixels wide, and the content beside it |
 | Under 600 pixels | No list down the side. A button across the top names the app and the current view, and opens the views as a menu |
 
+A frame that is drawn holds a little longer than the table says. The list keeps its names until the layout is narrower than 816 pixels, and stays down the side until it is narrower than 576; it gets them back at 840 and at 600. A frame changes how high the content is, and with that whether the page has a scrollbar, which takes some of the layout's width: without the hold, a layout near 840 could change its frame without end.
+
 The first example on this page is 896 pixels wide, so it draws the first frame. The same app with less than 840 pixels:
 
 <Example label="an app in a layout under 840 pixels wide, live: the list is shrunk to its icons">
@@ -74,7 +76,7 @@ A phone held upright has no room for a list beside the content. The views move b
   <OnAPhone client:visible />
 </Example>
 
-Pressed, the button opens the views in a menu right under it: the same groups, the same views, the current one marked as in the list.
+Pressed, the button opens the views in a menu right under it: the same groups, the same views, the current one marked as in the list. The menu lies over the content. A list too long for the screen scrolls inside the menu.
 
 <Example label="the same app with its views open, live">
   <MenuOpen client:visible />
@@ -92,12 +94,21 @@ On a screen made for touch, every view is a row 48 pixels high, in the list and 
   <OnATouchScreen client:visible />
 </Example>
 
+## the height it needs
+
+The layout fills the height its host gives it. That height is what keeps the list in place while the content scrolls.
+
+- **In a host with a height**, such as a column as high as the window with the top bar above the layout, the layout takes the height that is left. The list and the content each scroll in their own box.
+- **In a host without one**, the layout is as high as its content. The page scrolls, and the list goes with it. Nothing is cut off, but the list no longer stays in place.
+- **An app in a page that scrolls** gives the layout a height itself: the window's height, less what stands above and below it. The [specs](#specs) have the line of CSS.
+
 ## behaviour
 
-- **The list stays in place while the content scrolls.** The layout fills the height it is given, under the top bar. The content scrolls in its own box, and so does the list when it is too low for its views.
+- **The list stays in place while the content scrolls**, in a host that gives the layout [a height](#the-height-it-needs). The content scrolls in its own box, and so does the list when it is too low for its views.
+- **A new view starts at its top.** When the current view changes, the content scrolls back to its top. A screen inside the same view, such as one request opened from the list of requests, keeps its place.
 - **The layout follows its own width, not the window's.** An app in a narrow panel of a wide window gets the phone's frame, and the same app in a wide panel gets the list. A larger text size counts as less room: at twice the text size, the list shows its names from 1680 pixels.
 - **Nothing jumps when the page loads.** Before the layout has measured itself, the stylesheet draws the frame from the layout's own width, so the first thing people see is already the right one.
-- **The menu opens under the button**, over the content, and takes the room it needs. The content behind it stays where it is.
+- **The menu opens under the button**, over the content. It changes neither the layout's height nor the page's, and the content behind it stays where it is. It is as high as its views, and never reaches further than 16 pixels above the window's foot: beyond that it scrolls inside.
 - **The menu closes when a view is chosen**, and the button then names that view. It also closes with <Kbd>esc</Kbd>, with a press anywhere outside it, with a second press on the button, and when the focus moves on past it.
 - **A view opened in a new tab** leaves the menu open: people who collect a few views in tabs don't have to open it again.
 - **The layout doesn't route.** A press on a view is passed to the app, which opens the view and says which one is current.
@@ -106,18 +117,20 @@ The keyboard map is on the layout's [React page](/design-system/react/?path=/doc
 
 ## accessibility
 
-- **The views are a navigation landmark** named “views”, in the list and in the menu; see <C slug="side-navigation" />. In the page, the list comes after the top bar and before the content, so it is read and reached in that order.
+- **The views are one navigation landmark** named “views”, in every frame: the list down the side, or, in a narrow layout, the button, together with the views once they are open. There are never two. In the page, it comes after the top bar and before the content, so it is read and reached in that order.
 - **The button says what it shows and whether it is open.** A <Term id="screen-reader">screen reader</Term> hears “downloads needs attention, collapsed”, and “expanded” once the views are open.
 - **Opening the menu moves the <Term id="focus">focus</Term> into it**, onto the current view, so the arrow keys work at once. <Kbd>esc</Kbd> and choosing a view put the focus back on the button. A press outside leaves the focus where the press put it.
 - **The menu doesn't trap the focus.** <Kbd>tab</Kbd> moves on to the content, and the menu closes behind it.
-- **The content can be scrolled with the keyboard.** While it is higher than its box, the content is a <Term id="tab-stop">tab stop</Term> named “content”; with the focus on it, the arrow keys and the space bar scroll it.
+- **The content can be scrolled with the keyboard.** While it is higher than its box, the content is a <Term id="tab-stop">tab stop</Term> named “content”; with the focus on it, the arrow keys and the space bar scroll it. It is a group and not a landmark, so the app's own main landmark inside it stays at the top level.
 - **Every row is big enough to hit** on a touch screen: 48 pixels high, and the button is 48 high on every screen.
 - **Zoom.** A window zoomed to 400% is 320 pixels wide: the layout is narrow there, the button's words wrap, and nothing scrolls sideways. With text set to twice its size on a phone, the names in the menu wrap onto a second line.
 
 Today:
 
 - The layout has no main landmark of its own, because the shell around an app may have one. An app that runs alone wraps its content in one.
-- The layout needs a height from what holds it. Without one it is as high as its content, the whole page scrolls, and the list scrolls away with it.
+- The layout takes its height from its host and can't make one: in a host without a height, the list scrolls away with the page; see [the height it needs](#the-height-it-needs).
+- In a host without a height the content never scrolls in its own box, so a new view doesn't start at its top: the page's scroll position is the app's to set.
+- While it scrolls, the content is a named group around the app's main landmark, so the group itself stands outside every landmark. A checker that asks for all of a page's content inside landmarks reports it. Inside a shell whose main landmark is around the app, nothing is reported.
 - After a view is chosen, the layout puts the focus on the button. Moving it to the new view's title is the app's part, with its router.
 - The two widths, 600 and 840, are fixed. There is no control that shrinks or widens the list by hand.
 - The top bar doesn't know about the layout: on a phone, the app's name is in the layout's button, and the top bar shows the product's name. A later top bar could take the button into its own row.
@@ -143,19 +156,24 @@ Today:
 
 | part | spec |
 | --- | --- |
-| Layout | A `<div>` that fills what holds it: `block-size: 100%`, and `flex: 1 1 auto` with `min-block-size: 0` in a column. A grid: the list's column, then the content's; a row for the button above them. `--bg` |
+| Layout | A `<div>` that fills what holds it: `block-size: 100%`, and `flex: 1 1 auto` with `min-block-size: 0` in a column. A grid: the list's column, then the content's; a row for the button above them. `--bg`. It is a stacking context of its own (`isolation: isolate`) |
 | Widths | Measured on the layout's own content box, in px at the usual text size: 840 and more, the list at 240px; 600 to 839, the list at 48px; under 600, the button and the menu. 600 is where the top bar and the spaces bar turn narrow, and Android's compact width ends; 840 is where Android's expanded width starts, and leaves the content 600 beside the list's 240 |
+| Holding a frame | The first frame is decided at 600 and 840 exactly. After that a frame is kept for 24px under the width it starts at: wide down to 816, the list down the side down to 576. A scrollbar takes up to 17px |
 | List | The <C slug="side-navigation" />, `groups`, `current` and `inside` passed on, `shrunk` in a medium-sized layout. Named by `navLabel` |
-| Content | A `<div>` around the children. It scrolls by itself (`overflow-y: auto`), and has no padding of its own. While it scrolls: `tabindex="0"`, `role="region"`, named “content”, with the 2px `--focus-ring` outline inside it on keyboard focus |
+| Content | A `<div>` around the children. It scrolls by itself (`overflow-y: auto`), and has no padding of its own. While it scrolls: `tabindex="0"`, `role="group"`, named “content”, with the 2px `--focus-ring` outline inside it on keyboard focus. When `current` changes, it scrolls to its top. `contentRef` is a ref to it |
 | Button | Under 600px. A `<button aria-expanded>` across the layout, at least 48px high, with 8px 16px of padding, on `--bg-2` with a 1px `--border` rule under it. `app` in `--fg` at weight 600, a slash in `--fg-dim`, the current view's name in `--fg-2`: JetBrains Mono 14px on a 20px line, lowercase. Then, 8px on, an arrow of 12px in `--fg-muted`, which turns when the menu is open. The 2px `--focus-ring` outline inside it on keyboard focus |
-| Menu | Under the button, over the content: 4px from the button, 8px from either side, at most the layout's height under the button less 16px, scrolling beyond that. `--surface`, a 1px `--border-2` frame and the shadow `0 8px 24px rgba(0, 0, 0, 0.45)`, as the action menu. Inside, the side navigation as wide as the menu, without its own surface and rule |
+| Menu | Placed under the button, over the content (`position: absolute`): 4px from the button, 8px from either side. It takes no room in the layout. At most as high as the room from its top to the window's foot less 16px, scrolling inside beyond that. `--surface`, a 1px `--border-2` frame and the shadow `0 8px 24px rgba(0, 0, 0, 0.45)`, as the action menu. Inside, the side navigation's lists as wide as the menu, without a surface, a rule and a landmark of their own |
+| Landmark | One `<nav>` named by `navLabel` (default “views”) in every frame: the list, or, under 600px, a `<nav>` around the button and the menu |
 | On a touch screen | `data-nc-screen="touch"`: the views are rows of 48px, in the list and in the menu |
 | Motion | None: the frame changes at once, and so does the menu |
 
 - **In code.** Place it after the top bar's `<header>`, in a column as high as the window. The children are the current view; wrap them in `<main>` unless the shell has one.
+- **A height.** In a column as high as the window, the layout takes what the top bar leaves. In a page that scrolls, give the element around the layout the window's height less what stands above and below it, for a bar of 56px: `block-size: calc(100dvh - 3.5rem)`. Without a height the layout is as high as its content.
 - **Presses.** `onNavigate` is called with the press and the link's `href`, as in the side navigation. In the menu, the menu closes and the button takes the focus first.
 - **The menu's keys.** <Kbd>enter</Kbd>, <Kbd>space</Kbd> and <Kbd>↓</Kbd> on the button open it; <Kbd>esc</Kbd> closes it and stops there, so a dialog around the app stays open.
-- **Open at first.** `defaultMenuOpen` opens the menu in a narrow layout without moving the focus; `onMenuOpenChange` says when it opens and closes.
+- **Open at first.** `defaultMenuOpen` opens the menu when a narrow layout first draws itself, without moving the focus. In a layout that starts wider it does nothing, then or later.
+- **Told as it happens.** `onMenuOpenChange` is called with `true` and `false` when the views open and close. It is not called for how the layout starts, and a press before the layout has measured itself opens nothing.
 - **Measured, not asked.** A `ResizeObserver` on the layout. Until it has reported, the layout has the class `nc-applayout--unmeasured` and renders the list and the button both; the stylesheet shows what fits with a container query on the layout's own width, at 37.5rem and 52.5rem. The layout is a size container only for that moment. A browser without container queries shows the wide frame until the measurement arrives.
+- **No width.** A layout whose host is hidden (`display: none`) has no width: it keeps its frame, and its list stays where it was.
 - **Nothing to list.** Without a view in any group, the layout renders the content alone.
-- **Words.** The content's name is the `appLayout` block of the page's language; the landmark's name is the side navigation's.
+- **Words.** The content's name is the `appLayout` block of the page's language; the landmark's name is the `navigation` block's, as the rail's.

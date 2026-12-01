@@ -27,10 +27,16 @@ export interface SideNavView {
   /**
    * The view needs attention: its number is in the warning colour. Without a
    * number, a small mark in that colour stands in its place, as for a setup
-   * view that still needs setup; say what it means in `label`.
+   * view that still needs setup. A screen reader hears "needs attention"
+   * after the view's name and number, in the page's language, unless the
+   * view has a `label`.
    */
   attention?: boolean;
-  /** What a screen reader says where it says more than the name and the number: "search sources, needs setup". Start it with the name. */
+  /**
+   * What a screen reader says in place of the name, the number and the words
+   * for attention, where it can say more: "search sources, needs setup".
+   * Start it with the name.
+   */
   label?: string;
 }
 
@@ -76,6 +82,17 @@ interface Tip {
   href: string;
   top: number;
   left: number;
+  /** The room from there to the window's right edge, which the name stays inside. */
+  room: number;
+}
+
+/** What a shown name keeps from the window's top and foot, in px: the action menu's distance from the window's edges. */
+const EDGE = 8;
+
+/** A row's middle and its right edge, and the room beside it, for the name that is shown there. */
+function beside(el: HTMLElement): Omit<Tip, 'href'> {
+  const box = el.getBoundingClientRect();
+  return { top: box.top + box.height / 2, left: box.right, room: document.documentElement.clientWidth - box.right };
 }
 
 /** Whether a link has the focus a keyboard gave it. Where the browser can't say, it has. */
@@ -100,8 +117,19 @@ export const SideNav = React.forwardRef<HTMLElement, SideNavProps>(function Side
   return <List {...props} ref={ref} />;
 });
 
-const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
-  { groups, current, inside = false, shrunk = false, onNavigate, label, className, onFocus, onBlur, onKeyDown, ...rest },
+/**
+ * The same list without a landmark of its own, for a frame that is the
+ * landmark already: the app layout's narrow frame, whose one navigation
+ * landmark holds the button and, once they are open, the views. It takes no
+ * `label`. Not part of the package's entry.
+ */
+export const SideNavViews = React.forwardRef<HTMLElement, Omit<SideNavProps, 'label'>>(function SideNavViews(props, ref) {
+  if (!props.groups.some((group) => group.views.length > 0)) return null;
+  return <List {...props} bare ref={ref} />;
+});
+
+const List = React.forwardRef<HTMLElement, SideNavProps & { bare?: boolean }>(function SideNavList(
+  { groups, current, inside = false, shrunk = false, onNavigate, label, bare = false, className, onFocus, onBlur, onKeyDown, ...rest },
   ref,
 ) {
   const { lang, words } = useLanguage();
@@ -117,10 +145,7 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
 
   // a shrunk view's name, beside its icon while the pointer rests on it or the keyboard's focus is on it.
   const [tip, setTip] = React.useState<Tip | null>(null);
-  const showTip = (el: HTMLElement, href: string) => {
-    const box = el.getBoundingClientRect();
-    setTip({ href, top: box.top + box.height / 2, left: box.right });
-  };
+  const showTip = (el: HTMLElement, href: string) => setTip({ href, ...beside(el) });
   // the pointer left: the name of the view the keyboard is on shows again.
   const restoreTip = () => {
     const focused = document.activeElement;
@@ -147,10 +172,9 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
         );
         const panel = link?.closest('.nc-sidenav__panel')?.getBoundingClientRect();
         if (!link || !panel) return null;
-        const box = link.getBoundingClientRect();
-        const top = box.top + box.height / 2;
-        if (top < panel.top || top > panel.bottom) return null;
-        return top === shown.top && box.right === shown.left ? shown : { ...shown, top, left: box.right };
+        const at = beside(link);
+        if (at.top < panel.top || at.top > panel.bottom) return null;
+        return at.top === shown.top && at.left === shown.left && at.room === shown.room ? shown : { ...shown, ...at };
       });
     window.addEventListener('scroll', follow, true);
     window.addEventListener('resize', follow);
@@ -159,15 +183,28 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
       window.removeEventListener('resize', follow);
     };
   }, [tipShown]);
+  // a name of several lines stays inside the window: it moves from its row's middle by what it is out of it.
+  const tipRef = React.useRef<HTMLSpanElement>(null);
+  React.useLayoutEffect(() => {
+    const el = tipRef.current;
+    if (!el || !tip) return;
+    el.style.top = `${tip.top}px`;
+    const box = el.getBoundingClientRect();
+    if (box.height === 0) return; // nothing is drawn where nothing lays out
+    if (box.top < EDGE) el.style.top = `${tip.top + EDGE - box.top}px`;
+    else if (box.bottom > window.innerHeight - EDGE) el.style.top = `${tip.top - (box.bottom - (window.innerHeight - EDGE))}px`;
+  });
   // the focus an arrow key moves is the keyboard's, whatever the browser makes of a focus set by script.
   const byKey = React.useRef(false);
 
+  // the same element either way: a landmark, or a plain box inside one.
+  const Frame = (bare ? 'div' : 'nav') as 'nav';
   let index = -1;
   return (
-    <nav
+    <Frame
       ref={navRef}
       className={cx('nc-sidenav', shrunk && 'nc-sidenav--shrunk', className)}
-      aria-label={label ?? words.sideNav.views}
+      aria-label={bare ? undefined : (label ?? words.navigation.views)}
       {...rest}
       onFocus={(e) => {
         onFocus?.(e);
@@ -193,7 +230,8 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
     >
       <div className="nc-sidenav__panel">
         {shown.map((group, g) => (
-          <div key={group.name} className="nc-sidenav__group">
+          // by its place: two groups may share a name.
+          <div key={g} className="nc-sidenav__group">
             <div id={`${id}-${g}`} className="nc-sidenav__group-name">
               {group.name}
             </div>
@@ -241,6 +279,9 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
                           {count != null ? <span className="nc-sidenav__number">{formatCount(count, lang)}</span> : null}
                         </span>
                       ) : null}
+                      {/* the colour says attention to the eye; these words say it to a screen reader, where the app gave no name of its own. */}
+                      {marked && view.attention && view.label == null ? ' ' : null}
+                      {marked && view.attention && view.label == null ? <span className="nc-sr-only">{words.sideNav.attention}</span> : null}
                     </a>
                   </li>
                 );
@@ -252,7 +293,13 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
       {tip && tipFor && typeof document !== 'undefined'
         ? createPortal(
             // the link carries its name as text already: this copy is for the eye.
-            <span className="nc-sidenav__tip" aria-hidden="true" style={{ top: tip.top, left: tip.left }}>
+            <span
+              ref={tipRef}
+              className="nc-sidenav__tip"
+              aria-hidden="true"
+              // never wider than the room to the window's edge: its own gap to the row, and 8 to the edge.
+              style={{ top: tip.top, left: tip.left, maxInlineSize: `min(15rem, calc(${tip.room}px - 0.875rem))` }}
+            >
               <span className="nc-sidenav__tip-name">{tipFor.name}</span>
               {tipFor.count != null && tipFor.count > 0 ? (
                 <span className={cx('nc-sidenav__tip-count', tipFor.attention && 'nc-sidenav__tip-count--attention')}>
@@ -263,6 +310,6 @@ const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
             document.body,
           )
         : null}
-    </nav>
+    </Frame>
   );
 });

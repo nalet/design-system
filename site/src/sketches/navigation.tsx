@@ -141,14 +141,24 @@ export function TabsForOneThing() {
 
 export function PhoneMenu() {
   return (
-    <Sketch w={200} h={260} label="On a phone, the app's views open as a menu from the app's title.">
+    <Sketch w={200} h={260} label="On a phone, the top bar holds the product's name. A row under it names the app and the current view, with a small arrow; pressed, it opens the app's views as a menu right under it, over the content.">
       <rect className="sk-screen" x={50} y={1} width={110} height={256} />
-      <rect className="sk-bar" x={50} y={1} width={110} height={20} />
-      <Word x={60} y={15} size="xs" tone="strong">downloads ▾</Word>
-      <rect className="sk-sheet" x={52} y={22} width={106} height={150} />
-      <SideList x={52} y={22} w={106} h={150} />
-      <Line x={60} y={190} w={80} />
-      <Line x={60} y={200} w={60} />
+      {/* the shell's top bar: the product's name, and the person. */}
+      <rect className="sk-bar" x={50} y={1} width={110} height={16} />
+      <Chevron x={56} y={5} />
+      <Line x={66} y={7} w={28} strong />
+      <rect className="sk-avatar" x={143} y={4} width={11} height={10} />
+      {/* the app's own row: its name, the current view, and the arrow that opens the views. */}
+      <rect className="sk-side" x={50} y={17} width={110} height={18} />
+      <Word x={57} y={29} size="xs" tone="strong">downloads</Word>
+      <Word x={116} y={29} size="xs" tone="dim">/</Word>
+      <Line x={124} y={24} w={20} />
+      <Word x={149} y={29} size="xs" tone="dim">▴</Word>
+      {/* the views, over the content: as high as the three groups. */}
+      <rect className="sk-sheet" x={54} y={38} width={102} height={182} />
+      <SideList x={54} y={38} w={102} h={182} />
+      <Line x={60} y={232} w={80} />
+      <Line x={60} y={242} w={60} />
     </Sketch>
   );
 }

@@ -72,13 +72,13 @@ The list draws the groups it is given, in their order. Setup is only for people 
 
 A view can carry a number that someone acts on: three things that need attention, twelve on their way. The number is written the way the page's language writes it, so 2500 reads 2,500 in English. A view with nothing to count shows no number, and neither does a count of zero.
 
-The number turns to the warning colour only when the app says it means attention. Most numbers stay grey.
+The number turns to the warning colour only when the app says it means attention. Most numbers stay grey. A screen reader doesn't see the colour, so it hears the words “needs attention” after such a view's name.
 
 ### shrunk to its icons
 
 Where there is less room, the list shrinks to its icons. The icons keep their column, the names leave, and a thin line stands between two groups. A number becomes a small square on the icon's corner, in the number's colour.
 
-Rest the pointer on an icon, or move to it with the keyboard, and its name shows beside it, with its number.
+Rest the pointer on an icon, or move to it with the keyboard, and its name shows beside it, with its number. A long name takes two or three lines, and stays inside the window.
 
 <Example label="a side navigation shrunk to its icons, live: rest the pointer on an icon, or press tab and the arrow keys">
   <Shrunk client:visible />
@@ -116,9 +116,9 @@ On a screen made for touch, every view is a row 48 pixels high; see [layout](/de
 - **Pressing the current view** is passed on as well, so the app can go back to the top of the view.
 - **The list is one <Term id="tab-stop">tab stop</Term>.** <Kbd>tab</Kbd> moves onto the current view, or onto the first one when none is current. The up and down arrow keys move through the views, from one group into the next, and go on at the other end past the last one. <Kbd>home</Kbd> and <Kbd>end</Kbd> jump to the first and the last. <Kbd>enter</Kbd> opens the focused view. Moving opens nothing.
 - **The current mark changes at once.** Nothing slides or fades from one view to the next.
-- **The list stays in place.** It fills the height it is given, and scrolls by itself when it is too low for its views.
+- **The list stays in place.** It fills the height it is given, and scrolls by itself when it is too low for its views. A shrunk list scrolls up and down only, behind a thin scrollbar, so that its icons and their marks keep their room.
 - **A long name wraps** onto a second line. No name is cut off.
-- **A shrunk view's name** shows at once, beside its icon, and goes when the pointer leaves, when the focus moves on, or with <Kbd>esc</Kbd>.
+- **A shrunk view's name** shows at once, beside its icon, and goes when the pointer leaves, when the focus moves on, or with <Kbd>esc</Kbd>. A name too long for one line wraps.
 - **The list shows the groups and views it is given.** It doesn't hide, sort or count anything: the app passes the views this person may open.
 
 The keyboard map is on the list's [React page](/design-system/react/?path=/docs/components-navigation-side-navigation--docs).
@@ -127,10 +127,10 @@ The keyboard map is on the list's [React page](/design-system/react/?path=/docs/
 
 - **A landmark.** The list is a navigation <Term id="landmark">landmark</Term> named “views”, which <Term id="screen-reader">screen reader</Term> users can jump to.
 - **Each group is a list with a name.** A screen reader says “work, list, 5 items”.
-- **Each view has a name.** The view's name is its link's <Term id="accessible-name">accessible name</Term>, followed by its number: “needs attention 3”. The icon is decoration and is skipped.
-- **The current view is told, not only drawn.** A screen reader hears “needs attention 3, current page”. On a screen inside one view, such as one series opened from the list of series, that view is read as current.
+- **Each view has a name.** The view's name is its link's <Term id="accessible-name">accessible name</Term>, followed by its number: “on its way 12”. The icon is decoration and is skipped.
+- **The current view is told, not only drawn.** A screen reader hears “on its way 12, current page”. On a screen inside one view, such as one series opened from the list of series, that view is read as current.
 - **Never by colour alone.** The current view has its bar and its heavier text as well as its tint.
-- **The warning colour adds to the words.** It doesn't replace them: the view's name says what the number counts. A mark without a number says nothing to a screen reader, so the app gives that view a longer name to read out: “clients, needs setup”.
+- **Attention is said, not only coloured.** A view that is marked for attention is read with “needs attention” after its name and its number: “clients needs attention”. The app can give such a view a name of its own to read out instead, where it can say more, “clients, needs setup”, or where the view's own name says it already: “needs attention, 3”.
 - **A shrunk list reads the same.** The names, the groups' names and the numbers leave the eye, not the page: a screen reader says them as before.
 - **What the pointer finds, the keyboard finds.** A shrunk view's name shows on keyboard focus as it does under the pointer.
 - **Contrast.** Every text colour and the blue of the bar are tested at 4.5:1 on the list's surface, on the tinted row and on the lighter row, like text; see [colour](/design-system/styles/colour/#contrast).
@@ -149,7 +149,7 @@ Today:
 - **A view's name.** The way people talk about the view, lowercase, the same words as the view's title: “needs attention”, “on its way”, “search sources”. A name that needs its own capitals is marked to keep them, as in any monospace label.
 - **A number.** Only one that someone acts on. It stands alone, without a unit and without brackets.
 - **An icon.** A plain line icon from the icon set; see [iconography](/design-system/styles/iconography/). The list draws it at 16.
-- **The word the list brings itself**, “views”, comes in the page's language: English and German are built in.
+- **The words the list brings itself**, “views” and “needs attention”, come in the page's language: English and German are built in.
 
 ## related
 
@@ -169,20 +169,22 @@ Today:
 | Group | `groups`: each a `name` and its `views`. The name: JetBrains Mono 500, 12px, lowercase, `--fg-dim`, 16px from the left edge, in 28px of height. 8px between two groups. A group without views isn't drawn |
 | View | `views`: each an `href`, a `name` and an `icon`. A link from edge to edge, 36px high, with 8px 16px of padding: the icon, 12px, the name. JetBrains Mono 400, 13px on a 20px line, lowercase, `--fg-2` |
 | Icon | Drawn at 16px, in `--fg-muted` |
-| Number | `count`, above zero, in the page's language: JetBrains Mono 400, 12px, `--fg-muted`, at the end of the row. With `attention`: `--state-warning`. `attention` without a `count`: a 6px square in `--state-warning` |
+| Number | `count`, above zero, in the page's language: JetBrains Mono 400, 12px, `--fg-muted`, at the end of the row. With `attention`: `--state-warning`. `attention` without a `count`: a 6px square in `--state-warning`, the size of the badge's dot |
+| Attention, in words | A view with `attention` that draws its number or its mark, and has no `label`: the words “needs attention” after its name and number, as text only a screen reader gets |
 | Under the pointer | The row `--surface-2`, the name and the icon `--fg`. No change inside `data-nc-screen="touch"` |
 | Current | `current`, the view's `href`. The row `--surface-selected`, the name `--fg` at weight 600, the icon `--cloud-blue`, and a 2px `--cloud-blue` bar inside the row's left edge, as high as the row. `aria-current="page"`, or `"true"` with `inside` |
 | Focus | The 2px `--focus-ring` outline inside the row (`outline-offset: -2px`), on keyboard focus only |
-| Shrunk | `shrunk`. 48px wide: 16px, the icon's 16px, 16px. The names, the groups' names and the numbers are clipped to a pixel and stay in the page. A 1px `--border` rule between two groups, 8px above and under it |
-| Number, shrunk | A 6px square off the icon's upper right corner, 30px from the row's left edge and 14px above its middle, in the number's colour |
-| Name, shrunk | Beside the row, 6px from the list's right edge, on the row's middle: the tooltip's look, JetBrains Mono 12px, `--fg` on `--surface-2` with a 1px `--border-2` frame, the number after it in its own colour |
+| Shrunk | `shrunk`. 48px wide: 16px, the icon's 16px, 16px. The names, the groups' names and the numbers are clipped to a pixel and stay in the page. A 1px `--border` rule between two groups, 8px above and under it. A list too low for its views scrolls up and down only (`overflow-x: hidden`), behind the thin scrollbar (`scrollbar-width: thin`) |
+| Number, shrunk | A 6px square, the badge's dot, off the icon's upper right corner: 30px from the row's left edge, so it ends 2px past the icon, and 14px above the row's middle, so it stands on the icon's top. In the number's colour. 12px are left beside it for a scrollbar |
+| Name, shrunk | Beside the row, 6px from the list's right edge, the tooltip's distance, on the row's middle: the tooltip's look, JetBrains Mono 12px, `--fg` on `--surface-2` with a 1px `--border-2` frame, the number after it in its own colour. At most 240px wide, and never wider than the room to the window's edge less 8px: a longer name wraps. It keeps 8px from the window's top and foot |
 | On a touch screen | `data-nc-screen="touch"`: every row at least 48px high. Shrunk, a view is 48 × 48px |
 | Motion | None |
 
 - **Presses.** `onNavigate` is called with the press and the link's `href`, before the browser follows the link, on a press that opens the link in place. Preventing the press's default leaves the navigation to a router.
 - **Keys.** The current view's link has `tabindex="0"`, or the first view's when none is current; the others have `-1`. While the focus is in the list, the tab stop follows it.
-- **A name that says more.** `label` on a view is the link's `aria-label`.
+- **A name that says more.** `label` on a view is the link's `aria-label`: it takes the place of the name, the number and the words for attention.
+- **Groups by their place.** Two groups may have the same name: the list tells them apart by their order.
 - **Nothing to list.** With no view in any group, the component renders nothing.
 - **The shrunk name.** Drawn at the end of `<body>`, `position: fixed`, `aria-hidden`: it is never cut off by the list, which scrolls. It shows for a mouse or a pen, and for keyboard focus.
 - **The phone's own bars.** The list adds `env(safe-area-inset-left)` to its width and its padding, and `env(safe-area-inset-bottom)` at its foot; the page needs `viewport-fit=cover`.
-- **Words.** The landmark's name is the `sideNav` block of the page's language.
+- **Words.** The landmark's name is the `navigation` block of the page's language, which the rail and the tab bar read too. The words for attention are the `sideNav` block's.

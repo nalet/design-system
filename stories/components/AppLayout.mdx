@@ -13,6 +13,8 @@ How an app's views are grouped and named, and what the frame does on each size o
 
 `app` is the app's name, `groups` its views in their groups, as `SideNav` takes them, and `current` the `href` of the current view. The children are the current view: the app's content. The stories draw the layout under a `TopBar`, in a frame with a height, and take every press over in `onNavigate`, as a router would.
 
+The layout needs a height from what holds it: here, a column as high as the window.
+
 ```tsx
 <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
   <TopBar product="platform" app="downloads" search={search} userMenu={userMenu} />
@@ -46,7 +48,7 @@ Under 600px there is no list down the side. A button across the top of the layou
 
 <Canvas of={AppLayoutStories.OnAPhone} />
 
-`defaultMenuOpen` opens the views on the first render, to look at. The focus stays where it is.
+`defaultMenuOpen` opens the views when a narrow layout first draws itself, to look at. The focus stays where it is. The views lie over the content: they are as high as the room down to the window's foot allows, and scroll inside beyond that.
 
 <Canvas of={AppLayoutStories.MenuOpen} />
 
@@ -58,30 +60,39 @@ Inside `data-nc-screen="touch"`, the views are rows 48px high. In a frame 768px 
 
 - It renders a `<div>`: a grid of the list's column and the content's, under a row for the narrow layout's button. Its parts are the `SideNav`, with the class `nc-applayout__nav`, and a `<div class="nc-applayout__content">` around the children.
 - It draws no top bar and no `<main>`. Place it under the top bar, and wrap the content in `<main>` unless the shell around the app has one.
-- It fills the height of what holds it (`block-size: 100%`, and `flex: 1 1 auto` in a column): give that a height, such as a column as high as the window with the top bar above the layout. The list and the content each scroll by themselves. Without a height the layout is as high as its content, and the page scrolls with the list.
-- It measures its own content box with a `ResizeObserver`, in px at the usual text size: `nc-applayout--wide` from 840, `nc-applayout--medium` from 600, `nc-applayout--narrow` under 600. At twice the text size, the widths are 1680 and 1200. The two widths are fixed.
+- **It needs a height from its host.** It fills the height of what holds it (`block-size: 100%`, and `flex: 1 1 auto` in a column), and the list and the content each scroll in their own box. In a column as high as the window, with the top bar above it, that is all it takes.
+- **Without a height** it is as high as its content: the page scrolls, and the list goes with it. An app in a page that scrolls gives the element around the layout the window's height less what stands above and below it, such as `block-size: calc(100dvh - 3.5rem)` under a bar of 56px.
+- It measures its own content box with a `ResizeObserver`, in px at the usual text size, not rounded: `nc-applayout--wide` from 840, `nc-applayout--medium` from 600, `nc-applayout--narrow` under 600. At twice the text size, the widths are 1680 and 1200. The two widths are fixed.
+- The first frame is decided at 600 and 840 exactly. After that a frame is kept for 24px under the width it starts at: a wide layout turns medium under 816, and a list down the side moves behind the button under 576; they come back at 840 and at 600. A frame changes how high the content is, and so whether the page has a scrollbar, which takes up to 17px: the hold keeps the two from changing each other without end.
+- A layout without a width, because its host is hidden with `display: none`, keeps its frame and its list.
 - In a medium-sized layout it passes `shrunk` to the `SideNav`. In a narrow one it renders no `SideNav` down the side.
 - The narrow layout's button is a `<button aria-expanded>` with the app's name, a slash that is hidden from assistive technology, and the current view's name; without a current view, the app's name alone. Open, it has `aria-controls` for the menu.
-- The menu is a `<div class="nc-applayout__menu">` between the button and the content, over the content: the action menu's surface, border and shadow around a `SideNav` with the same `groups`, `current` and `inside`. It is as high as its views, at most the layout's height under the button less 16px, and scrolls beyond that.
-- Opening the menu with a press, `enter`, `space` or `↓` moves the focus to the current view's link, or to the first view's. `defaultMenuOpen` moves no focus.
+- Every frame has one navigation landmark, named by `navLabel`: “views” by default (`words.navigation.views`). Wide and medium-sized, it is the `SideNav`. Narrow, it is a `<nav class="nc-applayout__bar">` around the button, and around the menu once it is open; the lists inside the menu have no landmark of their own.
+- The menu is a `<div class="nc-applayout__menu">` after the button, placed under it with `position: absolute`: the action menu's surface, border and shadow around the same `groups`, `current` and `inside`. It takes no room in the layout, so opening it changes neither the layout's height nor the page's, in a host with a height and in one without. The layout is a stacking context of its own (`isolation: isolate`), so the menu lies over the app's content and under a bar its host keeps above it.
+- The menu is as high as its views. Its largest height is the room from its top to the window's foot less 16px, set as an inline `max-block-size`, and measured again while it is open whenever anything scrolls or the window changes its size. Beyond that it scrolls inside, and its scroll doesn't run on into the page.
+- Opening the menu with a press, `enter`, `space` or `↓` moves the focus to the current view's link, or to the first view's, without scrolling the page: the menu scrolls to it. `defaultMenuOpen` moves no focus.
 - The menu closes when a view is pressed to open here: the focus goes back to the button, then `onNavigate` is called, so a router that moves the focus has the last word. A press that opens a view elsewhere leaves it open.
-- It closes with `esc`, which gives the focus back to the button and stops there, so a dialog around the app stays open; with a press outside the button and the menu (`pointerdown`), which leaves the focus alone; when the focus moves out of the two; with a second press on the button; and when the layout grows to 600px.
-- `onMenuOpenChange` is called with `true` and `false` as the menu opens and closes.
-- While the content is higher than its box, it has `tabindex="0"`, `role="region"` and the name “content” (`words.appLayout.content`), so the keyboard can reach and scroll it. It has none of the three while it fits.
-- Until the layout has measured itself, it has the class `nc-applayout--unmeasured`, and renders both the `SideNav` and the button. The stylesheet shows the ones that fit, with a container query on the layout's own width at the same two widths, in `rem`: the server's HTML and the first frame are drawn as the measured layout will be. The layout is a size container (`container-type: inline-size`) only while it has that class. A browser without container queries shows the wide layout until the measurement arrives; so does a place without `ResizeObserver`, for good.
+- It closes with `esc`, which gives the focus back to the button, is marked as handled and stops there, so a dialog around the app stays open; with a press outside the button and the menu (`pointerdown`), which leaves the focus alone; when the focus moves out of the two; with a second press on the button; and when the layout grows to 600px.
+- `defaultMenuOpen` opens the menu when the layout first measures itself as narrow. In a layout that starts wider it does nothing, also when the layout narrows later.
+- `onMenuOpenChange` is called with `true` and `false` when the menu opens and closes, after it has. It is not called at the start, whatever `defaultMenuOpen` says, and a press before the layout has measured itself opens nothing and calls nothing.
+- When `current` changes, the content scrolls to its top. It doesn't when only `inside` changes, and not on the first render. `contentRef` is a ref to the content's element, for an app that keeps or restores a place itself.
+- While the content is higher than its box, it has `tabindex="0"`, `role="group"` and the name “content” (`words.appLayout.content`), so the keyboard can reach and scroll it. It is a group, not a region, so a `<main>` inside it stays a landmark at the top level. It has none of the three while it fits.
+- Whether the content scrolls is looked at when it or one of the parts it holds changes its size, when anything inside it is added, removed or rewritten, and when a picture inside it has loaded. A part that is `block-size: 100%` doesn't change its size as what it holds grows: the second of the three finds that.
+- Until the layout has measured itself, it has the class `nc-applayout--unmeasured`, and renders both the `SideNav` and the button's `<nav>`, the second with the `hidden` attribute. The stylesheet shows the one that fits, with a container query on the layout's own width at the same two widths, in `rem`: the server's HTML and the first frame are drawn as the measured layout will be, with one landmark in either. The layout is a size container (`container-type: inline-size`) only while it has that class. A browser without container queries shows the wide layout until the measurement arrives; so does a place without `ResizeObserver`, for good.
 - With no view in any group, it renders the content alone: no list and no button.
-- `navLabel` names the `<nav>`; the default is the `SideNav`'s.
 - `data-nc-screen="touch"` on any ancestor makes the views rows of 48px. The button is 48px high on every screen.
 - Other `<div>` attributes and the `ref` reach the layout's root.
-- axe-core finds no violations: wide, medium-sized, narrow with the views closed and open, with no current view, while the content scrolls, before it has measured itself, without views, and on a touch screen.
+- axe-core finds no violations in the layout: wide, medium-sized, narrow with the views closed and open, with no current view, while the content scrolls around a `<main>` in each of the three frames, before it has measured itself, without views, and on a touch screen.
+- A scan of the whole page is another matter while the content scrolls and the app's `<main>` stands inside the layout: the scrolling content is a named group outside every landmark, which axe's best-practice rule `region` reports. Where the shell's `<main>` stands around the layout, it reports nothing.
 
 | key | does |
 | --- | --- |
-| `tab` | Wide and medium-sized: onto the list's current view, then into the content. Narrow: onto the button, then into the content. |
+| `tab` | Wide and medium-sized: onto the list's current view, then on to the content. Narrow: onto the button, then on to the content. While the content scrolls, it is the next stop itself; then come the controls it holds. |
 | `enter`, `space`, `↓` | On the button: opens the views and moves the focus to the current one. |
 | `↓` / `↑`, `home` / `end` | In the list: move between the views, as in `SideNav`. |
 | `enter` | Opens the focused view. In the narrow layout's menu, it also closes the menu. |
 | `esc` | In the narrow layout's menu, or on its button: closes the menu and puts the focus on the button. |
+| `↓` / `↑`, `space` | On the content while it scrolls: scroll it, as the browser does. |
 
 ## props
 

@@ -15,28 +15,40 @@ attached to its GitHub release.
   current view has a blue bar on its edge, a tinted row and heavier text. A
   number is in the warning colour only where the app says it means attention;
   a view marked for attention without a number carries a small mark instead,
-  as a setup view that needs setup does. The list is one tab stop, and the
-  arrow keys move through it. Shrunk (`shrunk`), it is 48 wide and shows the
-  icons alone: the names stay for a screen reader, and show beside an icon
-  under the pointer and on keyboard focus. On a touch screen every view is a
-  row of 48. A group without views is not drawn. It does not route, decide who
-  may open a view, or count anything: those are the app's.
+  as a setup view that needs setup does. Either way a screen reader hears
+  “needs attention” after the view's name, unless the view has a label of its
+  own. The list is one tab stop, and the arrow keys move through it. Shrunk
+  (`shrunk`), it is 48 wide and shows the icons alone: the names stay for a
+  screen reader, and show beside an icon under the pointer and on keyboard
+  focus, wrapped where they are long and kept inside the window; a shrunk
+  list that is too low scrolls up and down only, behind a thin scrollbar. On
+  a touch screen every view is a row of 48. A group without views is not
+  drawn. It does not route, decide who may open a view, or count anything:
+  those are the app's.
 - **App layout** (`AppLayout`). The frame of an app under the top bar: the
   side navigation down the left and the app's content beside it, each
-  scrolling by itself. It measures its own width: from 840 the list shows its
-  names, from 600 it is shrunk to its icons, and under 600 there is no list
-  down the side: a button across the top names the app and the current view,
-  and opens the views as a menu in the action menu's surface. The menu closes
-  when a view is chosen, with esc, with a press outside and when the focus
-  moves on. Before the layout has measured itself, the stylesheet draws the
+  scrolling by itself in the height the host gives the layout. It measures
+  its own width: from 840 the list shows its names, from 600 it is shrunk to
+  its icons, and under 600 there is no list down the side: a button across
+  the top names the app and the current view, and opens the views as a menu
+  in the action menu's surface, over the content. A frame that is drawn is
+  kept for 24 under the width it starts at, so a scrollbar that comes and
+  goes cannot flip it, and a layout without a width keeps its frame. The menu
+  takes no room in the layout, is never higher than the room down to the
+  window's foot, and closes when a view is chosen, with esc, with a press
+  outside and when the focus moves on. Every frame has one navigation
+  landmark. Before the layout has measured itself, the stylesheet draws the
   same three frames from the layout's own width with a container query, so
-  the server's HTML and the first frame don't jump. While the content scrolls,
-  it is a tab stop named “content”. It draws no top bar and no main landmark,
-  and it does not route.
-- **Two blocks of words** (`sideNav`, `appLayout`): the landmark's name,
-  “views”, and the name of the content while it scrolls, “content”, in English
-  and German. A whole set of words for another language, typed as `Words`,
-  gets the two blocks.
+  the server's HTML and the first frame don't jump. A new view starts at its
+  top (`contentRef` gives the scrolling element). While the content scrolls,
+  it is a tab stop and a group named “content”, around the app's own main
+  landmark. It draws no top bar and no main landmark, needs a height from its
+  host, and it does not route.
+- **Words** (`sideNav`, `appLayout`): “needs attention”, read after a view
+  that is marked for attention, and “content”, the name of the content while
+  it scrolls, in English and German. The side navigation's landmark takes the
+  word the rail and the tab bar have, `navigation.views`. A whole set of words
+  for another language, typed as `Words`, gets the two new blocks.
 
 ### fixed
 

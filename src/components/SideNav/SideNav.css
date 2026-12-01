@@ -173,7 +173,8 @@
   color: var(--state-warning);
 }
 
-/* attention without a number: a small square in the number's place. */
+/* attention without a number: a small square in the number's place. it is the
+   badge's dot: 6 square, in the colour of the text it stands with. */
 .nc-sidenav__count--mark {
   inline-size: 0.375rem;
   block-size: 0.375rem;
@@ -201,13 +202,24 @@
   white-space: nowrap;
 }
 
+/* a shrunk list that is too low scrolls up and down only, and its scrollbar is
+   the thin one: where scrollbars take room, the icon and its mark still fit
+   beside it. */
+.nc-sidenav--shrunk .nc-sidenav__panel {
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
 /* a thin rule where a group's name was. */
 .nc-sidenav--shrunk .nc-sidenav__group + .nc-sidenav__group {
   padding-top: var(--s-2);
   border-top: 1px solid var(--border);
 }
 
-/* a number is a mark off the icon's upper right corner, in the number's colour. */
+/* a number is a mark off the icon's upper right corner, in the number's
+   colour: the badge's dot again, 6 square. its place follows from the icon's:
+   2 inside the icon's right edge (16 + 16 - 2), its foot on the icon's top
+   (the row's middle - 8 - 6), as the rail hangs its count on an icon's corner. */
 .nc-sidenav--shrunk .nc-sidenav__count {
   position: absolute;
   top: calc(50% - 0.875rem);
@@ -220,7 +232,10 @@
 /* ---- a shrunk view's name, beside its icon -------------------------------------
    the tooltip's look: it shows under the pointer and on keyboard focus. it is
    drawn into the body, so the list that scrolls can't cut it off, and placed
-   by the list: its left edge on the row's right edge, its middle on the row's. */
+   by the list: its left edge on the row's right edge, its middle on the row's,
+   and the tooltip's own gap, 6, between the two. a name too long for one line
+   wraps inside the bubble's largest width, which the list keeps inside the
+   window. */
 .nc-sidenav__tip {
   position: fixed;
   z-index: 50;
@@ -237,16 +252,19 @@
   font-size: 0.75rem;
   line-height: 1.4;
   text-transform: lowercase;
-  white-space: nowrap;
   pointer-events: none;
   transform: translateY(-50%);
 }
 
+/* one item whose text flows inline and wraps, inside a word where a word is longer than the bubble. */
 .nc-sidenav__tip-name {
   display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .nc-sidenav__tip-count {
+  flex: none;
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
 }

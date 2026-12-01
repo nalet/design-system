@@ -5,7 +5,11 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
-## unreleased
+## 0.6.0 — 2026-12-01
+
+An app's own navigation is built: its views down the side in groups, shrunk
+to icons on a medium screen and a menu from the app's name on a phone, in a
+frame that keeps the list in place while the content scrolls.
 
 ### added
 

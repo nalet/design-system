@@ -1,0 +1,161 @@
+---
+layout: ../../layouts/Doc.astro
+title: app layout
+description: The frame of an app under the top bar, with the side navigation down the left and the app's content beside it. On a medium-sized screen the list shrinks to its icons, and on a phone the views open as a menu from the app's name.
+component: app-layout
+---
+import { Kbd } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import Term from '@site/components/Term.astro';
+import { Example } from '@site/blocks';
+import { Playground, Wide, Shrunk, OnAPhone, MenuOpen, OnATouchScreen } from '@site/examples/app-layout';
+
+# app layout
+
+The app layout is the frame of an <Term id="app">app</Term> under the <Term id="top-bar">top bar</Term>: the <Term id="side-navigation">side navigation</Term> down the left, and the app's content beside it. It keeps the list in place while the content scrolls, and it follows the room it has: the list shows its names, shrinks to its icons, or moves into a menu.
+
+Why an app lists its views down the side, and what happens on each size of screen, is on [app navigation](/design-system/patterns/app-navigation/). This page describes the component.
+
+<Example label="an app under the top bar in a layout 896 pixels wide, live: press a view, or scroll the content">
+  <Wide client:load />
+</Example>
+
+This example keeps a width of 896 pixels, so it shows the list with its names. Where this page is narrower than that, the example scrolls sideways.
+
+The top bar and the page of each view are not the layout's: the <Term id="shell">shell</Term> draws the bar, and the app its views. The pages in these examples are placeholders.
+
+## when to use
+
+- Once in every app inside the <Term id="portal">portal</Term>, right under the top bar, around everything the app shows.
+- For an app whose <Term id="view">views</Term> are listed in a <C slug="side-navigation" />.
+- Wherever the app runs: in a wide window, in a narrow panel of the shell, and on a phone. The layout follows its own width.
+
+## when to use something else
+
+- **For the list alone.** An app that builds its own frame places the <C slug="side-navigation" /> itself.
+- **For a product for consumers.** Its few views are icons in a <C slug="rail" /> and a <C slug="tab-bar" />; see [consumer navigation](/design-system/patterns/consumer-navigation/).
+- **For the portal's home page.** It has no views: its tiles are found with the search, and its spaces are in a <C slug="spaces-bar" />.
+- **For the layout of one view.** A view's own page is a [worklist](/design-system/patterns/worklist/), a form or another page layout, inside the content.
+
+## anatomy
+
+1. **The side navigation**, down the left edge, as high as the layout. See <C slug="side-navigation" />.
+2. **The content**: the current view, beside the list. Its padding, its title and its main <Term id="landmark">landmark</Term> are the app's.
+3. **On a phone, the button** across the top of the layout, in place of the list: the app's name, a slash, the current view's name and a small arrow.
+4. **On a phone, the menu** the button opens: the same groups and views, in a panel over the content.
+
+## variants and states
+
+The layout has three frames, and its own width decides which one it draws:
+
+| the layout's width | the frame |
+| --- | --- |
+| 840 pixels and more | The list with its names, 240 pixels wide, and the content beside it |
+| 600 to 839 pixels | The list shrunk to its icons, 48 pixels wide, and the content beside it |
+| Under 600 pixels | No list down the side. A button across the top names the app and the current view, and opens the views as a menu |
+
+The first example on this page is 896 pixels wide, so it draws the first frame. The same app with less than 840 pixels:
+
+<Example label="an app in a layout under 840 pixels wide, live: the list is shrunk to its icons">
+  <Shrunk client:visible />
+</Example>
+
+And in the room this page happens to have. Narrow the window, and the frame changes with it:
+
+<Example label="an app in the room this page gives it, live: narrow the window, and the list shrinks, then moves behind the app's name">
+  <Playground client:visible />
+</Example>
+
+### on a phone
+
+A phone held upright has no room for a list beside the content. The views move behind the app's name: a button across the top of the layout says which app this is and which view is open, the way the top bar names the product and the app on a wide screen. The phone's top bar has room for the product's name alone, so the button is where people read where they are.
+
+<Example label="an app in a layout as narrow as a phone, live: press the app's name to open its views">
+  <OnAPhone client:visible />
+</Example>
+
+Pressed, the button opens the views in a menu right under it: the same groups, the same views, the current one marked as in the list.
+
+<Example label="the same app with its views open, live">
+  <MenuOpen client:visible />
+</Example>
+
+### who may open what
+
+The layout lists the groups the app gives it. For someone who may not change the app's setup, the app leaves the setup group out; the side navigation's page [shows the list](/design-system/components/side-navigation/#the-groups) without it.
+
+### on a touch screen
+
+On a screen made for touch, every view is a row 48 pixels high, in the list and in the menu; see [layout](/design-system/foundations/layout/#touch-and-tv-sizes). A tablet held upright is medium-sized, so its list is shrunk, and each view is 48 pixels wide and high:
+
+<Example label="an app on a tablet held upright, a touch screen, live">
+  <OnATouchScreen client:visible />
+</Example>
+
+## behaviour
+
+- **The list stays in place while the content scrolls.** The layout fills the height it is given, under the top bar. The content scrolls in its own box, and so does the list when it is too low for its views.
+- **The layout follows its own width, not the window's.** An app in a narrow panel of a wide window gets the phone's frame, and the same app in a wide panel gets the list. A larger text size counts as less room: at twice the text size, the list shows its names from 1680 pixels.
+- **Nothing jumps when the page loads.** Before the layout has measured itself, the stylesheet draws the frame from the layout's own width, so the first thing people see is already the right one.
+- **The menu opens under the button**, over the content, and takes the room it needs. The content behind it stays where it is.
+- **The menu closes when a view is chosen**, and the button then names that view. It also closes with <Kbd>esc</Kbd>, with a press anywhere outside it, with a second press on the button, and when the focus moves on past it.
+- **A view opened in a new tab** leaves the menu open: people who collect a few views in tabs don't have to open it again.
+- **The layout doesn't route.** A press on a view is passed to the app, which opens the view and says which one is current.
+
+The keyboard map is on the layout's [React page](/design-system/react/?path=/docs/components-navigation-app-layout--docs).
+
+## accessibility
+
+- **The views are a navigation landmark** named “views”, in the list and in the menu; see <C slug="side-navigation" />. In the page, the list comes after the top bar and before the content, so it is read and reached in that order.
+- **The button says what it shows and whether it is open.** A <Term id="screen-reader">screen reader</Term> hears “downloads needs attention, collapsed”, and “expanded” once the views are open.
+- **Opening the menu moves the <Term id="focus">focus</Term> into it**, onto the current view, so the arrow keys work at once. <Kbd>esc</Kbd> and choosing a view put the focus back on the button. A press outside leaves the focus where the press put it.
+- **The menu doesn't trap the focus.** <Kbd>tab</Kbd> moves on to the content, and the menu closes behind it.
+- **The content can be scrolled with the keyboard.** While it is higher than its box, the content is a <Term id="tab-stop">tab stop</Term> named “content”; with the focus on it, the arrow keys and the space bar scroll it.
+- **Every row is big enough to hit** on a touch screen: 48 pixels high, and the button is 48 high on every screen.
+- **Zoom.** A window zoomed to 400% is 320 pixels wide: the layout is narrow there, the button's words wrap, and nothing scrolls sideways. With text set to twice its size on a phone, the names in the menu wrap onto a second line.
+
+Today:
+
+- The layout has no main landmark of its own, because the shell around an app may have one. An app that runs alone wraps its content in one.
+- The layout needs a height from what holds it. Without one it is as high as its content, the whole page scrolls, and the list scrolls away with it.
+- After a view is chosen, the layout puts the focus on the button. Moving it to the new view's title is the app's part, with its router.
+- The two widths, 600 and 840, are fixed. There is no control that shrinks or widens the list by hand.
+- The top bar doesn't know about the layout: on a phone, the app's name is in the layout's button, and the top bar shows the product's name. A later top bar could take the button into its own row.
+- The layout has no look of its own for a TV.
+
+## content
+
+- **The app's name.** The same word as on its tile and in the top bar, lowercase: “downloads”.
+- **The view's name** in the button is the view's own name, as in the list.
+- **The groups, the views and the numbers** are the side navigation's; see its [content](/design-system/components/side-navigation/#content).
+- **The words the layout brings itself**, “views” and “content”, come in the page's language: English and German are built in.
+
+## related
+
+- [App navigation](/design-system/patterns/app-navigation/): the pattern this layout builds.
+- <C slug="side-navigation">Side navigation</C>: the list, its states and its exact sizes.
+- <C slug="top-bar">Top bar</C>: the bar above the layout, which the shell draws.
+- <C slug="action-menu">Action menu</C>: the surface, the frame and the shadow of the phone's menu.
+- [Layout](/design-system/foundations/layout/#responsive-behaviour): components that follow their own width, the phone's width, and the touch size.
+- [Apps in a shell](/design-system/develop/apps-in-a-shell/): an app as a part of the shell's page.
+
+## specs
+
+| part | spec |
+| --- | --- |
+| Layout | A `<div>` that fills what holds it: `block-size: 100%`, and `flex: 1 1 auto` with `min-block-size: 0` in a column. A grid: the list's column, then the content's; a row for the button above them. `--bg` |
+| Widths | Measured on the layout's own content box, in px at the usual text size: 840 and more, the list at 240px; 600 to 839, the list at 48px; under 600, the button and the menu. 600 is where the top bar and the spaces bar turn narrow, and Android's compact width ends; 840 is where Android's expanded width starts, and leaves the content 600 beside the list's 240 |
+| List | The <C slug="side-navigation" />, `groups`, `current` and `inside` passed on, `shrunk` in a medium-sized layout. Named by `navLabel` |
+| Content | A `<div>` around the children. It scrolls by itself (`overflow-y: auto`), and has no padding of its own. While it scrolls: `tabindex="0"`, `role="region"`, named “content”, with the 2px `--focus-ring` outline inside it on keyboard focus |
+| Button | Under 600px. A `<button aria-expanded>` across the layout, at least 48px high, with 8px 16px of padding, on `--bg-2` with a 1px `--border` rule under it. `app` in `--fg` at weight 600, a slash in `--fg-dim`, the current view's name in `--fg-2`: JetBrains Mono 14px on a 20px line, lowercase. Then, 8px on, an arrow of 12px in `--fg-muted`, which turns when the menu is open. The 2px `--focus-ring` outline inside it on keyboard focus |
+| Menu | Under the button, over the content: 4px from the button, 8px from either side, at most the layout's height under the button less 16px, scrolling beyond that. `--surface`, a 1px `--border-2` frame and the shadow `0 8px 24px rgba(0, 0, 0, 0.45)`, as the action menu. Inside, the side navigation as wide as the menu, without its own surface and rule |
+| On a touch screen | `data-nc-screen="touch"`: the views are rows of 48px, in the list and in the menu |
+| Motion | None: the frame changes at once, and so does the menu |
+
+- **In code.** Place it after the top bar's `<header>`, in a column as high as the window. The children are the current view; wrap them in `<main>` unless the shell has one.
+- **Presses.** `onNavigate` is called with the press and the link's `href`, as in the side navigation. In the menu, the menu closes and the button takes the focus first.
+- **The menu's keys.** <Kbd>enter</Kbd>, <Kbd>space</Kbd> and <Kbd>↓</Kbd> on the button open it; <Kbd>esc</Kbd> closes it and stops there, so a dialog around the app stays open.
+- **Open at first.** `defaultMenuOpen` opens the menu in a narrow layout without moving the focus; `onMenuOpenChange` says when it opens and closes.
+- **Measured, not asked.** A `ResizeObserver` on the layout. Until it has reported, the layout has the class `nc-applayout--unmeasured` and renders the list and the button both; the stylesheet shows what fits with a container query on the layout's own width, at 37.5rem and 52.5rem. The layout is a size container only for that moment. A browser without container queries shows the wide frame until the measurement arrives.
+- **Nothing to list.** Without a view in any group, the layout renders the content alone.
+- **Words.** The content's name is the `appLayout` block of the page's language; the landmark's name is the side navigation's.

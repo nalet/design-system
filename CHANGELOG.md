@@ -7,6 +7,37 @@ attached to its GitHub release.
 
 ## unreleased
 
+### added
+
+- **Side navigation** (`SideNav`). An app's views listed down the side, in
+  groups: links in a navigation landmark named “views”, each with its icon,
+  its name and, where it helps, a number written in the page's language. The
+  current view has a blue bar on its edge, a tinted row and heavier text. A
+  number is in the warning colour only where the app says it means attention;
+  a view marked for attention without a number carries a small mark instead,
+  as a setup view that needs setup does. The list is one tab stop, and the
+  arrow keys move through it. Shrunk (`shrunk`), it is 48 wide and shows the
+  icons alone: the names stay for a screen reader, and show beside an icon
+  under the pointer and on keyboard focus. On a touch screen every view is a
+  row of 48. A group without views is not drawn. It does not route, decide who
+  may open a view, or count anything: those are the app's.
+- **App layout** (`AppLayout`). The frame of an app under the top bar: the
+  side navigation down the left and the app's content beside it, each
+  scrolling by itself. It measures its own width: from 840 the list shows its
+  names, from 600 it is shrunk to its icons, and under 600 there is no list
+  down the side: a button across the top names the app and the current view,
+  and opens the views as a menu in the action menu's surface. The menu closes
+  when a view is chosen, with esc, with a press outside and when the focus
+  moves on. Before the layout has measured itself, the stylesheet draws the
+  same three frames from the layout's own width with a container query, so
+  the server's HTML and the first frame don't jump. While the content scrolls,
+  it is a tab stop named “content”. It draws no top bar and no main landmark,
+  and it does not route.
+- **Two blocks of words** (`sideNav`, `appLayout`): the landmark's name,
+  “views”, and the name of the content while it scrolls, “content”, in English
+  and German. A whole set of words for another language, typed as `Words`,
+  gets the two blocks.
+
 ### fixed
 
 - **The user menu stays inside a narrow window at a large text size.** Its
@@ -16,6 +47,11 @@ attached to its GitHub release.
 
 ### documentation
 
+- **App navigation shows what is built.** The pattern described the side
+  navigation and the app layout as planned; it now shows the two components
+  live, at their three widths, and has their keys, what is the app's to build,
+  and their specs. New component pages: side navigation, app layout. Settings
+  and setup names the mark of a setup view that needs setup.
 - **The version control opens a version on Enter only.** A choice made with
   the arrow keys and then left, with tab or a click elsewhere, is given up:
   the control shows the page's own version again and no page opens. It used

@@ -1,0 +1,282 @@
+/* side navigation — an app's views listed down the side, in groups.
+   - at its full width: 240 wide. a group's name, then its views in rows of
+     36: the icon, the name, and a number at the row's end. the current view
+     has a blue bar on its left edge, a tinted row and heavier text.
+   - shrunk (.nc-sidenav--shrunk): 48 wide, the icons alone, in the column they stood in.
+     the names leave the eye, not the screen reader; a number is a small mark
+     on its icon; a thin rule stands between two groups.
+   - on a screen made for touch: rows of 48, so a shrunk view is 48 by 48. */
+
+.nc-sidenav {
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  inline-size: calc(15rem + env(safe-area-inset-left, 0px));
+  block-size: 100%;
+}
+
+/* the rule on the list's right edge. it lies over the column's last pixel, so
+   a row runs from edge to edge under it. */
+.nc-sidenav::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  border-right: 1px solid var(--border);
+  pointer-events: none;
+}
+
+/* the list stays in place and scrolls by itself when it is too low for its views. */
+.nc-sidenav__panel {
+  box-sizing: border-box;
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  /* clear of the camera's cutout and of the strip a tablet keeps at its foot. */
+  padding: var(--s-2) 0 calc(var(--s-2) + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+  background: var(--bg-2);
+  overflow-y: auto;
+}
+
+/* ---- a group: its name, then its views ------------------------------------- */
+
+.nc-sidenav__group {
+  position: relative;
+}
+
+.nc-sidenav__group + .nc-sidenav__group {
+  margin-top: var(--s-2);
+}
+
+/* the name is 28 high in all, and starts where the icons do. */
+.nc-sidenav__group-name {
+  padding: var(--s-2) var(--s-4) var(--s-1);
+  color: var(--fg-dim);
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+}
+
+.nc-sidenav__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nc-sidenav__cell {
+  display: flex;
+}
+
+/* ---- a view: a row from edge to edge ---------------------------------------- */
+
+/* 16, the icon's 16, 12, the name, and the number at the end. a name too long
+   for its row goes on to a second line: nothing is cut off. */
+.nc-sidenav__view {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-inline-size: 0;
+  min-block-size: 2.25rem;
+  padding: var(--s-2) var(--s-4);
+  color: var(--fg-2);
+  font-family: var(--ff-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  text-decoration: none;
+  text-transform: lowercase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nc-sidenav__view:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+/* the focus rule names the list too, so a page's own rule for its links
+   doesn't move the outline. it is drawn inside the row, which runs to the
+   list's edges. */
+.nc-sidenav .nc-sidenav__view:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* the current view: the bar on its left edge and heavier text say so, and the
+   tint of a selected row. the mark changes at once: nothing here moves or fades. */
+.nc-sidenav__view--current,
+.nc-sidenav__view--current:hover {
+  background: var(--surface-selected);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.nc-sidenav__view--current::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-left: 2px solid var(--cloud-blue);
+}
+
+.nc-sidenav__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--fg-muted);
+}
+
+/* an icon is drawn at 16, the size that sits beside interface text, whatever size it was given. */
+.nc-sidenav__icon > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.nc-sidenav__view:hover .nc-sidenav__icon {
+  color: var(--fg);
+}
+
+.nc-sidenav__view--current .nc-sidenav__icon,
+.nc-sidenav__view--current:hover .nc-sidenav__icon {
+  color: var(--cloud-blue);
+}
+
+/* one item whose text flows inline, so a name inside it (KeepCase) keeps the spaces around it. */
+.nc-sidenav__name {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* a number someone acts on, at the row's end. */
+.nc-sidenav__count {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* it means attention: the warning colour, and only then. */
+.nc-sidenav__view--attention .nc-sidenav__count {
+  color: var(--state-warning);
+}
+
+/* attention without a number: a small square in the number's place. */
+.nc-sidenav__count--mark {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  background: currentColor;
+}
+
+/* ---- shrunk to its icons ------------------------------------------------------ */
+
+/* 16, the icon's 16, and 16: the icons keep their column. */
+.nc-sidenav--shrunk {
+  inline-size: calc(3rem + env(safe-area-inset-left, 0px));
+}
+
+/* the words leave the eye and stay for a screen reader. */
+.nc-sidenav--shrunk .nc-sidenav__group-name,
+.nc-sidenav--shrunk .nc-sidenav__name,
+.nc-sidenav--shrunk .nc-sidenav__number {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* a thin rule where a group's name was. */
+.nc-sidenav--shrunk .nc-sidenav__group + .nc-sidenav__group {
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--border);
+}
+
+/* a number is a mark off the icon's upper right corner, in the number's colour. */
+.nc-sidenav--shrunk .nc-sidenav__count {
+  position: absolute;
+  top: calc(50% - 0.875rem);
+  left: 1.875rem;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  background: currentColor;
+}
+
+/* ---- a shrunk view's name, beside its icon -------------------------------------
+   the tooltip's look: it shows under the pointer and on keyboard focus. it is
+   drawn into the body, so the list that scrolls can't cut it off, and placed
+   by the list: its left edge on the row's right edge, its middle on the row's. */
+.nc-sidenav__tip {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--s-2);
+  max-inline-size: 15rem;
+  margin-left: 0.375rem;
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-transform: lowercase;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.nc-sidenav__tip-name {
+  display: block;
+}
+
+.nc-sidenav__tip-count {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-sidenav__tip-count--attention {
+  color: var(--state-warning);
+}
+
+/* ---- a screen made for touch ---------------------------------------------------- */
+
+/* a row is its own target, 48 high: shrunk, 48 by 48. */
+[data-nc-screen='touch'] .nc-sidenav__view {
+  min-block-size: 3rem;
+}
+
+/* no pointer: a view that was pressed doesn't stay bright. */
+[data-nc-screen='touch'] .nc-sidenav__view:hover {
+  background: transparent;
+  color: var(--fg-2);
+}
+
+[data-nc-screen='touch'] .nc-sidenav__view:hover .nc-sidenav__icon {
+  color: var(--fg-muted);
+}
+
+[data-nc-screen='touch'] .nc-sidenav__view--current:hover {
+  background: var(--surface-selected);
+  color: var(--fg);
+}
+
+[data-nc-screen='touch'] .nc-sidenav__view--current:hover .nc-sidenav__icon {
+  color: var(--cloud-blue);
+}

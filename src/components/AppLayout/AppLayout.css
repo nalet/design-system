@@ -1,0 +1,220 @@
+/* app layout — the frame of an app under the top bar: the side navigation
+   down the left, the app's content beside it. it fills the height it is
+   given; the list and the content each scroll by themselves.
+   - a layout 840 wide or more (.nc-applayout--wide): the list with its names.
+   - from 600 (.nc-applayout--medium): the list shrunk to its icons.
+   - under 600 (.nc-applayout--narrow): no list down the side. a button across
+     the top names the app and the current view, and opens the views as a menu
+     over the content.
+   - before it has measured itself (.nc-applayout--unmeasured): the stylesheet
+     reads the layout's own width and draws the same three; see the end. */
+
+.nc-applayout {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  /* the list's own width, then the content; without a list the first column is empty. */
+  grid-template-columns: auto minmax(0, 1fr);
+  /* the narrow layout's button, then the frame. */
+  grid-template-rows: auto minmax(0, 1fr);
+  /* in a column under the top bar it takes the height that is left, in a row the width. */
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  background: var(--bg);
+}
+
+.nc-applayout__nav {
+  grid-column: 1;
+  grid-row: 2;
+  min-block-size: 0;
+}
+
+/* the app's content: its own padding, its own main landmark. it scrolls under
+   the top bar and beside the list, which stay in place. */
+.nc-applayout__content {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative; /* anchors hidden text inside, so it cannot widen the page */
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+/* while it scrolls it is a tab stop, so the keyboard can scroll it. */
+.nc-applayout .nc-applayout__content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ---- a narrow layout: the app's name opens the views -------------------------- */
+
+.nc-applayout__bar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  box-sizing: border-box;
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-2);
+}
+
+/* the button runs across the layout, 48 high: a row for a finger. its words
+   wrap before any of them is cut off. */
+.nc-applayout__toggle {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg-2);
+  font-family: var(--ff-mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  text-align: left;
+  text-transform: lowercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nc-applayout .nc-applayout__toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* one item whose text flows inline: the app's name, a slash, the view's name. */
+.nc-applayout__where {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.nc-applayout__app {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.nc-applayout__slash {
+  color: var(--fg-dim);
+}
+
+.nc-applayout__arrow {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.nc-applayout__toggle:hover .nc-applayout__arrow {
+  color: var(--fg);
+}
+
+/* open: the small arrow turns, at once. */
+.nc-applayout__toggle[aria-expanded='true'] .nc-applayout__arrow {
+  transform: rotate(180deg);
+}
+
+/* the views, open: the side navigation in the action menu's surface, frame and
+   shadow, under the button and over the content. it is as high as its views,
+   and scrolls where the layout is too low for them. */
+.nc-applayout__menu {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+  position: relative;
+  z-index: 150;
+  box-sizing: border-box;
+  max-block-size: calc(100% - var(--s-4));
+  margin: var(--s-1) var(--s-2) 0;
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow-y: auto;
+}
+
+/* the list is the menu's content: as wide as the menu, on its surface,
+   without a rule and a scroll of its own. */
+.nc-applayout__menu .nc-sidenav {
+  inline-size: auto;
+  block-size: auto;
+}
+
+.nc-applayout__menu .nc-sidenav::after {
+  content: none;
+}
+
+.nc-applayout__menu .nc-sidenav__panel {
+  block-size: auto;
+  padding: var(--s-1) 0 var(--s-2);
+  background: transparent;
+  overflow-y: visible;
+}
+
+/* ---- before the layout has measured itself --------------------------------------
+   the server's html, and the first frame in a browser: the layout hasn't said
+   how wide it is yet, so the stylesheet reads the layout's own width with a
+   container query and draws what the measured layout will draw. nothing moves
+   when the measurement arrives. a browser without container queries shows the
+   wide layout until then. the layout is a container only for this moment. */
+
+.nc-applayout--unmeasured {
+  container: nc-applayout / inline-size;
+}
+
+.nc-applayout--unmeasured > .nc-applayout__bar {
+  display: none;
+}
+
+@container nc-applayout (inline-size < 37.5rem) {
+  .nc-applayout--unmeasured > .nc-applayout__nav {
+    display: none;
+  }
+
+  .nc-applayout--unmeasured > .nc-applayout__bar {
+    display: flex;
+  }
+}
+
+/* the shrunk list, as SideNav.css draws .nc-sidenav--shrunk: the two are kept
+   the same, and a test compares them. */
+@container nc-applayout (37.5rem <= inline-size < 52.5rem) {
+  .nc-applayout--unmeasured > .nc-sidenav {
+    inline-size: calc(3rem + env(safe-area-inset-left, 0px));
+  }
+
+  .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__group-name,
+  .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__name,
+  .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__number {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__group + .nc-sidenav__group {
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--border);
+  }
+
+  .nc-applayout--unmeasured > .nc-sidenav .nc-sidenav__count {
+    position: absolute;
+    top: calc(50% - 0.875rem);
+    left: 1.875rem;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    background: currentColor;
+  }
+}

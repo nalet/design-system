@@ -1,0 +1,88 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as AppLayoutStories from './AppLayout.stories';
+
+<Meta of={AppLayoutStories} />
+
+# app layout
+
+How an app's views are grouped and named, and what the frame does on each size of screen, is on the guidelines site: **[app layout guidance →](https://nalet.github.io/design-system/components/app-layout/)** and the **[app navigation pattern →](https://nalet.github.io/design-system/patterns/app-navigation/)**
+
+<Canvas of={AppLayoutStories.Playground} />
+
+## examples
+
+`app` is the app's name, `groups` its views in their groups, as `SideNav` takes them, and `current` the `href` of the current view. The children are the current view: the app's content. The stories draw the layout under a `TopBar`, in a frame with a height, and take every press over in `onNavigate`, as a router would.
+
+```tsx
+<div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+  <TopBar product="platform" app="downloads" search={search} userMenu={userMenu} />
+  <AppLayout
+    app="downloads"
+    groups={groups}
+    current={location.pathname}
+    onNavigate={(event, href) => {
+      event.preventDefault();
+      router.push(href);
+    }}
+  >
+    <main>{view}</main>
+  </AppLayout>
+</div>
+```
+
+The layout measures its own width. From 840px it shows the list with its names. This frame keeps a width of 896px, whatever room the page has.
+
+<Canvas of={AppLayoutStories.Wide} />
+
+Pass only the groups the person may open. Without the setup group, the list holds the other two.
+
+<Canvas of={AppLayoutStories.WithoutSetup} />
+
+Under 840px, and from 600px, the list is shrunk to its icons. This frame is 800px wide at the most.
+
+<Canvas of={AppLayoutStories.Shrunk} />
+
+Under 600px there is no list down the side. A button across the top of the layout names the app and the current view, and opens the views. This frame is 390px wide at the most, inside `data-nc-screen="touch"`.
+
+<Canvas of={AppLayoutStories.OnAPhone} />
+
+`defaultMenuOpen` opens the views on the first render, to look at. The focus stays where it is.
+
+<Canvas of={AppLayoutStories.MenuOpen} />
+
+Inside `data-nc-screen="touch"`, the views are rows 48px high. In a frame 768px wide at the most, a tablet held upright, the shrunk list's views are 48 by 48.
+
+<Canvas of={AppLayoutStories.OnATouchScreen} />
+
+## implementation notes
+
+- It renders a `<div>`: a grid of the list's column and the content's, under a row for the narrow layout's button. Its parts are the `SideNav`, with the class `nc-applayout__nav`, and a `<div class="nc-applayout__content">` around the children.
+- It draws no top bar and no `<main>`. Place it under the top bar, and wrap the content in `<main>` unless the shell around the app has one.
+- It fills the height of what holds it (`block-size: 100%`, and `flex: 1 1 auto` in a column): give that a height, such as a column as high as the window with the top bar above the layout. The list and the content each scroll by themselves. Without a height the layout is as high as its content, and the page scrolls with the list.
+- It measures its own content box with a `ResizeObserver`, in px at the usual text size: `nc-applayout--wide` from 840, `nc-applayout--medium` from 600, `nc-applayout--narrow` under 600. At twice the text size, the widths are 1680 and 1200. The two widths are fixed.
+- In a medium-sized layout it passes `shrunk` to the `SideNav`. In a narrow one it renders no `SideNav` down the side.
+- The narrow layout's button is a `<button aria-expanded>` with the app's name, a slash that is hidden from assistive technology, and the current view's name; without a current view, the app's name alone. Open, it has `aria-controls` for the menu.
+- The menu is a `<div class="nc-applayout__menu">` between the button and the content, over the content: the action menu's surface, border and shadow around a `SideNav` with the same `groups`, `current` and `inside`. It is as high as its views, at most the layout's height under the button less 16px, and scrolls beyond that.
+- Opening the menu with a press, `enter`, `space` or `↓` moves the focus to the current view's link, or to the first view's. `defaultMenuOpen` moves no focus.
+- The menu closes when a view is pressed to open here: the focus goes back to the button, then `onNavigate` is called, so a router that moves the focus has the last word. A press that opens a view elsewhere leaves it open.
+- It closes with `esc`, which gives the focus back to the button and stops there, so a dialog around the app stays open; with a press outside the button and the menu (`pointerdown`), which leaves the focus alone; when the focus moves out of the two; with a second press on the button; and when the layout grows to 600px.
+- `onMenuOpenChange` is called with `true` and `false` as the menu opens and closes.
+- While the content is higher than its box, it has `tabindex="0"`, `role="region"` and the name “content” (`words.appLayout.content`), so the keyboard can reach and scroll it. It has none of the three while it fits.
+- Until the layout has measured itself, it has the class `nc-applayout--unmeasured`, and renders both the `SideNav` and the button. The stylesheet shows the ones that fit, with a container query on the layout's own width at the same two widths, in `rem`: the server's HTML and the first frame are drawn as the measured layout will be. The layout is a size container (`container-type: inline-size`) only while it has that class. A browser without container queries shows the wide layout until the measurement arrives; so does a place without `ResizeObserver`, for good.
+- With no view in any group, it renders the content alone: no list and no button.
+- `navLabel` names the `<nav>`; the default is the `SideNav`'s.
+- `data-nc-screen="touch"` on any ancestor makes the views rows of 48px. The button is 48px high on every screen.
+- Other `<div>` attributes and the `ref` reach the layout's root.
+- axe-core finds no violations: wide, medium-sized, narrow with the views closed and open, with no current view, while the content scrolls, before it has measured itself, without views, and on a touch screen.
+
+| key | does |
+| --- | --- |
+| `tab` | Wide and medium-sized: onto the list's current view, then into the content. Narrow: onto the button, then into the content. |
+| `enter`, `space`, `↓` | On the button: opens the views and moves the focus to the current one. |
+| `↓` / `↑`, `home` / `end` | In the list: move between the views, as in `SideNav`. |
+| `enter` | Opens the focused view. In the narrow layout's menu, it also closes the menu. |
+| `esc` | In the narrow layout's menu, or on its button: closes the menu and puts the focus on the button. |
+
+## props
+
+<ArgTypes of={AppLayoutStories} />

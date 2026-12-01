@@ -1,0 +1,100 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as SideNavStories from './SideNav.stories';
+
+<Meta of={SideNavStories} />
+
+# side navigation
+
+Which groups an app has, how its views are named and when tabs fit better is on the guidelines site: **[side navigation guidance →](https://nalet.github.io/design-system/components/side-navigation/)** and the **[app navigation pattern →](https://nalet.github.io/design-system/patterns/app-navigation/)**
+
+<Canvas of={SideNavStories.Playground} />
+
+## examples
+
+`groups` are the app's views in their groups, in the order they are listed. A view has an `href`, a `name` and an `icon`, and, where it helps, a `count`; `attention` turns the count to the warning colour. `current` is the `href` of the current view. The stories draw the list under a `TopBar`, beside a placeholder for the view's page, and take every press over in `onNavigate`, as a router would.
+
+An app usually doesn't place the list itself: `AppLayout` places it beside the content, shrinks it by the layout's own width, and moves it into a menu on a phone.
+
+```tsx
+<SideNav
+  groups={[
+    {
+      name: 'work',
+      views: [
+        { href: '/attention', name: 'needs attention', icon: <Icon icon={TriangleAlert} />, count: 3, attention: true },
+        { href: '/queue', name: 'on its way', icon: <Icon icon={Download} />, count: 12 },
+      ],
+    },
+    { name: 'setup', views: mayChangeSetup ? setupViews : [] },
+  ]}
+  current="/attention"
+  onNavigate={(event, href) => {
+    event.preventDefault();
+    router.push(href);
+  }}
+/>
+```
+
+A group without views isn't drawn. For someone who may not change the app's setup, leave the group out, or give it no views.
+
+<Canvas of={SideNavStories.WithoutSetup} />
+
+`shrunk` shows the icons alone, in the column they stood in. The names and the groups' names stay in the page for a screen reader. A view's name shows beside its icon while the pointer rests on it, and while it has the keyboard's focus. A number is a small mark on the icon.
+
+<Canvas of={SideNavStories.Shrunk} />
+
+Without `current`, no view is the current one: a page that belongs to none of them.
+
+<Canvas of={SideNavStories.NoneCurrent} />
+
+`attention` without a `count` draws the mark alone, in the warning colour: a setup view that still needs setup. The mark is decoration, so say what it means in the view's `label`.
+
+<Canvas of={SideNavStories.NeedsSetup} />
+
+Inside `data-nc-screen="touch"`, every view is a row 48px high, and nothing changes under a finger.
+
+<Canvas of={SideNavStories.OnATouchScreen} />
+
+## implementation notes
+
+- It renders a `<nav>` named by `label`: “views” by default, in the page's language (`words.sideNav.views`). Inside it, each group is its name and a list, and the list is named by the group's name (`aria-labelledby`).
+- A group without `views` renders nothing. With no view in any group, the component renders nothing: no `<nav>`, and the `ref` stays empty.
+- Each view is an `<a href>`. Its `name` is the link's text and its icon is wrapped in an `aria-hidden` element. `name` is written in lowercase by the stylesheet; wrap a name that keeps its capitals in `KeepCase`.
+- `count` is written in the page's language (`formatCount`), after the name and a space, so the link reads “needs attention 3”. It is drawn above zero. Zero, a negative number and no `count` draw nothing.
+- `attention` gives the count the colour `--state-warning`. With a `count` of zero it draws nothing. Without a `count` it draws a 6px mark in that colour, hidden from assistive technology.
+- `label` on a view becomes the link's `aria-label`, for a name that says more: “clients, needs setup”.
+- The current view's link has `aria-current="page"`; with `inside`, `aria-current="true"`. `current` is compared with each view's `href`: the first one with that address is marked, and an address that is none of them marks none.
+- `onNavigate` is called on a press of the main button without a modifier key, with the event and the link's `href`. A press that opens the link elsewhere doesn't call it. It is called for the current view too: go back to the top of the view there.
+- One link has `tabindex="0"`: the current view's, or the first view's when none is current. The others have `-1`. While the focus is in the list, the stop follows it; when the focus leaves, the stop is back on the current view. The arrow keys move through the views of all groups as one list.
+- The list is 240px wide, 48px with `shrunk`, and fills the height of what holds it. A list too low for its views scrolls by itself. It adds `env(safe-area-inset-left)` to its width and its left padding, and `env(safe-area-inset-bottom)` to its foot.
+- An icon is drawn at 16px, whatever size it was given.
+- With `shrunk`, the names, the groups' names and the numbers are still text in the page, clipped to a pixel. A thin rule stands between two groups. The list doesn't set `title` on its links.
+- A shrunk view's name is drawn in a `<span>` at the end of `<body>`, `position: fixed`, beside the row: on `pointerenter` from a mouse or a pen, and on a focus the keyboard gave (`:focus-visible`, or a focus an arrow key moved). It goes on `pointerleave`, on `blur` and on `esc`. While anything scrolls, or the window changes its size, it stays beside its row, and it goes once the row has scrolled out of the list. It is `aria-hidden`: the link has the name already. Inside `data-nc-screen="touch"` the pointer shows none.
+- `data-nc-screen="touch"` on any ancestor makes every row at least 48px high and removes the change under the pointer. The list has no rules of its own for a TV.
+- Other `<nav>` attributes and the `ref` reach the `<nav>`.
+- axe-core finds no violations: with a current view, with none, on a screen inside a view, without the setup group, shrunk, with a name shown, with a mark without a number, and on a touch screen.
+
+| key | does |
+| --- | --- |
+| `tab` | Moves onto the current view (or the first one), then out of the list. |
+| `↓` / `↑` | Moves to the next / previous view, across the groups. Past the last, it goes on at the first. |
+| `home` / `end` | Moves to the first / last view. |
+| `enter` | Opens the focused view, as on any link. |
+| `esc` | With `shrunk`: takes the shown name away. The focus stays. |
+
+## props
+
+<ArgTypes of={SideNavStories} />
+
+A view (`SideNavView`):
+
+| prop | type | what it is |
+| --- | --- | --- |
+| `href` | `string` | Its own address. |
+| `name` | `ReactNode` | Its name, as people say it: “needs attention”. |
+| `icon` | `ReactNode` | Its icon: `<Icon icon={Inbox} />`. Decoration. |
+| `count` | `number` | A number someone acts on. Shown above zero. |
+| `attention` | `boolean` | The count means attention: the warning colour. Without a count, the mark alone. |
+| `label` | `string` | What a screen reader says where it says more than the name and the number. |
+
+A group (`SideNavGroup`): `name`, one word, and `views`.

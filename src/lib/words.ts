@@ -156,6 +156,10 @@ export interface Words {
   };
 
   // ---- new components: each fills its own block ------------------------------
+  appLayout: {
+    /** The name of the app's content while it scrolls and the keyboard can reach it. */
+    content: string;
+  };
   navigation: {
     /** The name of the landmark that holds a product's views: the rail, or the tab bar. */
     views: string;
@@ -183,6 +187,10 @@ export interface Words {
     tryAgain: string;
   };
   sheet: Record<string, never>;
+  sideNav: {
+    /** The name of the landmark that holds an app's views. */
+    views: string;
+  };
   slider: Record<string, never>;
   spacesBar: {
     /** The name of the landmark that holds a home page's spaces. */
@@ -313,6 +321,9 @@ export const english: Words = {
     tabs: 'filter the list',
   },
 
+  appLayout: {
+    content: 'content',
+  },
   navigation: {
     views: 'views',
   },
@@ -329,6 +340,9 @@ export const english: Words = {
     tryAgain: 'try again',
   },
   sheet: {},
+  sideNav: {
+    views: 'views',
+  },
   slider: {},
   spacesBar: {
     spaces: 'spaces',
@@ -445,6 +459,9 @@ export const german: Words = {
     tabs: 'liste filtern',
   },
 
+  appLayout: {
+    content: 'inhalt',
+  },
   navigation: {
     views: 'ansichten',
   },
@@ -462,6 +479,9 @@ export const german: Words = {
     tryAgain: 'erneut versuchen',
   },
   sheet: {},
+  sideNav: {
+    views: 'ansichten',
+  },
   slider: {},
   spacesBar: {
     spaces: 'bereiche',

@@ -1,6 +1,6 @@
 // storyboard drawings for app navigation: views listed down the side, grouped
 // by what people do there — and where tabs fit instead.
-import { Callout, Chevron, Line, Marker, Pointer, Screen, Sketch, Status, Word } from './kit';
+import { Callout, Chevron, Line, Marker, Pointer, Screen, Sketch, Word } from './kit';
 
 /** the side navigation of a downloads-like app: three groups, the first view current. */
 function SideList({ x = 1, y = 17, w = 104, h = 182, words = true }: { x?: number; y?: number; w?: number; h?: number; words?: boolean }) {
@@ -44,29 +44,6 @@ function SideList({ x = 1, y = 17, w = 104, h = 182, words = true }: { x?: numbe
       {group(y + 104, 'find', [{ w: 32 }, { w: 40 }])}
       {group(y + 148, 'setup', [{ w: 44 }, { w: 30 }])}
     </g>
-  );
-}
-
-export function AppWithSideNav() {
-  return (
-    <Sketch w={480} h={260} label="An app with its views listed down the left, grouped into work, find and setup. The first view, needs attention with 3 items, is the current one; the content fills the rest.">
-      <Screen w={478} h={258} />
-      <Chevron x={8} y={5} />
-      <Line x={20} y={7} w={36} strong />
-      <Word x={64} y={12} size="xs" tone="dim">/ downloads</Word>
-      <rect className="sk-icon" x={438} y={4} width={9} height={9} />
-      <rect className="sk-avatar" x={455} y={3} width={13} height={11} />
-      <SideList x={1} y={17} w={120} h={240} />
-      <Word x={140} y={40} size="md" tone="strong">needs attention</Word>
-      <Line x={140} y={48} w={140} />
-      {[64, 90, 116].map((y) => (
-        <g key={y}>
-          <rect className="sk-card" x={140} y={y} width={322} height={20} />
-          <Line x={150} y={y + 8} w={130} strong />
-          <Status x={362} y={y + 7} tone="warn" text="needs attention" />
-        </g>
-      ))}
-    </Sketch>
   );
 }
 

@@ -1,0 +1,188 @@
+---
+layout: ../../layouts/Doc.astro
+title: side navigation
+description: An app's views listed down the left side of the screen, in groups, each with its icon, its name and, where it helps, a number. The current view has a blue bar on its edge and heavier text.
+component: side-navigation
+---
+import { Kbd } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import Term from '@site/components/Term.astro';
+import { Example } from '@site/blocks';
+import { SideNavAnatomy } from '@site/sketches/navigation';
+import { Playground, WithoutSetup, Shrunk, NoneCurrent, NeedsSetup, OnATouchScreen } from '@site/examples/side-navigation';
+
+# side navigation
+
+A <Term id="side-navigation">side navigation</Term> lists the <Term id="view">views</Term> of an <Term id="app">app</Term> down the left side of the screen, under the <Term id="top-bar">top bar</Term>. The views are grouped by what people do there: work, find and setup. Each view is a link with an icon and its name, and the current one has a blue bar on its edge.
+
+Why an app lists its views down the side, which groups it has and how the views are named is on [app navigation](/design-system/patterns/app-navigation/). This page describes the component.
+
+<Example label="a side navigation under the top bar, live: press a view, or move through the list with the arrow keys">
+  <Playground client:load />
+</Example>
+
+The page beside the list is a placeholder in these examples: the list draws only itself. An app usually places it with the <C slug="app-layout" />, which puts the content beside it and decides from its own width when the list shrinks.
+
+## when to use
+
+- For the views of an app inside the <Term id="portal">portal</Term>: the screens people move between while they work in it.
+- When the views come in groups, or there are more of them than a row of tabs holds.
+- When some views carry a number that someone acts on, such as the things that need attention.
+
+## when to use something else
+
+- **For the parts of one thing, on one screen.** Use <C slug="tabs" />. Tabs change what you are looking at; the side navigation changes what you are doing.
+- **To filter one list.** Use <C slug="filter-tabs" />, at the top of the list.
+- **For the few views of a product for consumers.** Use a <C slug="rail" /> and a <C slug="tab-bar" />, which show up to five views as icons.
+- **For the spaces of a home page.** Use a <C slug="spaces-bar" />.
+- **On a phone.** There is no room for a list beside the content. The <C slug="app-layout" /> moves the same views into a menu.
+
+## anatomy
+
+<figure class="ds-figure">
+  <SideNavAnatomy />
+  <figcaption>The side navigation, close up.</figcaption>
+</figure>
+
+1. **A group**: its name, small and grey, above its views. A group that has no views for this person isn't there.
+2. **A view**: an icon, the view's name and, when it helps, a number at the end of the row. The whole row is a link.
+3. **The current view**: a blue bar on its left edge, a slightly lighter row, and heavier, brighter text. Its icon is blue.
+
+The list stands under the top bar, down the left edge, on a surface a little darker than the page, with a thin line on its right edge.
+
+## variants and states
+
+| state | looks |
+| --- | --- |
+| At rest | The name in the body grey, the icon a step dimmer |
+| Under the pointer | The row lightens, and the name and the icon brighten |
+| Current | A blue bar on the left edge, a tinted row, heavier and brighter text, a blue icon |
+| Focused | An outline inside the row, when the keyboard brings <Term id="focus">focus</Term> to it |
+| With a number | The number at the end of the row, in grey; in the warning colour when it means attention |
+
+### the groups
+
+The list draws the groups it is given, in their order. Setup is only for people who may change it: for everyone else the app leaves the group out, and the list has two groups.
+
+<Example label="a side navigation without the setup group, live">
+  <WithoutSetup client:visible />
+</Example>
+
+### numbers
+
+A view can carry a number that someone acts on: three things that need attention, twelve on their way. The number is written the way the page's language writes it, so 2500 reads 2,500 in English. A view with nothing to count shows no number, and neither does a count of zero.
+
+The number turns to the warning colour only when the app says it means attention. Most numbers stay grey.
+
+### shrunk to its icons
+
+Where there is less room, the list shrinks to its icons. The icons keep their column, the names leave, and a thin line stands between two groups. A number becomes a small square on the icon's corner, in the number's colour.
+
+Rest the pointer on an icon, or move to it with the keyboard, and its name shows beside it, with its number.
+
+<Example label="a side navigation shrunk to its icons, live: rest the pointer on an icon, or press tab and the arrow keys">
+  <Shrunk client:visible />
+</Example>
+
+The app can ask for the shrunk list itself. Inside an <C slug="app-layout" />, the layout decides.
+
+### no current view
+
+A page that belongs to none of the views, such as the app's help, has no current view.
+
+<Example label="a side navigation with no current view, live">
+  <NoneCurrent client:visible />
+</Example>
+
+### a view that needs setup
+
+A view can be marked for attention without a number: a small square in the warning colour at the end of its row. That is how the setup group marks the views that still need setup; see [settings and setup](/design-system/patterns/settings-and-setup/#inside-the-app).
+
+<Example label="a side navigation whose setup group marks two views that need setup, live">
+  <NeedsSetup client:visible />
+</Example>
+
+### on a touch screen
+
+On a screen made for touch, every view is a row 48 pixels high; see [layout](/design-system/foundations/layout/#touch-and-tv-sizes). A finger doesn't rest on a row, so nothing lightens.
+
+<Example label="a side navigation on a touch screen, live">
+  <OnATouchScreen client:visible />
+</Example>
+
+## behaviour
+
+- **A view is a link.** A press opens it, and it opens in a new tab the way any link does. An app that changes its views without loading the page takes the press over; the address still changes with the view.
+- **Pressing the current view** is passed on as well, so the app can go back to the top of the view.
+- **The list is one <Term id="tab-stop">tab stop</Term>.** <Kbd>tab</Kbd> moves onto the current view, or onto the first one when none is current. The up and down arrow keys move through the views, from one group into the next, and go on at the other end past the last one. <Kbd>home</Kbd> and <Kbd>end</Kbd> jump to the first and the last. <Kbd>enter</Kbd> opens the focused view. Moving opens nothing.
+- **The current mark changes at once.** Nothing slides or fades from one view to the next.
+- **The list stays in place.** It fills the height it is given, and scrolls by itself when it is too low for its views.
+- **A long name wraps** onto a second line. No name is cut off.
+- **A shrunk view's name** shows at once, beside its icon, and goes when the pointer leaves, when the focus moves on, or with <Kbd>esc</Kbd>.
+- **The list shows the groups and views it is given.** It doesn't hide, sort or count anything: the app passes the views this person may open.
+
+The keyboard map is on the list's [React page](/design-system/react/?path=/docs/components-navigation-side-navigation--docs).
+
+## accessibility
+
+- **A landmark.** The list is a navigation <Term id="landmark">landmark</Term> named “views”, which <Term id="screen-reader">screen reader</Term> users can jump to.
+- **Each group is a list with a name.** A screen reader says “work, list, 5 items”.
+- **Each view has a name.** The view's name is its link's <Term id="accessible-name">accessible name</Term>, followed by its number: “needs attention 3”. The icon is decoration and is skipped.
+- **The current view is told, not only drawn.** A screen reader hears “needs attention 3, current page”. On a screen inside one view, such as one series opened from the list of series, that view is read as current.
+- **Never by colour alone.** The current view has its bar and its heavier text as well as its tint.
+- **The warning colour adds to the words.** It doesn't replace them: the view's name says what the number counts. A mark without a number says nothing to a screen reader, so the app gives that view a longer name to read out: “clients, needs setup”.
+- **A shrunk list reads the same.** The names, the groups' names and the numbers leave the eye, not the page: a screen reader says them as before.
+- **What the pointer finds, the keyboard finds.** A shrunk view's name shows on keyboard focus as it does under the pointer.
+- **Contrast.** Every text colour and the blue of the bar are tested at 4.5:1 on the list's surface, on the tinted row and on the lighter row, like text; see [colour](/design-system/styles/colour/#contrast).
+- **Zoom.** The list's sizes follow the reader's text size. A name that doesn't fit its row at a large size wraps.
+
+Today:
+
+- On a touch screen, a shrunk list shows its names nowhere: there is no pointer to rest on an icon. The view's title says where people are, and the icons have to be ones nobody has to guess.
+- A shrunk view's name is drawn to the right of the list. It doesn't move to another side where a window leaves no room there.
+- The list has no look of its own for a TV. An app inside the portal is made for a computer, a tablet and a phone; a product on a TV takes a <C slug="rail" />.
+- The list draws the navigation and nothing else. Each view's address, its page and its title, who may open which view, and the numbers are the app's.
+
+## content
+
+- **A group's name.** One word, lowercase: “work”, “find”, “setup”, the same three in every app.
+- **A view's name.** The way people talk about the view, lowercase, the same words as the view's title: “needs attention”, “on its way”, “search sources”. A name that needs its own capitals is marked to keep them, as in any monospace label.
+- **A number.** Only one that someone acts on. It stands alone, without a unit and without brackets.
+- **An icon.** A plain line icon from the icon set; see [iconography](/design-system/styles/iconography/). The list draws it at 16.
+- **The word the list brings itself**, “views”, comes in the page's language: English and German are built in.
+
+## related
+
+- [App navigation](/design-system/patterns/app-navigation/): why an app lists its views down the side, the three groups, and how views are named.
+- <C slug="app-layout">App layout</C>: the frame that places the list beside the content, shrinks it, and moves it into a menu on a phone.
+- [Settings and setup](/design-system/patterns/settings-and-setup/): the setup group, and the views that need setup.
+- <C slug="top-bar">Top bar</C>: the bar above the list, with the product's and the app's name.
+- <C slug="rail">Rail</C> and <C slug="tab-bar">tab bar</C>: the few views of a product for consumers, as icons.
+- <C slug="tabs">Tabs</C>: the parts of one thing, not an app's views.
+- <C slug="tooltip">Tooltip</C>: the look of a shrunk view's name.
+
+## specs
+
+| part | spec |
+| --- | --- |
+| List | A `<nav>` named by `label` (default “views”). 240px wide, `--bg-2`, with a 1px `--border` rule on its right edge. It fills the height of what holds it, and scrolls when it is too low for its views. 8px above the first group and under the last |
+| Group | `groups`: each a `name` and its `views`. The name: JetBrains Mono 500, 12px, lowercase, `--fg-dim`, 16px from the left edge, in 28px of height. 8px between two groups. A group without views isn't drawn |
+| View | `views`: each an `href`, a `name` and an `icon`. A link from edge to edge, 36px high, with 8px 16px of padding: the icon, 12px, the name. JetBrains Mono 400, 13px on a 20px line, lowercase, `--fg-2` |
+| Icon | Drawn at 16px, in `--fg-muted` |
+| Number | `count`, above zero, in the page's language: JetBrains Mono 400, 12px, `--fg-muted`, at the end of the row. With `attention`: `--state-warning`. `attention` without a `count`: a 6px square in `--state-warning` |
+| Under the pointer | The row `--surface-2`, the name and the icon `--fg`. No change inside `data-nc-screen="touch"` |
+| Current | `current`, the view's `href`. The row `--surface-selected`, the name `--fg` at weight 600, the icon `--cloud-blue`, and a 2px `--cloud-blue` bar inside the row's left edge, as high as the row. `aria-current="page"`, or `"true"` with `inside` |
+| Focus | The 2px `--focus-ring` outline inside the row (`outline-offset: -2px`), on keyboard focus only |
+| Shrunk | `shrunk`. 48px wide: 16px, the icon's 16px, 16px. The names, the groups' names and the numbers are clipped to a pixel and stay in the page. A 1px `--border` rule between two groups, 8px above and under it |
+| Number, shrunk | A 6px square off the icon's upper right corner, 30px from the row's left edge and 14px above its middle, in the number's colour |
+| Name, shrunk | Beside the row, 6px from the list's right edge, on the row's middle: the tooltip's look, JetBrains Mono 12px, `--fg` on `--surface-2` with a 1px `--border-2` frame, the number after it in its own colour |
+| On a touch screen | `data-nc-screen="touch"`: every row at least 48px high. Shrunk, a view is 48 × 48px |
+| Motion | None |
+
+- **Presses.** `onNavigate` is called with the press and the link's `href`, before the browser follows the link, on a press that opens the link in place. Preventing the press's default leaves the navigation to a router.
+- **Keys.** The current view's link has `tabindex="0"`, or the first view's when none is current; the others have `-1`. While the focus is in the list, the tab stop follows it.
+- **A name that says more.** `label` on a view is the link's `aria-label`.
+- **Nothing to list.** With no view in any group, the component renders nothing.
+- **The shrunk name.** Drawn at the end of `<body>`, `position: fixed`, `aria-hidden`: it is never cut off by the list, which scrolls. It shows for a mouse or a pen, and for keyboard focus.
+- **The phone's own bars.** The list adds `env(safe-area-inset-left)` to its width and its padding, and `env(safe-area-inset-bottom)` at its foot; the page needs `viewport-fit=cover`.
+- **Words.** The landmark's name is the `sideNav` block of the page's language.

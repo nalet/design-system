@@ -92,6 +92,8 @@ export const COMPONENTS: ComponentEntry[] = [
   // navigation
   { slug: 'top-bar', name: 'top bar and user menu', exports: ['TopBar', 'UserMenu'], role: 'navigation', summary: "The bar across the top of every screen: the product's name, the one search, the notifications and the user menu.", react: 'components-navigation-top-bar' },
   { slug: 'spaces-bar', name: 'spaces bar', exports: ['SpacesBar'], role: 'navigation', summary: "The spaces of a portal's home page as words in a bar under the top bar, each a link to its own page.", react: 'components-navigation-spaces-bar' },
+  { slug: 'side-navigation', name: 'side navigation', exports: ['SideNav'], role: 'navigation', summary: "An app's views listed down the side, in groups, each with its icon, its name and, where it helps, a number.", react: 'components-navigation-side-navigation' },
+  { slug: 'app-layout', name: 'app layout', exports: ['AppLayout'], role: 'navigation', summary: "The frame of an app under the top bar: the side navigation and the content beside it, and on a phone a menu that opens from the app's name.", react: 'components-navigation-app-layout' },
   { slug: 'tabs', name: 'tabs', exports: ['Tabs'], role: 'navigation', summary: 'Switch between the parts of one thing.', react: 'components-navigation-tabs' },
   { slug: 'filter-tabs', name: 'filter tabs', exports: ['FilterTabs'], role: 'navigation', summary: 'Counts at the top of a list that also filter it.', react: 'components-navigation-filter-tabs' },
   { slug: 'tile', name: 'tile', exports: ['Tile'], role: 'navigation', summary: 'A square on the home page that opens an app, or shows a key figure.', react: 'components-navigation-tile', guidance: 'patterns/home-and-tiles/#the-tile' },

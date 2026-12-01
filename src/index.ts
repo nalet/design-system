@@ -188,6 +188,12 @@ export type { UserMenuProps, UserMenuItem } from './components/UserMenu/UserMenu
 export { SpacesBar } from './components/SpacesBar/SpacesBar';
 export type { SpacesBarProps, SpacesBarItem } from './components/SpacesBar/SpacesBar';
 
+// patterns — an app's views down its side, and the frame of an app under the top bar
+export { SideNav } from './components/SideNav/SideNav';
+export type { SideNavProps, SideNavGroup, SideNavView } from './components/SideNav/SideNav';
+export { AppLayout } from './components/AppLayout/AppLayout';
+export type { AppLayoutProps } from './components/AppLayout/AppLayout';
+
 // patterns — the worklist page layout
 export { Worklist } from './patterns/Worklist/Worklist';
 export type { WorklistProps } from './patterns/Worklist/Worklist';

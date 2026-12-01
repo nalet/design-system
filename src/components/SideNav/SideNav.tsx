@@ -1,0 +1,268 @@
+import * as React from 'react';
+import { createPortal } from 'react-dom';
+import { cx } from '../../lib/cx';
+import { formatCount, useLanguage } from '../../lib/language';
+import { opensHere, useRovingLinks, type NavigateHandler } from '../../lib/navigation';
+import { screenOf } from '../../lib/screen';
+import '../../lib/a11y.css';
+import './SideNav.css';
+
+/** One view of an app: a screen with its own address, listed in the side navigation. */
+export interface SideNavView {
+  /** Its own address. The view is a link, so it opens in a new tab like any link. */
+  href: string;
+  /**
+   * Its name, the way people talk about it, the same words as the view's
+   * title: "needs attention". The list writes it in lowercase; a name that
+   * keeps its capitals is wrapped in `KeepCase`.
+   */
+  name: React.ReactNode;
+  /** Its icon: `<Icon icon={Inbox} />`. It is drawn at 16, and is decoration: assistive technology skips it. */
+  icon: React.ReactNode;
+  /**
+   * A number someone acts on, such as the things that wait in the view. It is
+   * written in the page's language ("2,500") and shown above zero.
+   */
+  count?: number;
+  /**
+   * The view needs attention: its number is in the warning colour. Without a
+   * number, a small mark in that colour stands in its place, as for a setup
+   * view that still needs setup; say what it means in `label`.
+   */
+  attention?: boolean;
+  /** What a screen reader says where it says more than the name and the number: "search sources, needs setup". Start it with the name. */
+  label?: string;
+}
+
+/** A group of views: what people do there. */
+export interface SideNavGroup {
+  /** The group's name, one word, lowercase: "work", "find" or "setup". */
+  name: string;
+  /** Its views, in their order. A group without views isn't drawn. */
+  views: SideNavView[];
+}
+
+export interface SideNavProps extends Omit<React.HTMLAttributes<HTMLElement>, 'children'> {
+  /**
+   * The app's views in their groups, in the order they are listed: work, find
+   * and setup. Leave a group out, or give it no views, for someone who may
+   * not open it. With no view at all, the list renders nothing.
+   */
+  groups: SideNavGroup[];
+  /** The `href` of the current view. Leave it out on a screen that belongs to none of them. */
+  current?: string;
+  /**
+   * The screen is one inside the current view, such as one series opened from
+   * the list of series: the view is marked as current, not as the current page.
+   */
+  inside?: boolean;
+  /**
+   * The list is shrunk to its icons: the names are still read by a screen
+   * reader, and shown beside an icon under the pointer and on keyboard focus.
+   * An `AppLayout` sets this from its own width.
+   */
+  shrunk?: boolean;
+  /**
+   * Called when a view is pressed to open it here, before the browser follows
+   * it: call `event.preventDefault()` and move there with your router.
+   */
+  onNavigate?: NavigateHandler;
+  /** The landmark's name. Default "views", in the page's language. */
+  label?: string;
+}
+
+/** Where a shrunk view's name is shown: beside its icon, in the window's own coordinates. */
+interface Tip {
+  href: string;
+  top: number;
+  left: number;
+}
+
+/** Whether a link has the focus a keyboard gave it. Where the browser can't say, it has. */
+function keyboardFocused(el: Element): boolean {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * SideNav — an app's views listed down the side, in groups: links in a
+ * navigation landmark, each with its icon, its name and, where it helps, a
+ * number. The current one has a blue bar on its edge and heavier text. All of
+ * them are one tab stop. Shrunk, it shows the icons alone. The app gives the
+ * views and says which is current; it does not route.
+ */
+export const SideNav = React.forwardRef<HTMLElement, SideNavProps>(function SideNav(props, ref) {
+  // a list without a view is no landmark: it isn't there.
+  if (!props.groups.some((group) => group.views.length > 0)) return null;
+  return <List {...props} ref={ref} />;
+});
+
+const List = React.forwardRef<HTMLElement, SideNavProps>(function SideNavList(
+  { groups, current, inside = false, shrunk = false, onNavigate, label, className, onFocus, onBlur, onKeyDown, ...rest },
+  ref,
+) {
+  const { lang, words } = useLanguage();
+  const id = React.useId();
+  const shown = groups.filter((group) => group.views.length > 0);
+  const views = shown.flatMap((group) => group.views);
+  // one current view: the first with that address.
+  const currentIndex = current == null ? -1 : views.findIndex((view) => view.href === current);
+  const navRef = React.useRef<HTMLElement>(null);
+  React.useImperativeHandle(ref, () => navRef.current as HTMLElement);
+  // tab moves onto the current view, or onto the first one where none is current.
+  const roving = useRovingLinks(navRef, views.length, Math.max(currentIndex, 0), 'vertical');
+
+  // a shrunk view's name, beside its icon while the pointer rests on it or the keyboard's focus is on it.
+  const [tip, setTip] = React.useState<Tip | null>(null);
+  const showTip = (el: HTMLElement, href: string) => {
+    const box = el.getBoundingClientRect();
+    setTip({ href, top: box.top + box.height / 2, left: box.right });
+  };
+  // the pointer left: the name of the view the keyboard is on shows again.
+  const restoreTip = () => {
+    const focused = document.activeElement;
+    const link = focused instanceof HTMLElement && navRef.current?.contains(focused) ? focused : null;
+    const href = link?.getAttribute('href');
+    if (link && href != null && keyboardFocused(link)) showTip(link, href);
+    else setTip(null);
+  };
+  const tipFor = shrunk && tip ? views.find((view) => view.href === tip.href) : undefined;
+  // a list that widens shows its names itself: none is kept for the next time it shrinks.
+  React.useEffect(() => {
+    if (!shrunk) setTip(null);
+  }, [shrunk]);
+  // the name is placed against the window: when anything scrolls, or the window changes, it follows
+  // its row, and goes once the row has scrolled out of the list.
+  const tipShown = tip != null;
+  React.useEffect(() => {
+    if (!tipShown) return;
+    const follow = () =>
+      setTip((shown) => {
+        if (!shown) return shown;
+        const link = Array.from(navRef.current?.querySelectorAll<HTMLElement>('[data-nc-nav]') ?? []).find(
+          (a) => a.getAttribute('href') === shown.href,
+        );
+        const panel = link?.closest('.nc-sidenav__panel')?.getBoundingClientRect();
+        if (!link || !panel) return null;
+        const box = link.getBoundingClientRect();
+        const top = box.top + box.height / 2;
+        if (top < panel.top || top > panel.bottom) return null;
+        return top === shown.top && box.right === shown.left ? shown : { ...shown, top, left: box.right };
+      });
+    window.addEventListener('scroll', follow, true);
+    window.addEventListener('resize', follow);
+    return () => {
+      window.removeEventListener('scroll', follow, true);
+      window.removeEventListener('resize', follow);
+    };
+  }, [tipShown]);
+  // the focus an arrow key moves is the keyboard's, whatever the browser makes of a focus set by script.
+  const byKey = React.useRef(false);
+
+  let index = -1;
+  return (
+    <nav
+      ref={navRef}
+      className={cx('nc-sidenav', shrunk && 'nc-sidenav--shrunk', className)}
+      aria-label={label ?? words.sideNav.views}
+      {...rest}
+      onFocus={(e) => {
+        onFocus?.(e);
+        roving.onFocus(e);
+        const link = (e.target as HTMLElement).closest<HTMLElement>('[data-nc-nav]');
+        const href = link?.getAttribute('href');
+        if (shrunk && link && href != null && (byKey.current || keyboardFocused(link))) showTip(link, href);
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        roving.onBlur(e);
+        setTip(null);
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        // esc takes a shown name away, and stays the page's key too.
+        if (e.key === 'Escape') setTip(null);
+        if (e.defaultPrevented) return;
+        byKey.current = true;
+        roving.onKeyDown(e, true);
+        byKey.current = false;
+      }}
+    >
+      <div className="nc-sidenav__panel">
+        {shown.map((group, g) => (
+          <div key={group.name} className="nc-sidenav__group">
+            <div id={`${id}-${g}`} className="nc-sidenav__group-name">
+              {group.name}
+            </div>
+            <ul className="nc-sidenav__list" role="list" aria-labelledby={`${id}-${g}`}>
+              {group.views.map((view) => {
+                index += 1;
+                const on = index === currentIndex;
+                const count = view.count != null && view.count > 0 ? view.count : null;
+                // a view marked for attention without a number carries the mark alone; a count of zero carries nothing.
+                const marked = count != null || (view.count == null && view.attention === true);
+                return (
+                  <li key={view.href} className="nc-sidenav__cell">
+                    <a
+                      className={cx(
+                        'nc-sidenav__view',
+                        on && 'nc-sidenav__view--current',
+                        marked && view.attention && 'nc-sidenav__view--attention',
+                      )}
+                      href={view.href}
+                      aria-label={view.label}
+                      aria-current={on ? (inside ? 'true' : 'page') : undefined}
+                      tabIndex={index === roving.stop ? 0 : -1}
+                      data-nc-nav=""
+                      onClick={(e) => {
+                        if (opensHere(e)) onNavigate?.(e, view.href);
+                      }}
+                      onPointerEnter={
+                        shrunk
+                          ? (e) => {
+                              // a finger has no place to rest: a touch shows no name.
+                              if (e.pointerType !== 'touch' && screenOf(e.currentTarget) !== 'touch') showTip(e.currentTarget, view.href);
+                            }
+                          : undefined
+                      }
+                      onPointerLeave={shrunk ? restoreTip : undefined}
+                    >
+                      <span className="nc-sidenav__icon" aria-hidden="true">
+                        {view.icon}
+                      </span>
+                      <span className="nc-sidenav__name">{view.name}</span>
+                      {/* a real space, so the name reads "needs attention 3" in every engine; flex hides it. */}
+                      {count != null ? ' ' : null}
+                      {marked ? (
+                        <span className={cx('nc-sidenav__count', count == null && 'nc-sidenav__count--mark')} aria-hidden={count == null || undefined}>
+                          {count != null ? <span className="nc-sidenav__number">{formatCount(count, lang)}</span> : null}
+                        </span>
+                      ) : null}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {tip && tipFor && typeof document !== 'undefined'
+        ? createPortal(
+            // the link carries its name as text already: this copy is for the eye.
+            <span className="nc-sidenav__tip" aria-hidden="true" style={{ top: tip.top, left: tip.left }}>
+              <span className="nc-sidenav__tip-name">{tipFor.name}</span>
+              {tipFor.count != null && tipFor.count > 0 ? (
+                <span className={cx('nc-sidenav__tip-count', tipFor.attention && 'nc-sidenav__tip-count--attention')}>
+                  {formatCount(tipFor.count, lang)}
+                </span>
+              ) : null}
+            </span>,
+            document.body,
+          )
+        : null}
+    </nav>
+  );
+});

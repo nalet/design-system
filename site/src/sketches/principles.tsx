@@ -103,11 +103,12 @@ export function PeoplesWords() {
     <Sketch label="A row that says The Quiet Harbour, episode S04E07, can't be converted, with the technical details behind a details toggle.">
       <Screen bar={false} />
       <rect className="sk-card" x={16} y={60} width={288} height={64} />
-      <Word x={30} y={84} size="md" tone="strong" mono={false}>
-        The Quiet Harbour · S04E07
+      <Word x={30} y={80} size="md" tone="strong" mono={false}>
+        The Quiet Harbour
       </Word>
-      <Status x={30} y={98} tone="warn" text="can't be converted" />
-      <Word x={292} y={84} size="xs" tone="dim" anchor="end">details ▸</Word>
+      <Word x={30} y={93} size="xs" tone="dim">S04E07</Word>
+      <Status x={30} y={104} tone="warn" text="can't be converted" />
+      <Word x={292} y={80} size="xs" tone="dim" anchor="end">details ▸</Word>
       <Line x={16} y={30} w={140} />
       <Line x={16} y={150} w={200} />
       <Line x={16} y={160} w={160} />

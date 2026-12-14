@@ -23,11 +23,11 @@ export default meta;
 
 type Story = StoryObj<FilterBarProps>;
 
-function useFilters() {
+function useFilters(set: { kind?: string; state?: string[] } = {}) {
   const [q, setQ] = useState('');
-  const [kind, setKind] = useState('');
+  const [kind, setKind] = useState(set.kind ?? '');
   const [aired, setAired] = useState('');
-  const [state, setState] = useState<string[]>([]);
+  const [state, setState] = useState<string[]>(set.state ?? []);
   const active = (q ? 1 : 0) + (kind ? 1 : 0) + (aired ? 1 : 0) + state.length;
   return {
     props: {
@@ -93,6 +93,24 @@ export const Narrow: Story = {
     return (
       <div style={{ maxWidth: 360 }}>
         <FilterBar {...useFilters().props} label="filter titles" />
+      </div>
+    );
+  },
+};
+
+export const NarrowWithFiltersSet: Story = {
+  name: 'narrow, two filters set',
+  parameters: {
+    docs: {
+      description: {
+        story: 'How many filters are set stands after the button\'s word, as a value of its own.',
+      },
+    },
+  },
+  render: function NarrowWithFiltersSet() {
+    return (
+      <div style={{ maxWidth: 360 }}>
+        <FilterBar {...useFilters({ kind: 'series', state: ['missing'] }).props} label="filter titles" />
       </div>
     );
   },

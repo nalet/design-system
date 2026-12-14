@@ -56,7 +56,10 @@ function Worklist({ ox }: { ox: number }) {
       <Line x={ox + 196} y={143.5} w={30} strong />
       <rect className="sk-bar" x={ox + 12} y={153} width={276} height={14} />
       <Word x={ox + 32} y={163} size="xs" tone="strong" mono={false}>
-        The Quiet Harbour · S04 · 8 missing
+        The Quiet Harbour S04
+      </Word>
+      <Word x={ox + 134} y={163} size="xs" tone="dim">
+        8
       </Word>
       {rows.map((c, i) => (
         <ListRow key={c} x={ox + 12} y={170 + i * 16} w={276} code={c} check={i < 3 ? 'on' : 'off'} selected={i < 3} titleW={60} />

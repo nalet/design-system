@@ -28,6 +28,8 @@ const PAGE = 10;
 /** A missing or failed episode can be grabbed; one already on its way cannot. */
 const grabbable = (b: BacklogItem) => !onItsWay(b);
 const episodes = (n: number) => `${formatCount(n)} ${n === 1 ? 'episode' : 'episodes'}`;
+/** how many a list holds: a value of its own after the list's name. */
+const COUNT = { color: 'var(--fg-muted)', fontVariantNumeric: 'tabular-nums' } as const;
 
 const meta: Meta = {
   title: 'Patterns/selection and bulk actions',
@@ -84,7 +86,8 @@ function useBacklog(initial: readonly BacklogItem[]) {
     });
     const skipped = asked.size - can.size;
     const done = name && can.size === 1 ? `${name} queued` : `${episodes(can.size)} queued`;
-    toast(`${done}${skipped ? ` · ${formatCount(skipped)} skipped: on their way already` : ''}`, { state: 'success' });
+    // one fact: how many were queued, of how many asked where a part was left out.
+    toast(skipped ? `${formatCount(can.size)} of ${episodes(asked.size)} queued` : done, { state: skipped ? 'warning' : 'success' });
   }, []);
 
   const searchAgain = useCallback((name: string) => {
@@ -139,7 +142,7 @@ export const SelectAndAct: Story = {
           label="missing episodes"
           heading={
             <>
-              <KeepCase>{SERIES[0].title}</KeepCase> · {formatCount(items.length)} missing
+              <KeepCase>{SERIES[0].title}</KeepCase> <span style={COUNT}>{formatCount(items.length)}</span>
             </>
           }
           selectedCount={selected.size}
@@ -204,7 +207,7 @@ export const GroupActions: Story = {
           label="missing episodes"
           heading={
             <>
-              <KeepCase>{SECOND_TITLE}</KeepCase> · {formatCount(items.length)} missing
+              <KeepCase>{SECOND_TITLE}</KeepCase> <span style={COUNT}>{formatCount(items.length)}</span>
             </>
           }
           selectedCount={selected.size}
@@ -234,7 +237,7 @@ export const GroupActions: Story = {
             onSelectionChange={setSelected}
             isRowSelectable={grabbable}
             groupBy={backlogGroup}
-            groupHeader={(g) => backlogGroupLabel(g.key, g.rows.length)}
+            groupHeader={(g) => backlogGroupLabel(g.key)}
             groupAction={(g) => {
               // the action counts what it will act on: the season's rows that can be grabbed.
               const can = g.rows.filter(grabbable);

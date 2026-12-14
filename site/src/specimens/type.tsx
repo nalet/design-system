@@ -15,7 +15,7 @@ const SAMPLE: Record<Role, string> = {
   h1: 'storage settings',
   h2: 'recent runs',
   body: 'Backups run every night at 02:00 and are kept for 14 days. A run that fails is tried again an hour later.',
-  ui: 'storage-01 · 412 GB used',
+  ui: '412 GB used',
   code: 'npm i @nalet/design-system',
 };
 
@@ -125,7 +125,7 @@ export function TypeWeights() {
               color: 'var(--fg)',
             }}
           >
-            {w.family === 'mono' ? 'api-7f9c · 2,500 missing · 0O 1lI' : 'Every night at 02:00, kept 14 days'}
+            {w.family === 'mono' ? 'api-7f9c 2,500 0O 1lI' : 'Every night at 02:00, kept 14 days'}
           </div>
         </Row>
       ))}

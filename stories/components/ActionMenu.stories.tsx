@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { ActionMenu, Icon, Status, type ActionMenuProps } from '../../src';
+import { ActionMenu, Facts, Icon, Status, type ActionMenuProps } from '../../src';
 
 const meta: Meta<ActionMenuProps> = {
   title: 'Components/actions/action menu',
@@ -147,8 +147,6 @@ const SPEED = [
   { value: '2', label: '2×' },
 ];
 
-const note = { fontFamily: 'var(--ff-mono)', fontSize: '0.75rem', color: 'var(--fg-muted)' } as const;
-
 function PlayerSettings({ size }: { size?: ActionMenuProps['size'] }) {
   const [quality, setQuality] = useState('auto');
   const [speed, setSpeed] = useState('1');
@@ -165,9 +163,12 @@ function PlayerSettings({ size }: { size?: ActionMenuProps['size'] }) {
           { id: 'speed', label: 'speed', options: SPEED, value: speed, onChange: setSpeed },
         ]}
       />
-      <span style={note}>
-        quality: {said(QUALITY, quality)} · speed: {said(SPEED, speed)}
-      </span>
+      <Facts
+        items={[
+          { name: 'quality', value: said(QUALITY, quality) },
+          { name: 'speed', value: said(SPEED, speed) },
+        ]}
+      />
     </div>
   );
 }

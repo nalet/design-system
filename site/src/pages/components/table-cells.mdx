@@ -14,7 +14,7 @@ import { CellsInATable } from '@site/demos/components/table-cells';
 
 # table cells
 
-Table cells are three ready-made cells for the columns of a <C slug="data-table" />, so every table says the same things the same way. The status cell shows a status and its reason, the date cell a date and how long ago it was, and the identifier cell what names the row.
+Table cells are three ready-made cells for the columns of a <C slug="data-table" />, so every table says the same things the same way. The status cell shows a status, the date cell a date, and the identifier cell what names the row. Each cell holds one fact.
 
 <Example column label="the three cells in a data table">
   <CellsInATable />
@@ -22,24 +22,24 @@ Table cells are three ready-made cells for the columns of a <C slug="data-table"
 
 ## when to use
 
-- **Status cell.** For the state column of a data table: one status per row, from the object's one table of states, with the reason or the next step under it when there is one.
+- **Status cell.** For the state column of a data table: one status per row, from the object's one table of states.
 - **Date cell.** For a date column where age matters: “aired”, “last searched”, “created”, “expires”.
-- **Identifier cell.** For the <Term id="row-header">row header</Term> column: what people call the row, with a quieter second line that says more.
+- **Identifier cell.** For the <Term id="row-header">row header</Term> column: what people call the row, with its full name on a quieter second line.
 
 ## when to use something else
 
-- **For a status outside a table**, such as beside a heading, in a card or in a sentence. Use a <C slug="status" /> on its own. The status cell only adds the detail line, sized for a row.
+- **For a status outside a table**, such as beside a heading, in a card or in a sentence. Use a <C slug="status" /> on its own. The status cell is the same status, sized for a row.
 - **For a message about the whole list**, such as “105 titles can't be checked”. That is a <C slug="banner" /> above the table, not a status in every row.
 - **For tags, kinds and categories.** They aren't states. Use a <C slug="badge" />.
 - **For numbers and sizes.** Use a plain column, aligned to the right, with the unit in its header. The content rules of the <C slug="table" /> show how.
+- **For why a row is in its state, or what happens next.** A reason is a sentence: it stands in the [row's details](/design-system/components/data-table/#a-rows-details). What happens next is a date, in a column of its own, such as “next search”. A count is a number, in a column of its own. None of them goes into the status cell.
 
 ## anatomy
 
 ### status cell
 
-1. **Wrapper.** The status, with its detail close under it, at the cell's <Term id="leading-edge">leading edge</Term>. It is never wider than the cell.
+1. **Wrapper.** The status, at the cell's <Term id="leading-edge">leading edge</Term>. It is never wider than the cell.
 2. **Status.** A <C slug="status" />: a small chip in the state's colour, with the state's <Term id="glyph">glyph</Term> and a few words in lowercase <Term id="monospace">monospace</Term>, on one line.
-3. **Detail** (optional). A quieter line under the status, in small monospace, at most 44 characters wide. At most two lines show. It can break anywhere, so a long code can't widen the column.
 
 ### date cell
 
@@ -68,9 +68,9 @@ The state sets the colour, the glyph and what a screen reader hears first; there
 | Warning | Works, but someone should look | “can't be checked” |
 | Error | Failed or blocked; needs action | “needs attention” |
 
-The detail is the line under the status: why it is so, or what happens next. Like every status, the one in a cell can also be shown as text: without the chip, for dense rows, keeping the glyph and slightly larger words.
+Like every status, the one in a cell can also be shown as text: without the chip, for dense rows, keeping the glyph and slightly larger words.
 
-<Example label="status cells, with and without a detail">
+<Example label="status cells, as chips and as text">
   <Statuses />
 </Example>
 
@@ -109,35 +109,34 @@ The title is what identifies the row; the text is a second line, when there is o
 
 - The cells are text. None of them takes focus or handles a key: the keys belong to the row they sit in, and the <C slug="data-table" /> handles them. <Kbd>tab</Kbd> passes the cells by, unless an identifier's title is a link.
 - The date cell works out “today” when it is drawn. It doesn't update on its own: a page left open past midnight says “today” about yesterday, until the cell is drawn again.
-- The texts that show under the pointer, a status detail in full and a date's full time, are the browser's own tooltips.
+- The text that shows under the pointer, a date's full time, is the browser's own tooltip.
 
 The full keyboard map is on the table cells' [React page](/design-system/react/?path=/docs/components-data-display-table-cells--docs).
 
 ## accessibility
 
-- **Status cell.** Screen readers skip the glyph: the words carry the state, and warnings and errors are read with their state first, as in “error: needs attention”. The detail is there in full for a screen reader, so it reads all of it, including the lines cut off on screen.
+- **Status cell.** Screen readers skip the glyph: the words carry the state, and warnings and errors are read with their state first, as in “error: needs attention”.
 - **Date cell.** The date is read as it is written, “12 Oct 2026”, because the lowercase is only a style. Then comes how long ago, in words: “5 days ago”. Screen readers skip the short “5d ago”. An empty value is read as “no date”. All three are in the language of the page: “12. Okt. 2026”, “vor 5 Tagen”, “kein datum”.
 - **Identifier cell.** Plain text. As the row header, it names the row for every other cell in it.
 
 Today:
 
-- A status detail longer than two lines, and a date's full time, show only in the browser's own tooltip: under a mouse pointer. People who use a keyboard or a touch screen can't open it. Screen readers read the whole detail, but the time of day is only in that tooltip, which most of them don't read for plain text.
-- A detail that isn't plain text, such as one that holds a link, gets no tooltip at all, so the lines that are cut off can't be seen on screen.
+- A date's full time shows only in the browser's own tooltip: under a mouse pointer. People who use a keyboard or a touch screen can't open it, and most screen readers don't read it for plain text.
 - An identifier's second line that doesn't fit is cut short with an ellipsis, and has no tooltip.
 
 ## content
 
 - **Status.** The state in the object's own words, one to three words: “missing”, “on its way”, “needs attention”. Write the vocabulary once, as the [status vocabulary](/design-system/patterns/status-vocabulary/) describes, and use it in every row.
-- **Detail.** Why, or what happens next, on one short line: “nothing found · again in 6h”, “waiting for the catalog”. A reason a person understands, not a raw error or a code.
-- **Dates.** Give the cell the date itself and let it write the date out; don't turn the date into text beforehand. Keep how long ago where it matters how recent a date is, as for “aired” or “last searched”. Turn it off where it doesn't, as for a fixed release date.
-- **Identifier.** The title is what people call the row, “S04E07” or “worker-2”; the text is its name, spelled the way the name is spelled: “The Long Way Round”. Don't use an internal id, a long string of letters and digits, as the title.
+- **One status, one value.** No count in it, no reason and no second status: “failed”, not “3 failed, retried twice”. The count gets a column, the reason the row's details.
+- **Dates.** Give the cell the date itself and let it write the date out; don't turn the date into text beforehand. A date is one value. Keep how long ago beside it where it matters how recent a date is, as for “aired” or “last searched”. Turn it off where it doesn't, as for a fixed release date, and in a column people export.
+- **Identifier.** The title is what people call the row, “S04E07” or “worker-2”; the text is its name, spelled the way the name is spelled: “The Long Way Round”. The second line is the name and nothing else: what else is known about the row has columns of its own. Don't use an internal id, a long string of letters and digits, as the title.
 
 ## do and don't
 
 <DoDont>
-  <Do column caption="The state in a few words, and the reason on the line under it.">
+  <Do column caption="The state in a few words: one value, the same in every row it holds for. The reason stands in the row's details.">
     <div style={{ width: '240px' }}>
-      <StatusCell state="error" text="needs attention" detail="no release passed the quality profile" />
+      <StatusCell state="error" text="needs attention" />
     </div>
   </Do>
   <Dont column caption="The reason crammed into the status: the chip is cut off, and no two rows read alike.">
@@ -157,11 +156,20 @@ Today:
 </DoDont>
 
 <DoDont>
-  <Do caption="The name people use as the title, and what else is known on the quiet line.">
-    <IdentifierCell title="worker-2" text="Zone B · 4 CPU" />
+  <Do caption="The code people use as the title, and its full name on the quiet line.">
+    <IdentifierCell title="vol-2" text="Media library" />
   </Do>
   <Dont caption="An internal id as the title: nobody can say it, and the name people know is on the quiet line.">
-    <IdentifierCell title="3f2a1000-5b7d-4c11-9e02-6a1d0b8f4c21" text="worker-2" />
+    <IdentifierCell title="3f2a1000-5b7d-4c11-9e02-6a1d0b8f4c21" text="vol-2" />
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do caption="The name on the quiet line, and nothing else.">
+    <IdentifierCell title="vol-2" text="Media library" />
+  </Do>
+  <Dont caption="Two more facts joined into the quiet line. They can't be sorted or filtered there: each wants a column.">
+    <IdentifierCell title="vol-2" text="Zone B, 4 disks" />
   </Dont>
 </DoDont>
 
@@ -175,9 +183,9 @@ Today:
 
 | cell | part | spec |
 | --- | --- | --- |
-| Status (`StatusCell`) | Wrapper | A `flex` column with 3px between its lines, its items at the start, `max-width: 100%`, `min-width: 0`. |
+| Status (`StatusCell`) | Wrapper | A `flex` column, its items at the start, `max-width: 100%`, `min-width: 0`. |
 | Status | Status | A status: a 20px chip with 8px side padding, a 1px `--state-*-border`, a `--state-*-bg` fill and `--state-*` text, the state's 12px glyph, JetBrains Mono 11px, lowercase, on one line. As text (`appearance="text"`): no chip, the glyph and 12px text. |
-| Status | Detail | `detail`. JetBrains Mono 11px, line-height 1.45, `--fg-dim`, `max-width: 44ch`, clamped to two lines (`-webkit-line-clamp: 2`), `overflow-wrap: anywhere`. In the page in full. A string detail is also its `title`, the native tooltip; a detail that isn't a string gets none. |
+| Status | Detail | `detail`, deprecated: a line under the status, still drawn in this version (JetBrains Mono 11px, `--fg-dim`, two lines at most) and gone with the next minor version. Use a column for a date or a count, and the row's details for a reason. |
 | Date (`DateCell`) | Wrapper | `inline-flex`, wrapping, on one baseline, the parts 8px (`--s-2`) apart. JetBrains Mono 12px, `font-variant-numeric: tabular-nums`. |
 | Date | Date | A `<time>` with the ISO `datetime`, in `--fg-2`, lowercased with `text-transform`. Its `title` holds the full weekday, date and time (`dateStyle: 'full'`, `timeStyle: 'short'`). |
 | Date | How long ago | `relative` (default `true`), in `--fg-dim`, lowercased with `text-transform`. The short form is `aria-hidden`; the long form is visually hidden. |
@@ -197,6 +205,6 @@ Today:
 - **How long ago, the rule:** whole calendar days in the viewer's time zone. Under 14 days it counts days, under 60 weeks (days ÷ 7), under 730 months (days ÷ 30.44), then years (days ÷ 365.25), each rounded. `relativeDay(then, now, lang)` is the same wording as a function, for a date outside a cell: it returns `{ short: '5d ago', long: '5 days ago' }`, and without a language it writes in the page's.
 - **How long ago, the words:** English has the system's own short forms, the same in every browser. Any other language takes them from `Intl.RelativeTimeFormat` with `numeric: 'auto'`: the narrow style on screen, the long style for a screen reader, so the short form is the browser's and may differ a little between browsers.
 - **Words:** `emptyText` changes only the visible dash. “no date” is the date cell's one text in the words of the page's language; a page gives its own with `Language`.
-- **Status cell props:** every status prop (`state`, `text` or children, `icon`, `appearance`, `stateLabel`) and `detail`. Spread a vocabulary entry in: `<StatusCell {...BACKLOG_STATES[row.state]} detail={why(row)} />`.
+- **Status cell props:** every status prop (`state`, `text` or children, `icon`, `appearance`, `stateLabel`). Spread a vocabulary entry in: `<StatusCell {...BACKLOG_STATES[row.state]} />`.
 - **Identifiers:** an internal id, such as a UUID, is never the title.
 - **Focus:** none in any cell, unless an identifier's `title` is a link.

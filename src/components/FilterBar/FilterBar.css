@@ -108,6 +108,13 @@
   margin-left: 0;
 }
 
+/* how many facets are set, after the filters button's name: a value of its own. */
+.nc-filterbar__set {
+  margin-inline-start: var(--s-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--cloud-blue);
+}
+
 /* ---- a screen made for touch, and a tv ---------------------------------------
    every control in the bar is drawn large, 42, without the app asking: the
    search, the selects, the "filters" button and "clear all". (a multi select

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
 import * as DataTableStories from './DataTable.stories';
-import { DataTable } from '../../src';
+import { DataTable, Facts } from '../../src';
 import { code, makeBacklog } from '../_data/backlog';
 import { BACKLOG_COLUMNS } from '../_data/status';
 
@@ -23,9 +23,14 @@ export const RowPressExample = () => {
         onSelectionChange={setSelected}
         onRowPress={(b) => setOpened(code(b))}
       />
-      <span style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>
-        opened: {opened} · {selected.size} selected
-      </span>
+      <Facts
+        aria-label="what the page heard"
+        columns={2}
+        items={[
+          { name: 'opened', value: opened },
+          { name: 'selected', value: selected.size },
+        ]}
+      />
     </div>
   );
 };
@@ -145,7 +150,8 @@ Each column is an object with these fields:
 
 - `groupBy` returns a key for each row. Rows that share a key go under one group row, and the table becomes a `treegrid`.
 - Group rows sit at `aria-level` 1, with `aria-expanded`, `aria-posinset` and `aria-setsize`. Data rows sit at level 2, numbered within their group.
-- `groupHeader(group)` is the group row's label, where `group` is `{ key, rows }`. The default is `key · count`, with the count written in the page's language, so pass one when the keys are not words.
+- `groupHeader(group)` is the group row's label, the group's name, where `group` is `{ key, rows }`. The default is the `key`, so pass one when the keys are not words.
+- How many rows the group holds is the table's to write: after the label, in an element of its own (`.nc-dt__groupcount`), in the page's language, and as “8 rows” for a screen reader (`dataTable.groupRows`). `groupCount(group)` gives another number, for a table that holds only a part of the group, or `null` for no count.
 - `groupAction(group)` adds one action at the end of the group row.
 - The rows of a collapsed group leave the DOM.
 - The table can keep the collapsed groups itself, with `defaultCollapsedGroups` setting the start. Or you keep them: pass `collapsedGroups` with `onCollapsedGroupsChange`, for instance to keep them in the URL.

@@ -1,0 +1,154 @@
+---
+layout: ../../layouts/Doc.astro
+title: facts
+description: What is known about one thing, as a list of names and their values. One fact a pair, never two facts on one line.
+component: facts
+---
+import { Facts, Text } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import Term from '@site/components/Term.astro';
+import { DoDont, Do, Dont, Example } from '@site/blocks';
+import { Volume, SideBySide, Above, StatusAndCounts, EmptyValues, Narrow } from '@site/examples/facts';
+import { StatusWithCounts, CountInsideStatus } from '@site/demos/components/facts';
+
+# facts
+
+Facts list what is known about one thing: each fact is a name and its value. It is what a table's row becomes when the thing has a place of its own, a page, a card or a row's details.
+
+<Example column label="what is known about a volume">
+  <Volume />
+</Example>
+
+## when to use
+
+- For the details of one record: on its page, in a <C slug="card" />, in a <C slug="modal">dialog</C> or in a [row's details](/design-system/components/data-table/#a-rows-details).
+- For the figures over a list: how many it holds, when it was last read.
+- Wherever a line would otherwise join several facts, such as “2.2 TB, 1.4 TB used, checked 12 oct”.
+
+## when to use something else
+
+- **For many things of one kind.** Rows that people compare, sort or filter belong in a <C slug="table" /> or a <C slug="data-table" />, one fact a column.
+- **For figures that filter a list.** A count that people press to narrow the list below it is a <C slug="filter-tabs">filter tab</C>.
+- **For something people change.** A value that can be edited is a field in a form. Facts are read.
+- **For an explanation.** A reason, a hint or a question is a sentence, in a <C slug="text" /> or a <C slug="banner" />.
+
+## anatomy
+
+1. **Name.** What the fact is, in a word or two, in the system's lowercase <Term id="monospace">monospace</Term> voice and a quieter grey.
+2. **Value.** The one value of that fact: a number with its unit, a date, a name, yes or no, or a <C slug="status" />. It is shown as written.
+3. **Empty value.** A fact whose value is not known keeps its place and shows a dash.
+
+## variants and states
+
+A name stands beside its value. Every name takes the width of the longest one, so the values start on one line.
+
+Where the box is wide, two or three facts can stand side by side.
+
+<Example column label="three facts side by side">
+  <SideBySide />
+</Example>
+
+Names can stand above their values instead, for values that are long or that differ much in length.
+
+<Example column label="names above values">
+  <Above />
+</Example>
+
+A status is one value. Each count that belongs to it is a fact of its own.
+
+<Example column label="a status and its counts">
+  <StatusAndCounts />
+</Example>
+
+A fact without a value keeps its place.
+
+<Example column label="a fact without a value">
+  <EmptyValues />
+</Example>
+
+## behaviour
+
+- The list is read, not used: it takes no <Term id="focus">focus</Term>. A value may hold a link or a button, which takes focus as it does anywhere.
+- The list folds by its own width, not the window's. Facts side by side become one fact a line, and in a very narrow place a name goes above its value.
+- The list is as wide as its place, as a table is. A place that is sized by what is in it, such as a row or a centred box, gives it no width: there the list is 256px wide. In a row, say how much of the row the list takes.
+
+<Example column label="the same facts at 520, 320 and 200">
+  <Narrow />
+</Example>
+
+The facts' [React page](/design-system/react/?path=/docs/components-data-display-facts--docs) shows what the list is built from, and the widths at which it folds.
+
+## accessibility
+
+- The list is a description list. A <Term id="screen-reader">screen reader</Term> reads each name with its value, and says how many facts the list holds.
+- Give the list a name where the page holds more than one: “volume 2”. It is then a group with that name.
+- An empty value is read as “no value”, in the page's language. The dash is for the eye only.
+- A value that is a <C slug="status" /> says its state as the status does: an error is read as “error: failed”.
+
+## content
+
+- **A fact is a name and one value.** Two facts are two pairs. Never join them into one value with a comma, a middle dot or the word “and”.
+- **The name is a noun, in a word or two:** “size”, “last checked”, “disks”. No colon after it, and no verb.
+- **The value is data:** a number with its unit (“2.2 TB”), a date, a name, “yes” or “no”. Nothing is written around it: “4”, not “4 disks in total”.
+- **A status is one value from the list the domain wrote** ([status vocabulary](/design-system/patterns/status-vocabulary/)). It holds no count and no reason.
+- **A count is a fact of its own:** “failed: 281” beside “status: failed”, not “281 failed”.
+- **Keep the order** in which people look things up: the status first, then what identifies the thing, then its figures, then its dates.
+- **A reason is a sentence, and it stands outside the list:** under it, in a <C slug="banner" /> or in a row's details.
+
+## do and don't
+
+<DoDont>
+  <Do column caption="Three facts, each with its name. Any one of them can be found, compared and copied.">
+    <Facts
+      items={[
+        { name: 'size', value: '2.2 TB' },
+        { name: 'used', value: '1.4 TB' },
+        { name: 'checked', value: '12 oct 2026' },
+      ]}
+    />
+  </Do>
+  <Dont column caption="The same three facts joined into one line. The reader has to take the line apart again.">
+    <Text variant="ui">2.2 TB, 1.4 TB used, checked 12 oct 2026</Text>
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do column caption="The status is one value, and each count stands beside it under its own name.">
+    <StatusWithCounts />
+  </Do>
+  <Dont column caption="A count and a second fact inside the status. It can no longer be one value from a list.">
+    <CountInsideStatus />
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do column caption="The value alone. The name already says what it counts.">
+    <Facts items={[{ name: 'disks', value: 4 }]} />
+  </Do>
+  <Dont column caption="The name said again inside the value, as a phrase.">
+    <Facts items={[{ name: 'disks', value: '4 disks in total' }]} />
+  </Dont>
+</DoDont>
+
+## related
+
+- <C slug="table">Table</C> and <C slug="data-table">data table</C>: many things of one kind, one fact a column.
+- <C slug="status">Status</C>: the one value a status is.
+- <C slug="table-cells">Table cells</C>: the date cell writes a date as a value.
+- [Content & voice](/design-system/foundations/content-voice/#a-fact-is-a-name-and-its-value): the rule the list stands for.
+
+## specs
+
+| part | spec |
+| --- | --- |
+| Box | A `div`, a size container (`container-type: inline-size`). With `aria-label` or `aria-labelledby` it has `role="group"`. |
+| List | A `<dl>`, a grid: a `max-content` track for the names and `minmax(0, 1fr)` for the values, row gap 4px, column gap 16px, baselines aligned. `columns` repeats the two tracks 2 or 3 times. |
+| Fact | A `div` with one `<dt>` and one `<dd>`; `display: contents` while names stand beside values. |
+| Name | JetBrains Mono 12px, line height 1.4, lowercase, `--fg-muted`. |
+| Value | Inter 13px, line height 1.4, tabular figures, `--fg`. Long words break. Empty: `emptyText` in `--fg-muted`, `aria-hidden`, with “no value” for a screen reader. |
+| Names above | `layout="above"`: each fact a block, 2px between name and value, 12px between facts; `columns` sets equal tracks. |
+| Folding | By the box's own width. At 544px or less three facts side by side become two; at 384px or less one fact a line; at 224px or less the name stands above its value. |
+
+- **Focus and keys:** none of its own.
+- **Words:** “no value” comes from the page's language (`facts.noValue` in the words of `Language`); `emptyText` replaces the dash.
+- **Attributes:** every other attribute passes through to the box, and the `ref` reaches it.

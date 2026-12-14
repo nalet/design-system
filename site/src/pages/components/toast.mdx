@@ -24,7 +24,7 @@ A toast is a short message at the bottom of the screen that confirms an action s
 
 - To confirm an action the person just took, once it is done or under way: “8 episodes queued”, “Settings saved”, “Asking the catalog again — the list follows”.
 - When the result shows on the page as well, such as rows that change to “on its way”, and the toast only says that it happened.
-- After an action on several items from a <C slug="toolbar">selection toolbar</C>, with the count: “8 episodes queued · 3 skipped: held already or under way”.
+- After an action on several items from a <C slug="toolbar">selection toolbar</C>, with the count: “8 episodes queued”.
 
 ## when to use something else
 
@@ -51,7 +51,7 @@ The state sets the glyph and the colour of the bar.
 | Neutral (the default) | A plain fact about what happened | “3 skipped: held already or under way” |
 | Information | Something started that finishes later | “Asking the catalog again — the list follows” |
 | Success | Done | “8 episodes queued”, “Settings saved” |
-| Warning | Done, with a part that didn't go through | “6 queued · 2 skipped: their source is over its daily limit” |
+| Warning | Done, with a part that didn't go through | “6 of 8 episodes queued” |
 
 There is an error state too. Don't use it: an error belongs in a banner, as [when to use something else](#when-to-use-something-else) explains.
 
@@ -109,7 +109,7 @@ The full keyboard map is on the toast's [React page](/design-system/react/?path=
 - The toaster is a region named “notifications”, in the page's language. A screen reader reads each new toast once, after whatever it is saying. A toast that leaves is not announced.
 - Where the toasts appear changes nothing for a screen reader: at the top they are read in the same order, and moving them is not announced.
 - Nothing takes focus. A toast never moves the reader, never interrupts typing, and adds no <Term id="tab-stop">tab stop</Term>.
-- The glyph is hidden from assistive technology. A warning or error toast says its state first, in the page's language, such as “warning: …”, like a <C slug="status" />. The calmer states read only the message, so put what matters in the words: “6 queued · 2 skipped”.
+- The glyph is hidden from assistive technology. A warning or error toast says its state first, in the page's language, such as “warning: …”, like a <C slug="status" />. The calmer states read only the message, so put what matters in the words: “6 of 8 episodes queued”.
 - With reduced motion, toasts appear without sliding in.
 
 Today:
@@ -120,7 +120,7 @@ Today:
 ## content
 
 - **What just happened**, with the object and the count: “8 episodes queued”, “Settings saved”, “api-7f9c restarted”. Write it in sentence case, because the message is in the body face, the reader's language, and leave out the full stop. Use the past tense for what is done, and the -ing form for what is under way.
-- **A part that didn't go through** follows a middle dot (·), with the reason: “8 episodes queued · 3 skipped: held already or under way”.
+- **A part that didn't go through** is said as done of asked, in a warning toast: “6 of 8 episodes queued”. One fact, not two joined. Why the rest was left out is in the list: each of those rows says it in its status.
 - **One line.** A toast leaves after five seconds, so it has to be read at a glance.
 - **Text only.** A link or a button in a toast would vanish after five seconds, and the keyboard couldn't reach it.
 - **Never an error that needs doing something about.** That is a <C slug="banner" />.
@@ -138,7 +138,7 @@ Today:
 
 <DoDont>
   <Do caption="One short line. A part that didn't go through follows the dot, with its reason.">
-    <ToastButton client:visible label="grab 8 selected" message="6 queued · 2 skipped: their source is over its daily limit" state="warning" />
+    <ToastButton client:visible label="grab 8 selected" message="6 of 8 episodes queued" state="warning" />
   </Do>
   <Dont caption="A paragraph with an instruction, and an undo it can't offer: it is gone before it is read.">
     <ToastButton client:visible label="grab 8 selected" message="Your 8 episodes were added to the download queue. You can follow them on the downloads page, or press undo to take them out again." state="success" />

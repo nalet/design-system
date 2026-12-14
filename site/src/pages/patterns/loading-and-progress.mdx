@@ -26,7 +26,7 @@ Some things take a moment: a list loads, a file copies, a check runs. While peop
 | the wait | show |
 | --- | --- |
 | Under about 0.4 seconds | Nothing: a loader that flashes looks like a glitch |
-| Progress that is known, like a copy or an upload | A progress bar, with the value in words: “62% · 1.4 of 2.2 gb” |
+| Progress that is known, like a copy or an upload | A progress bar, with the percentage under it, “62%”, and the amount as a value of its own, “1.4 of 2.2 gb” |
 | Unknown, in a button, a field or a toolbar | A small loader; the label stays |
 | Unknown, in a panel or a player | A larger loader, with one line of text |
 | A list or a page | Grey blocks in the shape of the content, not a loader in empty space |
@@ -59,7 +59,7 @@ Most answers come quickly. If the loader appeared at once, it would flash for a 
 
 ## known progress
 
-When the work knows how far it has come, show a bar and the value in words: the percentage and the amount, like “62% · 1.4 of 2.2 gb”. People read the words; the bar shows how far, at a glance. The <C slug="progress-bar" /> does both.
+When the work knows how far it has come, show a bar and, under it, the percentage and the amount, each a value of its own: “62%” at the start of the line, “1.4 of 2.2 gb” at its end. People read the numbers; the bar shows how far, at a glance. The <C slug="progress-bar" /> does both.
 
 <DoDont>
   <Do caption="Known progress: the value in words, and the bar.">
@@ -79,7 +79,7 @@ When the work knows how far it has come, show a bar and the value in words: the 
 
 1. **What is under way**, in the body face: “Copying 3 files”.
 2. **The bar**: a track as wide as its container, which fills from the start as the work gets done. It is 4 high, the first step of the scale, and square at both ends. The filled part is blue, the colour of information, for work that is on its way.
-3. **The value in words**, under the bar: “62% · 1.4 of 2.2 gb”.
+3. **The values**, under the bar: the percentage, “62%”, and at the line's end the amount, “1.4 of 2.2 gb”.
 4. **Cancel**, a quiet button, where stopping is safe. Where stopping would lose what is done, “pause” comes before it.
 
 The bar's colour follows the work, as a <C slug="status" /> does:
@@ -89,9 +89,9 @@ The bar's colour follows the work, as a <C slug="status" /> does:
 </Example>
 
 - **Under way**: blue, and the value in words.
-- **Paused, or waiting**: the bar stays where it is, in grey, and the words say so: “paused · 62%”.
+- **Paused, or waiting**: the bar stays where it is, in grey, and the line says so before the percentage: “paused”, “62%”.
 - **Failed**: the bar stays where it stopped, in red, and the words say what happened and what to do next, with “try again” when it can be tried again.
-- **Done**: the bar goes, and the result takes its place, a status in the item's own words: “copied · 2.2 gb”.
+- **Done**: the bar goes, and the result takes its place, one short line in the item's own words: “2.2 gb copied”.
 
 This copy starts paused. “resume” runs it, “pause” holds it, and at the end the result takes the bar's place.
 
@@ -161,7 +161,7 @@ Today the loader is read out as “loading”, and a busy button and a busy data
 ## the words
 
 - **The line of text.** What is loading, in the item's own words, in sentence case: “Loading the episode list”, “Asking the catalog”. No “please wait”, and no “almost there”.
-- **The value.** The percentage, then the amount: “62% · 1.4 of 2.2 gb”, with thousands separators and the unit.
+- **The values.** The percentage, and the amount with thousands separators and its unit: “62%”, “1.4 of 2.2 gb”. Two values, never joined into one text.
 - **When it takes long.** Say what is happening, not that it is slow: “Scanning 2,400 of 9,000 files”.
 
 ## related

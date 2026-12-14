@@ -6,14 +6,19 @@ import '../../lib/a11y.css';
 import './cells.css';
 
 export interface StatusCellProps extends StatusProps {
-  /** One line under the status: why, or what happens next ("again in 3h"). Up to two lines show; the rest is on hover. */
+  /**
+   * One line under the status.
+   * @deprecated A status is one value. What happens next is a date in a column
+   * of its own, and the reason stands in the row's details (`rowDetails`).
+   * Still drawn in this version; it goes with the next minor version.
+   */
   detail?: React.ReactNode;
 }
 
 /**
- * StatusCell — a table cell's status: a Status and, optionally, the reason
- * under it. The reason is in the DOM in full (screen readers read it); on
- * screen it clamps to two lines with the whole text on hover.
+ * StatusCell — a table cell's status: one Status, one value from the list
+ * the domain wrote. It holds no count and no reason: a count stands in a
+ * column of its own, the reason in the row's details.
  */
 export function StatusCell({ detail, className, ...status }: StatusCellProps) {
   return (

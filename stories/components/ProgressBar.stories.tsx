@@ -69,7 +69,7 @@ export const States: Story = {
         message="Couldn't finish: the disk is full. Free 0.9 GB, then try again."
         onRetry={() => undefined}
       />
-      <ProgressBar label="3 files" value={TOTAL} max={TOTAL} state="done" message={`copied · ${gb(TOTAL)} GB`} />
+      <ProgressBar label="3 files" value={TOTAL} max={TOTAL} state="done" message={`${gb(TOTAL)} GB copied`} />
     </div>
   ),
 };
@@ -99,7 +99,7 @@ export const Waiting: Story = {
       value={1364}
       max={TOTAL}
       state="paused"
-      valueText="waiting for the other disk · 62%"
+      valueText="waiting for the other disk"
       onCancel={() => undefined}
     />
   ),
@@ -135,7 +135,7 @@ export const Live: Story = {
           max={TOTAL}
           amount={amount(done)}
           state={state}
-          message={`copied · ${gb(TOTAL)} GB`}
+          message={`${gb(TOTAL)} GB copied`}
           onPause={() => setState('paused')}
           onResume={() => setState('running')}
           onCancel={() => setState('cancelled')}
@@ -173,7 +173,7 @@ export const Failed: Story = {
         max={TOTAL}
         amount={amount(done)}
         state={state}
-        message={state === 'done' ? `copied · ${gb(TOTAL)} GB` : "Couldn't finish: the disk is full. Free 0.9 GB, then try again."}
+        message={state === 'done' ? `${gb(TOTAL)} GB copied` : "Couldn't finish: the disk is full. Free 0.9 GB, then try again."}
         onRetry={() => setState('running')}
       />
     );

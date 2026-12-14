@@ -1,11 +1,12 @@
 import * as React from 'react';
 import { cx } from '../../lib/cx';
-import { fill, formatCount, useLanguage } from '../../lib/language';
+import { counted, formatCount, useLanguage } from '../../lib/language';
 import { useElementWidth } from '../../lib/useElementWidth';
 import { Input } from '../Input/Input';
 import { Select } from '../Select/Select';
 import { Button } from '../Button/Button';
 import { MultiSelect, type MultiSelectOption } from '../MultiSelect/MultiSelect';
+import '../../lib/a11y.css';
 import './FilterBar.css';
 
 export interface FilterBarSearch {
@@ -165,9 +166,14 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
             aria-controls={facetsId}
             onClick={() => setExpanded((x) => !x)}
           >
-            {activeFacets
-              ? fill(words.filterBar.filtersActive, { n: formatCount(activeFacets, lang) })
-              : words.filterBar.filters}
+            {words.filterBar.filters}
+            {activeFacets ? (
+              // how many facets are set: a value of its own after the button's name.
+              <span className="nc-filterbar__set">
+                <span aria-hidden="true">{formatCount(activeFacets, lang)}</span>
+                <span className="nc-sr-only">, {counted(words.filterBar.filtersSet, activeFacets, lang)}</span>
+              </span>
+            ) : null}
           </Button>
         ) : null}
         <div

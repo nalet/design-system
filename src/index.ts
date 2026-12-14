@@ -56,6 +56,8 @@ export { Heading } from './components/Heading/Heading';
 export type { HeadingProps } from './components/Heading/Heading';
 export { Kbd } from './components/Kbd/Kbd';
 export type { KbdProps } from './components/Kbd/Kbd';
+export { Facts } from './components/Facts/Facts';
+export type { Fact, FactsProps } from './components/Facts/Facts';
 export { Code } from './components/Code/Code';
 export type { CodeProps } from './components/Code/Code';
 export { KeepCase } from './lib/KeepCase';

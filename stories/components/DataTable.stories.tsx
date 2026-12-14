@@ -5,12 +5,14 @@ import {
   Button,
   DataTable,
   EmptyState,
+  Facts,
+  Text,
   type DataTableColumn,
   type DataTableProps,
   type DataTableSort,
 } from '../../src';
 import { makeBacklog, code, type BacklogItem } from '../_data/backlog';
-import { BACKLOG_COLUMNS, BACKLOG_STATES, backlogDetail, backlogGroup, backlogGroupLabel, onItsWay } from '../_data/status';
+import { BACKLOG_COLUMNS, backlogGroup, backlogGroupLabel, backlogReason, backlogStep, hasBacklogDetails, onItsWay } from '../_data/status';
 
 const ALL = makeBacklog();
 const SERIES_40 = ALL.filter((b) => b.kind === 'series').slice(0, 40);
@@ -108,9 +110,14 @@ export const Playground: Story = {
           rowHighlight={(b) => (b.state === 'failed' ? 'error' : undefined)}
           {...t}
         />
-        <span style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>
-          {t.selected.size} selected{pressed ? ` · last action: ${pressed}` : ''}
-        </span>
+        <Facts
+          aria-label="what the page heard"
+          columns={2}
+          items={[
+            { name: 'selected', value: t.selected.size },
+            { name: 'last action', value: pressed || null },
+          ]}
+        />
       </div>
     );
   },
@@ -151,7 +158,7 @@ export const Grouped: Story = {
         rowLabel={code}
         selectable
         groupBy={backlogGroup}
-        groupHeader={(g) => backlogGroupLabel(g.key, g.rows.length)}
+        groupHeader={(g) => backlogGroupLabel(g.key)}
         groupAction={(g) => (
           <Button size="sm" variant="ghost" onClick={() => t.onSelectionChange(new Set([...t.selected, ...g.rows.map((b) => b.id)]))}>
             select all {g.rows.length}
@@ -174,7 +181,7 @@ export const Growing: Story = {
         rowLabel={code}
         selectable
         groupBy={backlogGroup}
-        groupHeader={(g) => backlogGroupLabel(g.key, g.rows.length)}
+        groupHeader={(g) => backlogGroupLabel(g.key)}
         growing={100}
         {...t}
       />
@@ -201,15 +208,26 @@ export const PopIn: Story = {
   },
 };
 
-/** What a row's columns do not hold, under the row: here the state in full and why. */
+/**
+ * What a row's columns do not hold, under the row: where an item on its way
+ * stands, as a fact, and why an item needs attention, as a sentence.
+ */
 const backlogDetails = (b: BacklogItem) => (
-  <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '2px var(--s-3)', margin: 0 }}>
-    <dt style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>state</dt>
-    <dd style={{ margin: 0 }}>{BACKLOG_STATES[b.state].text}</dd>
-    <dt style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>why</dt>
-    <dd style={{ margin: 0 }}>{backlogDetail(b) || 'nothing more to say'}</dd>
-  </dl>
+  <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
+    {backlogStep(b) ? <Facts items={[{ name: 'step', value: backlogStep(b) }]} /> : null}
+    {backlogReason(b) ? (
+      <Text as="p" variant="body" style={{ margin: 0 }}>
+        {backlogReason(b)}
+      </Text>
+    ) : null}
+  </div>
 );
+
+/** the first of these rows that has details: the one a story shows open. */
+const firstWithDetails = (rows: readonly BacklogItem[]) => {
+  const row = rows.find(hasBacklogDetails);
+  return row ? [row.id] : [];
+};
 
 export const RowDetails: Story = {
   name: 'a row’s details',
@@ -223,8 +241,8 @@ export const RowDetails: Story = {
         rowLabel={code}
         selectable
         rowDetails={backlogDetails}
-        hasRowDetails={(b) => backlogDetail(b) !== ''}
-        defaultOpenRows={[SERIES_40[1].id]}
+        hasRowDetails={hasBacklogDetails}
+        defaultOpenRows={firstWithDetails(SERIES_40.slice(0, 8))}
         {...t}
       />
     );
@@ -234,7 +252,7 @@ export const RowDetails: Story = {
 export const RowDetailsNarrow: Story = {
   name: 'a row’s details (narrow)',
   render: function RowDetailsNarrow() {
-    const t = useTable(SERIES_40.slice(0, 6));
+    const t = useTable(SERIES_40.slice(0, 8));
     return (
       <div style={{ width: 380 }}>
         <DataTable<BacklogItem>
@@ -244,7 +262,8 @@ export const RowDetailsNarrow: Story = {
           rowLabel={code}
           selectable
           rowDetails={backlogDetails}
-          defaultOpenRows={[SERIES_40[0].id]}
+          hasRowDetails={hasBacklogDetails}
+          defaultOpenRows={firstWithDetails(SERIES_40.slice(0, 8))}
           {...t}
         />
       </div>
@@ -341,7 +360,7 @@ export const ThreeThousandRows: Story = {
         rowLabel={code}
         selectable
         groupBy={backlogGroup}
-        groupHeader={(g) => backlogGroupLabel(g.key, g.rows.length)}
+        groupHeader={(g) => backlogGroupLabel(g.key)}
         {...t}
       />
     );

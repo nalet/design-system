@@ -11,6 +11,9 @@ const copy = { label: 'Copying 3 files', value: 1364, max: 2200, amount: '1.4 of
 
 const fillOf = (container: HTMLElement) => container.querySelector<HTMLElement>('.nc-progress__fill')!;
 const wordsOf = (container: HTMLElement) => container.querySelector<HTMLElement>('.nc-progress__value')!;
+/** the values under the bar, each an element of its own: the state, the percentage, the amount. */
+const valuesOf = (container: HTMLElement) =>
+  Array.from(wordsOf(container).querySelectorAll<HTMLElement>('.nc-progress__words')).map((el) => el.textContent);
 
 describe('ProgressBar', () => {
   it('is the browser’s own progress element, named by its first line, with its value in words', () => {
@@ -21,19 +24,23 @@ describe('ProgressBar', () => {
     expect(bar).toHaveAttribute('max', '2200');
     expect(bar).toHaveAttribute('aria-valuetext', '62%, 1.4 of 2.2 GB');
     // the same words under the bar are for the eye: a screen reader meets them once, on the bar
-    expect(wordsOf(container)).toHaveTextContent('62% · 1.4 of 2.2 GB');
+    expect(valuesOf(container)).toEqual(['62%', '1.4 of 2.2 GB']);
+    expect(wordsOf(container).querySelector('.nc-progress__amount')).toHaveTextContent('1.4 of 2.2 GB');
     expect(wordsOf(container)).toHaveAttribute('aria-hidden', 'true');
     expect(fillOf(container).style.width).toBe('62%');
     expect(container.firstElementChild).toHaveAttribute('data-state', 'running');
   });
 
-  it('shows the percentage alone without an amount, and other words when the app gives them', () => {
+  it('shows the percentage alone without an amount, and the app’s own word for the state before it', () => {
     const { container, rerender } = render(<ProgressBar label="Checking the library" value={40} />);
-    expect(wordsOf(container)).toHaveTextContent('40%');
+    expect(valuesOf(container)).toEqual(['40%']);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '40%');
-    rerender(<ProgressBar label="Checking the library" value={40} valueText="Waiting for the disk · 40%" />);
-    expect(wordsOf(container)).toHaveTextContent('Waiting for the disk · 40%');
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Waiting for the disk · 40%');
+    rerender(<ProgressBar label="Checking the library" value={40} valueText="Waiting for the disk" />);
+    expect(valuesOf(container)).toEqual(['Waiting for the disk', '40%']);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Waiting for the disk, 40%');
+    // an empty word is no word: the percentage stands alone again
+    rerender(<ProgressBar label="Checking the library" value={40} valueText="" />);
+    expect(valuesOf(container)).toEqual(['40%']);
   });
 
   it('writes the percentage as the page’s language does', () => {
@@ -43,9 +50,11 @@ describe('ProgressBar', () => {
         <ProgressBar label="Bibliothek wird geprüft" value={62} state="paused" />
       </Language>,
     );
-    const [done, paused] = Array.from(container.querySelectorAll('.nc-progress__value'));
-    expect(done.textContent).toBe('100\u00a0% · 2,2 von 2,2 GB');
-    expect(paused.textContent).toBe('pausiert · 62\u00a0%');
+    const [done, paused] = Array.from(container.querySelectorAll('.nc-progress__value')).map((line) =>
+      Array.from(line.querySelectorAll('.nc-progress__words')).map((el) => el.textContent),
+    );
+    expect(done).toEqual(['100\u00a0%', '2,2 von 2,2 GB']);
+    expect(paused).toEqual(['pausiert', '62\u00a0%']);
   });
 
   it('stays inside its range, and never says 100% before the work is done', () => {
@@ -65,8 +74,22 @@ describe('ProgressBar', () => {
     const { container } = render(<ProgressBar {...copy} state="paused" />);
     expect(container.firstElementChild).toHaveClass('nc-progress--paused');
     expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1364');
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'paused, 62%');
-    expect(wordsOf(container)).toHaveTextContent('paused · 62%');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'paused, 62%, 1.4 of 2.2 GB');
+    expect(valuesOf(container)).toEqual(['paused', '62%', '1.4 of 2.2 GB']);
+  });
+
+  it('leaves out an amount that is empty, and a state word that is empty', () => {
+    const { container } = render(<ProgressBar label="Copying 3 files" value={62} amount="" valueText="" />);
+    expect(valuesOf(container)).toEqual(['62%']);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '62%');
+  });
+
+  it('failed without a sentence of the app: the bar says where it stopped, and no state word', () => {
+    const { container } = render(<ProgressBar {...copy} state="failed" valueText="Waiting for the disk" />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^stopped at 62%$/);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'stopped at 62%');
+    expect(wordsOf(container)).toBeNull();
+    expect(container).not.toHaveTextContent('Waiting for the disk');
   });
 
   it('failed: the bar stays where it stopped, with what happened and the way forward', async () => {
@@ -86,9 +109,9 @@ describe('ProgressBar', () => {
   });
 
   it('done: the bar goes, and the result takes its place', () => {
-    render(<ProgressBar {...copy} value={2200} state="done" message="copied · 2.2 GB" />);
+    render(<ProgressBar {...copy} value={2200} state="done" message="2.2 GB copied" />);
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('copied · 2.2 GB');
+    expect(screen.getByRole('status')).toHaveTextContent('2.2 GB copied');
     expect(screen.getByText('Copying 3 files')).toBeInTheDocument();
   });
 
@@ -100,10 +123,10 @@ describe('ProgressBar', () => {
     expect(status).toBeEmptyDOMElement();
     rerender(<ProgressBar {...copy} state="paused" />);
     expect(status).toBeEmptyDOMElement();
-    rerender(<ProgressBar {...copy} value={2200} state="done" message="copied · 2.2 GB" />);
+    rerender(<ProgressBar {...copy} value={2200} state="done" message="2.2 GB copied" />);
     // the same element, so its new text is announced
     expect(screen.getByRole('status')).toBe(status);
-    expect(status).toHaveTextContent('copied · 2.2 GB');
+    expect(status).toHaveTextContent('2.2 GB copied');
   });
 
   it('offers cancel where stopping is safe, with pause before it where stopping would lose work', async () => {
@@ -127,7 +150,7 @@ describe('ProgressBar', () => {
     await user.click(screen.getByRole('button', { name: 'resume' }));
     expect(onResume).toHaveBeenCalledOnce();
 
-    rerender(<ProgressBar {...copy} {...actions} value={2200} state="done" message="copied · 2.2 GB" />);
+    rerender(<ProgressBar {...copy} {...actions} value={2200} state="done" message="2.2 GB copied" />);
     expect(screen.queryAllByRole('button')).toEqual([]);
   });
 
@@ -175,7 +198,7 @@ describe('ProgressBar', () => {
       <ProgressBar
         {...copy}
         state={state}
-        message={state === 'failed' ? 'Couldn’t finish: the disk is full.' : state === 'done' ? 'copied · 2.2 GB' : undefined}
+        message={state === 'failed' ? 'Couldn’t finish: the disk is full.' : state === 'done' ? '2.2 GB copied' : undefined}
         onCancel={() => undefined}
         onPause={() => undefined}
         onResume={() => undefined}

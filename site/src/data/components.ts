@@ -69,6 +69,7 @@ export const COMPONENTS: ComponentEntry[] = [
   { slug: 'text', name: 'text', exports: ['Text'], role: 'data display', summary: 'Text in one of the text styles.', react: 'components-data-display-text' },
   { slug: 'code', name: 'code', exports: ['Code'], role: 'data display', summary: 'Code and commands, inside a sentence or as a block.', react: 'components-data-display-code' },
   { slug: 'kbd', name: 'kbd', exports: ['Kbd'], role: 'data display', summary: 'A key to press.', react: 'components-data-display-kbd' },
+  { slug: 'facts', name: 'facts', exports: ['Facts'], role: 'data display', summary: 'What is known about one thing: a list of names and their values.', react: 'components-data-display-facts' },
 
   // feedback & status
   { slug: 'status', name: 'status', exports: ['Status', 'defineStates', 'STATE_SEVERITY'], role: 'feedback & status', summary: 'The state of one thing, with one of five meanings.', react: 'components-feedback-status-status' },

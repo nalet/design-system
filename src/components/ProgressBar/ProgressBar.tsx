@@ -14,18 +14,19 @@ export interface ProgressBarProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   value: number;
   /** The value at which the work is done. Default 100. */
   max?: number;
-  /** The amount, in the work's own unit: "1.4 of 2.2 GB". It follows the percentage. */
+  /** The amount, in the work's own unit: "1.4 of 2.2 GB". A value of its own, at the end of the line under the bar. */
   amount?: string;
   /** Under way (the default), paused or waiting, failed, or done. */
   state?: ProgressState;
   /**
-   * The words under the bar while it is under way or paused, in place of the
-   * ones the bar writes: for work that waits, with the reason.
+   * The state in the work's own words while it is under way or paused, in
+   * place of "paused": "waiting for the other disk". The bar still writes
+   * the percentage after it.
    */
   valueText?: string;
   /**
    * What the end says. Failed: what happened and what to do next, as a
-   * sentence. Done: the result in the item's own words, "copied · 2.2 GB".
+   * sentence. Done: the result in the item's own words, "2.2 GB copied".
    */
   message?: React.ReactNode;
   /** Shows "cancel" while the work is under way or paused. For work that is safe to stop. */
@@ -85,21 +86,15 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
   const share = at >= top ? 100 : Math.min(99, Math.round((at / top) * 100));
   const percent = fill(w.percent, { n: formatCount(share, lang) });
 
-  let written: string;
-  let spoken: string;
-  if (shown === 'failed') {
-    written = spoken = fill(w.failed, { percent });
-  } else if (valueText != null) {
-    written = spoken = valueText;
-  } else if (shown === 'paused') {
-    written = fill(w.paused, { percent });
-    spoken = fill(w.pausedSpoken, { percent });
-  } else if (amount != null) {
-    written = fill(w.valueWithAmount, { percent, amount });
-    spoken = fill(w.spokenWithAmount, { percent, amount });
-  } else {
-    written = spoken = percent;
-  }
+  // under the bar: the state where it has one, the percentage, the amount.
+  // each is a value of its own on the line; a screen reader hears them as a list.
+  // (a bar that failed draws no such line and speaks its own sentence.)
+  const stateWord = valueText ?? (shown === 'paused' ? w.paused : null);
+  const stopped = fill(w.failed, { percent });
+  const spoken =
+    shown === 'failed'
+      ? stopped
+      : [stateWord, percent, amount].filter((part) => part != null && part !== '').join(', ');
 
   const moving = shown === 'running' || shown === 'paused';
   const stops = moving && (onCancel || (shown === 'running' ? onPause : onResume));
@@ -161,7 +156,9 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
                 <StateGlyph state="neutral" />
               </span>
             ) : null}
-            <span className="nc-progress__words">{written}</span>
+            {stateWord != null && stateWord !== '' ? <span className="nc-progress__words">{stateWord}</span> : null}
+            <span className="nc-progress__words nc-progress__percent">{percent}</span>
+            {amount != null && amount !== '' ? <span className="nc-progress__words nc-progress__amount">{amount}</span> : null}
           </span>
         ) : null}
         {/* the end: on the page from the start and empty until the work ends, so that its text is said once, when it comes */}
@@ -171,7 +168,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
               <span className="nc-progress__icon" aria-hidden="true">
                 <StateGlyph state="error" />
               </span>
-              <span className="nc-progress__message">{message ?? written}</span>
+              <span className="nc-progress__message">{message ?? stopped}</span>
             </>
           ) : null}
           {shown === 'done' && message != null ? (

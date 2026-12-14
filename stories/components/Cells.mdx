@@ -14,7 +14,7 @@ The playground shows one date cell for you to change.
 
 ## examples
 
-`StatusCell` with its `state`, `text` and `detail`, in four states.
+`StatusCell` with its `state` and `text`, in four states, as chips and as text.
 
 <Canvas of={CellsStories.Statuses} />
 
@@ -35,11 +35,9 @@ You can see all three at work in every [data table](?path=/docs/components-data-
 ## implementation notes
 
 - There are three cells, `StatusCell`, `DateCell` and `IdentifierCell`, and `relativeDay`, which is the date cell's wording as a function.
-- `StatusCell` renders a `span` wrapper with a `Status` and, when there is a `detail`, the detail under it.
-- The detail is in the DOM in full, so a screen reader reads all of it. CSS clamps it to two lines on screen.
-- A string `detail` is also its `title`, the browser's native tooltip, so the lines that are cut off can still be seen.
-- Write the vocabulary once with `defineStates` and spread it in: `<StatusCell {...BACKLOG_STATES[row.state]} detail={why(row)} />`.
-- Today: a `detail` that isn't a plain string gets no `title` at all, so its cut-off lines can't be seen on screen.
+- `StatusCell` renders a `span` wrapper with a `Status`: one value, with no count and no reason in it.
+- Write the vocabulary once with `defineStates` and spread it in: `<StatusCell {...BACKLOG_STATES[row.state]} />`.
+- `detail` is deprecated. It still draws a line under the status in this version and goes with the next minor version: a date or a count gets a column of its own, a reason the row's details.
 - `DateCell` renders a `<time>` with the ISO `datetime`, and puts the full weekday, date and time in its `title`.
 - The compact relative part is `aria-hidden`, and its words, such as “5 days ago”, are in a visually hidden span, so a screen reader reads the words and not the short form.
 - An empty value is an `aria-hidden` dash and a visually hidden “no date”, so a screen reader says “no date” instead of skipping it. The words are `dateCell.noDate`, from the words of the page's language.

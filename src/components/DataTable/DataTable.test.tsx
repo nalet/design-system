@@ -153,13 +153,16 @@ describe('DataTable', () => {
     render(
       <Harness
         groupBy={(r) => r.show}
-        groupHeader={(g) => `${g.key} · ${g.rows.length} missing`}
+        groupHeader={(g) => `${g.key} S04`}
         groupAction={(g) => <button type="button">grab all {g.rows.length}</button>}
       />,
     );
     const grid = screen.getByRole('treegrid', { name: 'missing episodes' });
     expect(grid).toHaveAttribute('aria-rowcount', String(1 + 2 + EPS.length));
-    const group = screen.getByRole('row', { name: /the example show · 2 missing/i });
+    const group = screen.getByRole('row', { name: /the example show S04, 2 rows/i });
+    // the count is a value of its own after the name, not a part of the label
+    expect(group.querySelector('.nc-dt__grouplabel')).toHaveTextContent(/^The Example Show S04$/);
+    expect(group.querySelector('.nc-dt__groupcount > [aria-hidden]')).toHaveTextContent(/^2$/);
     expect(group).toHaveAttribute('aria-expanded', 'true');
     expect(group).toHaveAttribute('aria-level', '1');
     expect(screen.getByRole('row', { name: /S04E07/ })).toHaveAttribute('aria-level', '2');
@@ -213,6 +216,27 @@ describe('DataTable', () => {
     state: 'wanted',
   }));
 
+  it('writes how many a group holds after its name: its rows, the number the page gives, or nothing', () => {
+    const counts = () =>
+      Array.from(document.querySelectorAll('.nc-dt__group')).map(
+        (row) => row.querySelector('.nc-dt__groupcount > [aria-hidden]')?.textContent ?? null,
+      );
+    const { rerender } = render(<Harness groupBy={(r) => r.show} />);
+    const own = counts();
+    expect(own.every((n) => n != null && /^\d+$/.test(n))).toBe(true);
+    // the page knows the group is larger than the part the table holds
+    rerender(<Harness groupBy={(r) => r.show} groupCount={() => 2500} />);
+    expect(counts()).toEqual(own.map(() => '2,500'));
+    expect(screen.getAllByRole('row', { name: /, 2,500 rows$/ })).toHaveLength(own.length);
+    // one row is "1 row"
+    rerender(<Harness groupBy={(r) => r.show} groupCount={() => 1} />);
+    expect(screen.getAllByRole('row', { name: /, 1 row$/ })).toHaveLength(own.length);
+    // a group that shows no count
+    rerender(<Harness groupBy={(r) => r.show} groupCount={() => null} />);
+    expect(counts()).toEqual(own.map(() => null));
+    expect(document.querySelector('.nc-dt__groupcount')).toBeNull();
+  });
+
   it('reads as before in English: its own words, and its counts with their separator', () => {
     const { unmount } = render(<Harness rows={MANY} growing={2} />);
     expect(screen.getByRole('checkbox', { name: 'select every visible row' })).toBeInTheDocument();
@@ -222,8 +246,8 @@ describe('DataTable', () => {
     unmount();
     // rows without a name, and groups without a label of their own.
     render(<Harness rows={MANY} growing={3} rowLabel={undefined} groupBy={(r) => r.show} defaultCollapsedGroups={['The Example Show']} />);
-    expect(screen.getByRole('row', { name: 'The Example Show · 1,200' })).toBeInTheDocument();
-    expect(screen.getByRole('row', { name: 'Copper Valley · 1,300' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'The Example Show, 1,200 rows' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'Copper Valley, 1,300 rows' })).toBeInTheDocument();
     expect(screen.getAllByRole('checkbox', { name: 'select row' })).toHaveLength(3);
     expect(screen.getByText('3 of 2,500')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'show 3 more' })).toBeInTheDocument();
@@ -244,8 +268,12 @@ describe('DataTable', () => {
     expect(screen.getByText('2 / 2500')).toBeInTheDocument();
     first.unmount();
     render(page({ growing: 3, rowLabel: undefined, groupBy: (r) => r.show, defaultCollapsedGroups: ['The Example Show'] }));
-    expect(screen.getByRole('row', { name: 'The Example Show · 1.200' })).toBeInTheDocument();
-    expect(screen.getByRole('row', { name: 'Copper Valley · 1.300' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'The Example Show, 1.200 Zeilen' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'Copper Valley, 1.300 Zeilen' })).toBeInTheDocument();
+    // one row is "1 Zeile"
+    const one = render(page({ growing: 3, rowLabel: undefined, groupBy: (r) => r.show, defaultCollapsedGroups: ['The Example Show'], groupCount: () => 1 }));
+    expect(within(one.container).getAllByRole('row', { name: /, 1 Zeile$/ })).toHaveLength(2);
+    one.unmount();
     expect(screen.getAllByRole('checkbox', { name: 'zeile auswählen' })).toHaveLength(3);
     expect(screen.getByText('3 von 2.500')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '3 weitere anzeigen' })).toBeInTheDocument();

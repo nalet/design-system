@@ -38,7 +38,7 @@ export function filterTabId(idPrefix: string, tabId: string): string {
 
 /**
  * FilterTabs — key figures that filter one list: each tab is a count over a
- * label ("3 · needs attention"); choosing a tab filters the list below it. A
+ * label ("3" over "needs attention"); choosing a tab filters the list below it. A
  * tablist with automatic activation — arrow keys move and select, home and end
  * jump — and one tab stop.
  */

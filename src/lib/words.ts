@@ -49,8 +49,8 @@ export interface Words {
     rowDetails: string;
     /** The same for a table that gives its rows no names. */
     unnamedRowDetails: string;
-    /** A group row that is given no label of its own, its name and how many rows it holds: "{name} · {n}". */
-    group: string;
+    /** How many rows a group holds, for a screen reader, after the group's name: "{n} rows". */
+    groupRows: Counted;
     /** Under a table that grows: "{shown} of {total}". */
     shownOfTotal: string;
     /** The button that shows the next rows: "show {n} more". */
@@ -64,11 +64,15 @@ export interface Words {
     /** The button that shows an empty state's details. */
     details: string;
   };
+  facts: {
+    /** What a screen reader says for a fact without a value. */
+    noValue: string;
+  };
   filterBar: {
     /** The button the facets fold behind, and the group's name. */
     filters: string;
-    /** That button when facets are set: "filters · {n}". */
-    filtersActive: string;
+    /** How many facets are set, for a screen reader, after that button's name: "{n} set". */
+    filtersSet: Counted;
     /** The search field's name, where the page gives it none. */
     search: string;
     /** The button that empties the search and resets every facet. */
@@ -175,14 +179,8 @@ export interface Words {
   progressBar: {
     /** The share that is done: "{n}%". */
     percent: string;
-    /** Under the bar, the share and the amount: "{percent} · {amount}". */
-    valueWithAmount: string;
-    /** The same for a screen reader: "{percent}, {amount}". */
-    spokenWithAmount: string;
-    /** Under a bar that is paused: "paused · {percent}". */
+    /** The state under a bar that is paused, before the percentage: "paused". */
     paused: string;
-    /** The same for a screen reader: "paused, {percent}". */
-    pausedSpoken: string;
     /** A bar that failed, for a screen reader, and under it where the app gives no message: "stopped at {percent}". */
     failed: string;
     /** The button that stops the work. */
@@ -256,7 +254,7 @@ export const english: Words = {
     details: 'details',
     rowDetails: 'details: {name}',
     unnamedRowDetails: 'details',
-    group: '{name} · {n}',
+    groupRows: { one: '{n} row', other: '{n} rows' },
     shownOfTotal: '{shown} of {total}',
     showMore: { one: 'show {n} more', other: 'show {n} more' },
   },
@@ -266,9 +264,12 @@ export const english: Words = {
   emptyState: {
     details: 'details',
   },
+  facts: {
+    noValue: 'no value',
+  },
   filterBar: {
     filters: 'filters',
-    filtersActive: 'filters · {n}',
+    filtersSet: { one: '{n} set', other: '{n} set' },
     search: 'search',
     clearAll: 'clear all',
   },
@@ -341,10 +342,7 @@ export const english: Words = {
   },
   progressBar: {
     percent: '{n}%',
-    valueWithAmount: '{percent} · {amount}',
-    spokenWithAmount: '{percent}, {amount}',
-    paused: 'paused · {percent}',
-    pausedSpoken: 'paused, {percent}',
+    paused: 'paused',
     failed: 'stopped at {percent}',
     cancel: 'cancel',
     pause: 'pause',
@@ -398,7 +396,7 @@ export const german: Words = {
     details: 'details',
     rowDetails: 'details: {name}',
     unnamedRowDetails: 'details',
-    group: '{name} · {n}',
+    groupRows: { one: '{n} Zeile', other: '{n} Zeilen' },
     shownOfTotal: '{shown} von {total}',
     showMore: { one: '{n} weitere anzeigen', other: '{n} weitere anzeigen' },
   },
@@ -408,9 +406,12 @@ export const german: Words = {
   emptyState: {
     details: 'details',
   },
+  facts: {
+    noValue: 'kein wert',
+  },
   filterBar: {
     filters: 'filter',
-    filtersActive: 'filter · {n}',
+    filtersSet: { one: '{n} gesetzt', other: '{n} gesetzt' },
     search: 'suche',
     clearAll: 'alle zurücksetzen',
   },
@@ -484,10 +485,7 @@ export const german: Words = {
   progressBar: {
     // a no-break space stands between the number and the sign
     percent: '{n}\u00a0%',
-    valueWithAmount: '{percent} · {amount}',
-    spokenWithAmount: '{percent}, {amount}',
-    paused: 'pausiert · {percent}',
-    pausedSpoken: 'pausiert, {percent}',
+    paused: 'pausiert',
     failed: 'bei {percent} angehalten',
     cancel: 'abbrechen',
     pause: 'pausieren',

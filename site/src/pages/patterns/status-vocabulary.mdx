@@ -44,7 +44,8 @@ Some things look like statuses but aren't:
 
 1. **The meaning.** One of five: neutral, information, success, warning or error. It decides the colour, and the small shape in front of the words, so a status never relies on colour alone. [Colour](/design-system/styles/colour/#semantic-state) explains what each meaning stands for, and what it isn't used for.
 2. **The words.** The status in the item's own words, two or three of them: “missing”, “on its way”, “needs attention”.
-3. **The detail** (optional). One line on why, or on what happens next: “nothing found · again in 6h”. Technical errors go behind it, in a tooltip or under details, not in it.
+
+A status is one value. It holds no count, no reason and no second status: those are facts of their own, and each has its own place.
 
 A <Term id="screen-reader">screen reader</Term> reads warnings and errors with their meaning first: “error: needs attention”.
 
@@ -58,7 +59,7 @@ A <Term id="screen-reader">screen reader</Term> reads warnings and errors with t
 1. **List every value the system has.** For a backlog: wanted, queued, searching, grabbed, downloaded, waiting, failed and held.
 2. **Group them by what people need to know**, not by how the system works: missing (nothing is under way), on its way (something is), needs attention (a person has to act), and held.
 3. **Give each group one meaning.** The words decide it: “on its way” is information, not success, because nothing is done yet.
-4. **Write the detail for each value.** Queued becomes “queued for a search and grab”; waiting becomes “waiting for the catalog”.
+4. **Give everything else its own place.** What happens next is a date, in a column of its own: “next search”. How many is a number, in a column of its own. Why an item is in its state is a sentence, in the row's details. None of them is written into the status.
 5. **Put it all in one table, and show every status from it.** The status component's [React page](/design-system/react/?path=/docs/components-feedback-status-status--docs) shows how to write that table in code, so a reviewer can see in one place that “connection firewalled” is a warning.
 
 ## one status, end to end
@@ -78,7 +79,7 @@ Some lists are best sorted by urgency, the most urgent first: errors, then warni
 
 ## examples
 
-| item | the system's value | status | meaning | detail |
+| item | the system's value | status | meaning | the reason, in the row's details |
 | --- | --- | --- | --- | --- |
 | Backlog item | failed | needs attention | Error | The download finished, but the file didn't match the episode |
 | Backlog item | waiting | on its way | Information | Waiting for the catalog |
@@ -99,7 +100,7 @@ Some lists are best sorted by urgency, the most urgent first: errors, then warni
 </DoDont>
 
 <DoDont>
-  <Do caption="One status per row, and the detail says why.">
+  <Do caption="One status per row. What happens next is a date, in the column beside it.">
     <OneStatusPerRow />
   </Do>
   <Dont caption="Two statuses on one row: which one is true?">
@@ -118,7 +119,7 @@ Some lists are best sorted by urgency, the most urgent first: errors, then warni
 
 ## accessibility
 
-Statuses are text, not buttons, so the keyboard passes over them. The small shape is decoration: a screen reader reads the words, and for warnings and errors, the meaning first. In a table, the full detail is there for screen readers even where the screen cuts it short after two lines.
+Statuses are text, not buttons, so the keyboard passes over them. The small shape is decoration: a screen reader reads the words, and for warnings and errors, the meaning first.
 
 ## related
 

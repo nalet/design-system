@@ -27,6 +27,7 @@ Baseline (never traded): WCAG 2.2 AA (text contrast >= 4.5:1, tested), named con
 ## voice — ${site('foundations/content-voice/')}
 - Monospace (titles, headings, buttons, tabs, navigation, status chips, table headers, menu items, codes) is lowercase in every language; names and codes inside keep their case. The components lowercase by CSS, so wrap a name inside such a label in <KeepCase> (or class nc-keep-case): \`find <KeepCase>German</KeepCase> for 4 selected\`.
 - The body face (descriptions, messages, toasts, dialog bodies, empty states, field labels and hints, docs prose) follows the language: sentence case, acronyms, German nouns capitalised.
+- A fact is a name and its value, kept apart: one fact per table column (the header names it) or per name-and-value pair (\`<Facts>\`); two facts never share a line, so no "62% · 1.4 of 2.2 gb", no "name · 12", no "8 queued · 2 skipped". A value is data with nothing written around it. A status is one value from the domain's short list: no count, no reason, no second status in it; a count, a date or a next step gets a column or a fact of its own; a reason is a sentence in the row's details. Sentences are for what must be explained: an error's reason, a dialog's question, an empty state's line, a field's hint.
 - Messages: what is true, what it means, what to do. Buttons: a verb and its object ("grab 8 selected"), never "ok"/"submit".
 - Counts, dates and the components' own words follow the page's language: the \`lang\` of the root element, or \`<Language lang="de">\` around a part. English and German words are built in; another language, or single texts, go in \`<Language words={…}>\`. Write your own counts with \`formatCount(n, lang)\` and \`counted({ one, other }, n, lang)\`, with \`lang\` from \`useLanguage()\`: never join a number to a word by hand, never set a language cell by cell.
 
@@ -37,6 +38,7 @@ Baseline (never traded): WCAG 2.2 AA (text contrast >= 4.5:1, tested), named con
 - Use the reader's words and speak to them ("you"); internal names, setting keys and error codes go under details.
 - Leave out: repeats of what is visible; instructions the button beside them already gives (a failure says its reason, "Can't reach the server.", not "try again"); praise and promise words (seamless, effortless, smart, powerful, simply, successfully); hedges and padding (may, some, various, in order to, please note); decoration (emoji, exclamation marks, three-adjective lists, stacked dashes and colons).
 - One number and one word per thing, across the whole screen.
+- Before shipping, ask of every cell, line and label: does it hold more than one fact? is its name beside it or over it? is the status one word from the list?
 - Before shipping, ask of every text: true right now? true on every installation? would anyone miss it? the reader's words? agrees with the rest of the screen? speaks to the reader? promises nothing unbuilt? reads well in a screenshot with real data?
 - Find every text, including what the server writes (statuses, reasons, errors); search it for the request's wording and the project's internal words; list the texts you changed for review.
 

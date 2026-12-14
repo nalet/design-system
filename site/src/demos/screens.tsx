@@ -9,6 +9,7 @@ import {
   Banner,
   Button,
   Checkbox,
+  Facts,
   Field,
   Icon,
   IconButton,
@@ -54,7 +55,20 @@ export function TouchControls() {
         </IconButton>
       </div>
       {shown ? (
-        <Banner state="warning" details="storage-02 · disk 3 · 14 read errors since 09:12" onDismiss={() => setShown(false)}>
+        <Banner
+          state="warning"
+          details={
+            <Facts
+              items={[
+                { name: 'volume', value: 'storage-02' },
+                { name: 'disk', value: 3 },
+                { name: 'read errors', value: 14 },
+                { name: 'since', value: '09:12' },
+              ]}
+            />
+          }
+          onDismiss={() => setShown(false)}
+        >
           One disk in storage-02 is slow.
         </Banner>
       ) : (
@@ -74,17 +88,19 @@ export function TouchControls() {
 
 interface Episode {
   episode: string;
+  name: string;
   length: string;
 }
 
 const EPISODES: Episode[] = [
-  { episode: 'S01E01 · Arrival', length: '52 min' },
-  { episode: 'S01E02 · The Harbour', length: '48 min' },
-  { episode: 'S01E03 · Low Tide', length: '50 min' },
+  { episode: 'S01E01', name: 'Arrival', length: '52 min' },
+  { episode: 'S01E02', name: 'The Harbour', length: '48 min' },
+  { episode: 'S01E03', name: 'Low Tide', length: '50 min' },
 ];
 
 const EPISODE_COLUMNS: TableColumn<Episode>[] = [
   { key: 'episode', header: 'episode' },
+  { key: 'name', header: 'name' },
   { key: 'length', header: 'length', align: 'right' },
 ];
 

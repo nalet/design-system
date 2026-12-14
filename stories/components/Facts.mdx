@@ -1,0 +1,55 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as FactsStories from './Facts.stories';
+
+<Meta of={FactsStories} />
+
+# facts
+
+When to list facts and when to use a table, how a name and a value are written, and what a status may hold is on the guidelines site: **[facts guidance →](https://nalet.github.io/design-system/components/facts/)**
+
+<Canvas of={FactsStories.Playground} />
+
+## examples
+
+Each item is one fact: a `name` and one `value`.
+
+<Canvas of={FactsStories.Volume} />
+
+`columns` stands two or three facts side by side where there is room.
+
+<Canvas of={FactsStories.SideBySide} />
+
+`layout="above"` puts each name above its value.
+
+<Canvas of={FactsStories.Above} />
+
+A status is one value; each count is a fact of its own.
+
+<Canvas of={FactsStories.StatusAndCounts} />
+
+An empty value shows the empty text.
+
+<Canvas of={FactsStories.EmptyValues} />
+
+The list measures its own box and folds where it has no room.
+
+<Canvas of={FactsStories.Narrow} />
+
+## implementation notes
+
+- It renders a `div` that holds a `dl`; each fact is a `div` with one `dt` and one `dd`.
+- The `div` around a fact is `display: contents` while names stand beside values, so every name shares one grid track as wide as the longest name.
+- An empty `value` (`null`, `undefined`, `''`, `true` or `false`) shows `emptyText`, an em dash by default, hidden from assistive technology, and “no value” for a screen reader in the page's language (`facts.noValue`). `0` is a value.
+- With `aria-label` or `aria-labelledby` the box gets `role="group"`; without one it has no role.
+- The box is a size container (`container-type: inline-size`). At 544px or less three facts side by side become two; at 384px or less one fact stands on a line; at 224px or less a name goes above its value.
+- A size container gets no width from its content. Where its place gives it none either, such as a row or a centred box, the box is 256px wide (`contain-intrinsic-inline-size: 16rem`) and never wider than its place; everywhere else it fills its place. In a row, give it a share of the row (`flex: 1`).
+- Every other attribute passes through to the box, and the `ref` reaches it.
+- `id` on a fact is its React key, for a list that changes or holds one name twice.
+
+| key | does |
+| --- | --- |
+| `tab` | Skips the list, and stops at any control a value holds. |
+
+## props
+
+<ArgTypes of={FactsStories} />

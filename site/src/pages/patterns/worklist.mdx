@@ -59,7 +59,7 @@ Two more parts appear only at times. When there is nothing to list, a message ta
 - **Changing the view starts again at the top.** A new tab or a new filter goes back to the first hundred rows. A refresh of the data keeps people's place.
 - **People act on what they can see.** In the live example, a filter that hides a selected row also unselects it, so “grab 8 selected” never grabs rows that are out of sight. How a selection should behave across filters is [under review](/design-system/patterns/selection-and-bulk-actions/#keeping-a-selection).
 - **The toolbar and the table's header stay in view** while the list scrolls.
-- **After an action**, the toast counts what happened, “8 episodes queued · 2 skipped: held already or under way”, and the rows update when the data reloads. A failed action shows as an error banner, with the technical details behind “details”.
+- **After an action**, the toast counts what happened, “8 episodes queued”, or done of asked where a part was left out, “6 of 8 episodes queued”, and the rows update when the data reloads. A failed action shows as an error banner, with the technical details behind “details”.
 
 <DoDont>
   <Do caption="One banner for the one thing the list leaves out, with a way forward.">
@@ -104,7 +104,7 @@ The React page shows both as whole pages: [nothing missing](/design-system/react
 - **Facts.** What readers may wonder about: when the data was last refreshed, what runs by itself.
 - **Tabs.** The items' states in their own words, with counts: “missing”, “on their way”, “needs attention”.
 - **Toolbar.** The count and what is shown: “2,500 missing”, “81 need attention”.
-- **Groups.** The parent's own name and its count: “The Quiet Harbour · S04 · 8 missing”.
+- **Groups.** The parent's own name, “The Quiet Harbour S04”. The table writes how many rows the group holds after the name, as a value of its own.
 
 ## related
 

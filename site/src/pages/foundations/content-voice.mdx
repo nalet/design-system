@@ -8,6 +8,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
 import { English, German } from '@site/examples/language';
+import { CheckFacts } from '@site/demos/components/facts';
 
 # content & voice
 
@@ -59,21 +60,48 @@ The system speaks with two voices, and the typeface tells them apart.
   </Dont>
 </DoDont>
 
+## a fact is a name and its value
+
+A screen that shows data shows facts. Each fact has a name and one value, and the screen keeps the two apart: the name in a column's header or a label, the value in the cell or beside the label.
+
+- **One fact, one place.** In a table, a column holds one fact and its header names it. Outside a table, the facts are a list of names and values: <C slug="facts" />. Two facts never share a line.
+- **A value is data.** A number with its unit, a date, a name, yes or no. Nothing is written around it.
+- **A <Term id="status">status</Term> is one value from a short list** that the domain writes once ([status vocabulary](/design-system/patterns/status-vocabulary/)): one or two words, drawn as a <C slug="status" />. It holds no count, no reason and no second status. Where two could hold, the list says which one wins.
+- **A count has a place of its own:** a column beside the status, or a fact beside it. Not inside it.
+- **A sentence is for what must be explained:** the reason of an error, the question of a dialog, the line of an empty state, the hint of a field. What a system said in its own words, such as an error from a server, stands in a row's details.
+
+A line that joins facts can't be sorted, filtered, compared down a column or exported. It also reads as somebody's summary of the data, and every screen words it a little differently.
+
+| instead of this line | these facts |
+| --- | --- |
+| A status that reads “1 missing, 2 on their way” | status: missing. Two columns: missing 1, on the way 2 |
+| Over a list, “checked 14 dec 18:48, 4,826 titles, 281 break a rule” | checked: 14 dec 2026, 18:48. Titles: 4,826. Breaking a rule: 281 |
+| Under a bar, “62%, 1.4 of 2.2 GB” | progress: 62%. Done: 1.4 GB. Size: 2.2 GB |
+| A status that reads “3 failed, retried twice” | status: failed. Failed: 3. Retries: 2 |
+
+<DoDont>
+  <Do column caption="Each fact has its name. Any one of them can be found, compared and copied.">
+    <CheckFacts />
+  </Do>
+  <Dont column caption="The same facts as one line. The reader takes it apart again, and no list can sort by it.">
+    <Text variant="ui">Failed: 281 of 4,826 checked, retried twice</Text>
+  </Dont>
+</DoDont>
+
 ## write what is true, then what to do
 
-Most of what a screen says has one of five shapes. Each one says what is true first, and then what people can do.
+What a screen says in words has one of four shapes. Each one says what is true first, and then what people can do.
 
 | part | says | for example |
 | --- | --- | --- |
-| A <Term id="status">status</Term> | The state, in the object's own words | “on its way”, “needs attention”, “connection firewalled” |
-| Its detail | Why, or what happens next | “nothing found · again in 6h”, “the release was removed by its source” |
+| A <Term id="status">status</Term> | The state, one value in the object's own words | “on its way”, “needs attention”, “connection firewalled” |
 | A message | What is true, and what it means | “105 titles can't be checked: the catalog holds them without an identity.” |
 | An action | A verb and its object | “ask the catalog again”, “grab 8 selected”, “clear filters” |
-| An empty state | What is true, why, and the way forward | “no matches” · “Nothing in this list fits the search and filters.” · “clear filters” |
+| An empty state | What is true, why, and the way forward | “no matches”, “Nothing in this list fits the search and filters.”, “clear filters” |
 
 ## primary text stays human
 
-Ids, codes, raw errors and technical status codes help an operator fix things, so we keep them, just not in the sentence. A <C slug="banner" /> puts them under its “details”; a table puts them behind a details toggle on each row; a status cell shows a raw search error when the pointer rests on it.
+Ids, codes, raw errors and technical status codes help an operator fix things, so we keep them, just not in the sentence. A <C slug="banner" /> puts them under its “details”; a table puts them in a [row's details](/design-system/components/data-table/#a-rows-details).
 
 The main text is what a person can act on without knowing how the system works inside.
 
@@ -87,7 +115,7 @@ The main text is what a person can act on without knowing how the system works i
 ## numbers and dates
 
 - Counts use a <Term id="thousands-separator">thousands separator</Term>: “2,500”, not “2500”. The components format their counts this way for you.
-- A date is said both ways, as a date and as how long ago: “12 oct 2026 · 5d ago”, as the <C slug="table-cells">date cell</C> does.
+- A date is one value: “12 oct 2026”. The <C slug="table-cells">date cell</C> can show how long ago beside it, “5d ago”, in a quieter grey; a column people sort or export shows the date alone.
 - “n of m” reads as shown of total: “100 of 2,500”.
 - Plurals agree with their number: “1 title”, “105 titles”; “8 episodes queued”, “1 movie queued”.
 
@@ -99,7 +127,8 @@ The examples on this page are English. On a page in another language, every numb
 | --- | --- | --- |
 | A count | 2,500 | 2.500 |
 | A number with its unit | 12.4 GB | 12,4 GB |
-| A date, and how long ago | 12 oct 2026 · 5d ago | 12. okt. 2026 · vor 5 tagen |
+| A date | 12 oct 2026 | 12. okt. 2026 |
+| How long ago | 5d ago | vor 5 tagen |
 | Shown of total | 100 of 2,500 | 100 von 2.500 |
 | A sentence that counts | 1 result, 105 results | 1 Ergebnis, 105 Ergebnisse |
 

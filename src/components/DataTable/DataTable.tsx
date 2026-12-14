@@ -100,8 +100,14 @@ export interface DataTableProps<Row> {
 
   /** Groups rows under header rows, in order of first appearance after sorting. */
   groupBy?: (row: Row) => string;
-  /** The group row's label, usually with a count: "The Example Show · S04 · 8 missing". Default: the group's key and how many rows it holds. */
+  /** The group row's label: the group's name, "The Example Show S04". Default: the group's key. The count is not part of it: the table writes it after the name. */
   groupHeader?: (group: DataTableGroup<Row>) => React.ReactNode;
+  /**
+   * How many the group holds, written after its name as a value of its own.
+   * Default: the number of its rows. Give the true number where the table
+   * holds only a part of the group, or `null` for a group that shows none.
+   */
+  groupCount?: (group: DataTableGroup<Row>) => number | null;
   /** An action on the whole group (one ghost button). */
   groupAction?: (group: DataTableGroup<Row>) => React.ReactNode;
   /** Controlled collapsed groups; omit to let the table keep them. */
@@ -503,6 +509,7 @@ export function DataTable<Row>({
   rowLabel,
   groupBy,
   groupHeader,
+  groupCount,
   groupAction,
   collapsedGroups,
   onCollapsedGroupsChange,
@@ -911,6 +918,18 @@ export function DataTable<Row>({
     return { shownColumns: columns.filter((c) => !popped(c)), popins: columns.filter(popped) };
   }, [columns, primary, hideLow, hideMedium]);
   const colCount = shownColumns.length + (selectable ? 1 : 0) + (detailsColumn ? 1 : 0);
+
+  // how many a group holds: a value of its own after the name, never a part of it.
+  const groupSize = (group: DataTableGroup<Row>) => {
+    const n = groupCount ? groupCount(group) : group.rows.length;
+    if (n == null) return null;
+    return (
+      <span className="nc-dt__groupcount">
+        <span aria-hidden="true">{formatCount(n, lang)}</span>
+        <span className="nc-sr-only">, {counted(words.dataTable.groupRows, n, lang)}</span>
+      </span>
+    );
+  };
   const partId = (key: string) => `${baseId}-${encodeURIComponent(key)}`;
   const detailsLabel = (row: Row) =>
     rowLabel ? fill(words.dataTable.rowDetails, { name: rowLabel(row) }) : words.dataTable.unnamedRowDetails;
@@ -1037,13 +1056,9 @@ export function DataTable<Row>({
                     <svg viewBox="0 0 12 12" width="0.75rem" height="0.75rem" fill="none" aria-hidden="true" className="nc-dt__caret">
                       <path d="M4 2.5 L7.5 6 L4 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
                     </svg>
-                    <span className="nc-dt__grouplabel">
-                      {groupHeader
-                        ? groupHeader(item.group)
-                        : fill(words.dataTable.group, {
-                            name: item.group.key,
-                            n: formatCount(item.group.rows.length, lang),
-                          })}
+                    <span className="nc-dt__groupname">
+                      <span className="nc-dt__grouplabel">{groupHeader ? groupHeader(item.group) : item.group.key}</span>
+                      {groupSize(item.group)}
                     </span>
                     {groupAction ? <span className="nc-dt__groupaction">{groupAction(item.group)}</span> : null}
                   </div>

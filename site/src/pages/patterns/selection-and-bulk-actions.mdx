@@ -97,7 +97,7 @@ Today the header checkbox selects every row on the screen, but not the rows past
 
 - **It takes the title bar's place while something is selected**, with the count, “clear”, and the actions. With nothing selected, it is the list's title bar again.
 - **One emphasized action**: the one people use most, labelled with a verb, what it acts on, and the count. The count keeps it honest: people check it before they press.
-- **An action that only works for some of the selected rows stays available.** It acts on those it can, and says what it skipped: “6 queued · 2 already on their way”.
+- **An action that only works for some of the selected rows stays available.** It acts on those it can, and says how many of those asked it did: “6 of 8 episodes queued”.
 - **An action that can be undone runs at once**, without asking. One that deletes, or can't be undone, asks first, in a <C slug="modal">dialog</C> with the count in its title and on its button.
 
 <DoDont>
@@ -134,7 +134,7 @@ Today the header checkbox selects every row on the screen, but not the rows past
 
 - **Update the rows.** Their status shows the new state, “on its way”. Keep the rows people just acted on in the list, unless the list is defined by the old state, like a “needs attention” tab; then say that they left.
 - **Clear the selection the action used.** The toolbar goes back to its title, and a screen reader hears “selection cleared”.
-- **Confirm in a toast that counts** what happened, and what didn't and why: “6 episodes queued · 2 skipped: on their way already”.
+- **Confirm in a toast that counts** what happened: “8 episodes queued”, or done of asked where a part was left out, “6 of 8 episodes queued”. Why a row was left out is in the row: its status says it.
 - **Count skipped rows; don't hide them.** Rows get skipped when their state changed after they were selected, or when a service refuses some.
 - **When the action fails**, or partly fails and people need to do something, say so in a <Term id="banner">banner</Term> above the list, with a way forward, not in a toast. See [message handling](/design-system/patterns/message-handling/).
 
@@ -160,7 +160,7 @@ Today the header checkbox selects every row on the screen, but not the rows past
 </figure>
 
 - **Sorting, showing more and refreshing keep it.**
-- **Filtering keeps it too.** Rows hidden by a filter stay selected, and the toolbar says so: “8 selected · 3 hidden by filters”.
+- **Filtering keeps it too.** Rows hidden by a filter stay selected, and the toolbar says so: “8 selected, 3 of them hidden by filters”.
 - **Leaving the view clears it**, and so does a finished bulk action, which says its result in a toast.
 
 The data table keeps whatever selection the app gives it; keeping or clearing it is up to the app. With every change it says what was pressed: one row, a range, or the header's checkbox, and which visible rows that ticked or unticked. A view that keeps hidden rows applies that change to its own selection, so unticking the one row on the screen leaves the hidden rows ticked, and only the header's checkbox clears. Nothing counts the rows a filter hides yet; the toolbar can show that count when the app keeps it. The [worklist](/design-system/patterns/worklist/)'s live example is older than this rule: it unselects a row as soon as a filter hides it.
@@ -197,7 +197,7 @@ The names the table and the toolbar bring themselves, and what the toolbar reads
 - **The count.** “8 selected”, with thousands separators: “2,500 selected”.
 - **The bulk action.** A verb, what it acts on, and the count: “grab 8 selected”, “restart 3 workloads”. Not “ok”, “apply” or “submit”.
 - **Select all.** The number that will be selected: “select all 2,500”.
-- **Hidden rows.** The count after the selection: “8 selected · 3 hidden by filters”.
+- **Hidden rows.** Said with the selection: “8 selected, 3 of them hidden by filters”.
 - **Clear.** “clear”.
 - **The toolbar's title.** What the list holds: “2,500 missing”, “40 workloads”.
 - **Row menu items.** A verb for the one row: “grab now”, “search again”.

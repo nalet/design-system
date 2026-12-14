@@ -39,20 +39,15 @@ export function VocabularyMapping() {
 
 export function StatusAnatomy() {
   return (
-    <Sketch h={88} label="One status, close up: 1 its meaning, shown by its colour and its own shape, here a red cross for an error; 2 its words, needs attention; 3 its detail, the release was removed by its source.">
-      <rect className="sk-screen" x={1} y={1} width={318} height={86} />
+    <Sketch h={72} label="One status, close up: 1 its meaning, shown by its colour and its own shape, here a red cross for an error; 2 its words, needs attention.">
+      <rect className="sk-screen" x={1} y={1} width={318} height={70} />
       <g transform="translate(30 30) scale(1.6)">
         <Status x={0} y={0} tone="err" text="needs attention" glyph />
-        <Word x={0} y={16} size="xs" tone="dim" mono={false}>
-          The release was removed by its source
-        </Word>
       </g>
       <Callout x={16} y={16} n={1} />
       <Pointer x1={22} y1={19} x2={30} y2={28} />
       <Callout x={196} y={18} n={2} />
       <Pointer x1={190} y1={20} x2={176} y2={28} />
-      <Callout x={210} y={74} n={3} />
-      <Pointer x1={204} y1={72} x2={194} y2={60} />
     </Sketch>
   );
 }
@@ -133,13 +128,13 @@ export function ColourContradicts() {
 
 export function OneStatusPerRow() {
   return (
-    <Sketch w={220} h={44} label="A row with one status, missing, and its detail: search failed, again in 2h.">
+    <Sketch w={220} h={44} label="A row with one status, missing. Beside it, in a column of its own, the date of the next search: 17 oct, 14:00.">
       <Word x={12} y={20} size="xs" tone="strong">
         S04E07
       </Word>
       <Status x={56} y={15.5} tone="neutral" text="missing" glyph />
-      <Word x={56} y={33} size="xs" tone="dim" mono={false}>
-        search failed · again in 2h
+      <Word x={128} y={20} size="xs" tone="dim">
+        17 oct, 14:00
       </Word>
     </Sketch>
   );

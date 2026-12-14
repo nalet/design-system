@@ -8,6 +8,7 @@ import {
   Button,
   DataTable,
   EmptyState,
+  Facts,
   IdentifierCell,
   StatusCell,
   type DataTableColumn,
@@ -71,9 +72,14 @@ export function RowPress() {
         onRowPress={(b) => setOpened(code(b))}
         stickyHeader={false}
       />
-      <span style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>
-        opened: {opened} · {selected.size} selected
-      </span>
+      <Facts
+        aria-label="what the page heard"
+        columns={2}
+        items={[
+          { name: 'opened', value: opened },
+          { name: 'selected', value: selected.size },
+        ]}
+      />
     </div>
   );
 }

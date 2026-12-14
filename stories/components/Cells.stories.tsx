@@ -59,10 +59,12 @@ export const DatesInGerman: Story = {
 export const Statuses: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--s-3)', width: 320 }}>
-      <StatusCell state="neutral" text="missing" detail="nothing found · again in 6h" />
-      <StatusCell state="information" text="on its way" detail="waiting for the catalog" />
-      <StatusCell state="error" text="needs attention" detail="no release passed the quality profile: every one was below 720p" />
+      <StatusCell state="neutral" text="missing" />
+      <StatusCell state="information" text="on its way" />
+      <StatusCell state="error" text="needs attention" />
       <StatusCell state="success" text="held" />
+      <StatusCell state="error" text="needs attention" appearance="text" />
+      <StatusCell state="success" text="held" appearance="text" />
     </div>
   ),
 };
@@ -72,7 +74,7 @@ export const Identifiers: Story = {
     <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
       <IdentifierCell title="S04E07" text="The Long Way Round" />
       <IdentifierCell title="S04E08" />
-      <IdentifierCell title="worker-2" text="Rack 4 · zone B" />
+      <IdentifierCell title="vol-2" text="Media library" />
     </div>
   ),
 };

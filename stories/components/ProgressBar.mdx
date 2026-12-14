@@ -45,8 +45,8 @@ Inside `data-nc-screen="tv"`, the first line is 14px and the buttons are large.
 - The bar is a native `<progress>` with `value` and `max`. It lies over the track, transparent, and the filled part is drawn under it, so every browser draws the same bar.
 - `label` is the first line and the bar's name (`aria-labelledby`). Without a `label`, pass `aria-label`, or put the bar in a [field](?path=/docs/components-inputs-field--docs): its `<label>` then names the `<progress>`.
 - `value` is clamped to 0…`max`. The percentage is rounded, and stays at 99 until `value` reaches `max`.
-- The words under the bar are built from the percentage and `amount`: “62% · 1.4 of 2.2 gb”. They are set in lowercase by CSS and are `aria-hidden`: the `<progress>` carries the same words in `aria-valuetext`, with a comma and the amount as you wrote it, “62%, 1.4 of 2.2 GB”.
-- `valueText` replaces both, the words under the bar and `aria-valuetext`, while the state is `running` or `paused`.
+- Under the bar, each value is an element of its own: the state's word where there is one (`paused`, or `valueText`), the percentage (`.nc-progress__percent`), and `amount` at the line's end (`.nc-progress__amount`). They are set in lowercase by CSS and are `aria-hidden`: the `<progress>` carries them in `aria-valuetext` as a list with commas, the amount as you wrote it, “62%, 1.4 of 2.2 GB”.
+- `valueText` is the state in the work's own words while the state is `running` or `paused`, in place of “paused”: “waiting for the other disk”. The bar still writes the percentage after it, under the bar and in `aria-valuetext`.
 - The bar has no state for work of unknown size: `value` is required. Until the total is known, render a [spinner](?path=/docs/components-feedback-status-spinner--docs).
 - `state="paused"` draws the bar in `--state-neutral`, `failed` in `--state-error`. In both, the `<progress>` keeps its value.
 - `state="done"` removes the `<progress>`; `message` shows with the success glyph.

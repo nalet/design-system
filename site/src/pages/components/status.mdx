@@ -30,7 +30,8 @@ A status says where one object stands, such as a host, an episode or a title, in
 - **For a condition of the whole page or list**, such as “105 titles can't be checked”. Use a <C slug="banner" /> above the content. It says it once, for everything below it, instead of a status in every row.
 - **To confirm an action that just finished**, such as “8 episodes queued”. Use a <C slug="toast" />: a short confirmation of what people just did.
 - **For a list with nothing in it, or one that couldn't load.** Use an <C slug="empty-state" /> in place of the list. There is no object there to give a status to.
-- **For a status and its reason in a data table.** Use the <C slug="table-cells">status cell</C>. It shows this same status, with a detail line under it.
+- **For a status in a data table.** Use the <C slug="table-cells">status cell</C>: this same status, in a cell. Its reason goes in the row's details; a date or a count gets a column of its own.
+- **For a number.** A status holds no count: “missing”, not “3 missing”. The count goes in a column beside it or in a <C slug="facts">fact</C> of its own.
 
 ## anatomy
 

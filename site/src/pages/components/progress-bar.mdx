@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: progress bar
-description: A progress bar shows how far work of a known size has come, such as a copy or an upload. A bar fills from the start, and the words under it say exactly how far.
+description: A progress bar shows how far work of a known size has come, such as a copy or an upload. A bar fills from the start, and the percentage under it says exactly how far.
 component: progress-bar
 ---
 import { Kbd, ProgressBar } from '@nalet/design-system';
@@ -12,7 +12,7 @@ import { Playground, States, Stopping, Waiting, Live, Failed, OnTouch, OnTv } fr
 
 # progress bar
 
-A progress bar shows how far work has come when its size is known: a copy, an upload, a check of many files. A bar fills from the start, and the words under it say exactly how far. People read the words; the bar shows it at a glance.
+A progress bar shows how far work has come when its size is known: a copy, an upload, a check of many files. A bar fills from the start, and the percentage under it says exactly how far. People read the number; the bar shows it at a glance.
 
 <Example label="a progress bar" column>
   <Playground />
@@ -29,14 +29,14 @@ A progress bar shows how far work has come when its size is known: a copy, an up
 - **For a wait of unknown length.** Use a <C slug="spinner" />. Until the work knows its total, a bar would stand empty, and a bar that doesn't move reads as stuck.
 - **For an action that takes a moment**, like a save. Use the busy state of the <C slug="button" />: the wait then sits in the button that was pressed.
 - **While a table's rows load.** The <C slug="data-table" /> shows that by itself.
-- **For how full something is**, such as a disk. That is a measure, not work under way, and a progress bar promises an end. Say it in words: “1.4 of 2.2 gb used”.
+- **For how full something is**, such as a disk. That is a measure, not work under way, and a progress bar promises an end. Say it as <C slug="facts" />: used 1.4 GB, size 2.2 GB.
 
 ## anatomy
 
 1. **What is under way.** The first line, in the <Term id="body-face">body face</Term>: “Copying 3 files”. It is also the bar's name for a <Term id="screen-reader">screen reader</Term>.
 2. **Cancel and pause** (optional). Quiet buttons at the end of the first line.
 3. **Bar.** A track as wide as its container, thin and square at both ends. It fills from the start as the work gets done.
-4. **The value in words.** Under the bar, in <Term id="monospace">monospace</Term>: the percentage, then the amount.
+4. **The values.** Under the bar, in <Term id="monospace">monospace</Term>, each a value of its own: the percentage at the start of the line and, where it is given, the amount at its end. A bar that is paused or waits says so before the percentage.
 5. **The end**, in the value's place. When the work failed: the error's <Term id="glyph">glyph</Term>, a sentence that says what happened, and “try again”. When it is done: a check, and the result.
 
 The drawing with the numbers is on [loading and progress](/design-system/patterns/loading-and-progress/#the-progress-bar).
@@ -47,10 +47,10 @@ The bar's colour follows the work, as a <C slug="status" /> does.
 
 | state | the bar | under it |
 | --- | --- | --- |
-| Under way | Blue, the colour of information | The value in words: “62% · 1.4 of 2.2 gb” |
-| Paused, or waiting | Stays where it is, in grey | A dash and “paused · 62%”, or the words for what it waits for |
+| Under way | Blue, the colour of information | The percentage, “62%”, and at the line's end the amount, “1.4 of 2.2 gb” |
+| Paused, or waiting | Stays where it is, in grey | A dash and “paused”, or what it waits for, then the percentage |
 | Failed | Stays where it stopped, in red | The error's cross, what happened and what to do next, and “try again” when it can be tried again |
-| Done | Gone | A check and the result, in the item's own words: “copied · 2.2 gb” |
+| Done | Gone | A check and the result, in the item's own words: “2.2 gb copied” |
 
 <Example label="one copy in four states: under way, paused, failed and done" column>
   <States />
@@ -66,7 +66,7 @@ Work that is safe to stop gets “cancel”. Where stopping would lose what is d
 
 ### waiting
 
-When the work stalls, the words say so, with the reason when it is known. The bar turns grey, so it doesn't look as if it were still filling.
+When the work stalls, the line under the bar says so before the percentage, with the reason when it is known. The bar turns grey, so it doesn't look as if it were still filling.
 
 <Example label="a copy that waits, and says what for" column>
   <Waiting />
@@ -113,7 +113,7 @@ What to show while people wait, and when a bar is the right answer, is in [loadi
 ## accessibility
 
 - **It is the browser's own progress element**, so a screen reader says that it is a progress bar. Its name is the first line, and its value is in words: “62%, 1.4 of 2.2 GB”.
-- **It is read when people come to it**, not every few percent. The words under the bar are for the eye only; a screen reader gets them once, from the bar.
+- **It is read when people come to it**, not every few percent. The values under the bar are for the eye only; a screen reader gets them once, from the bar.
 - **The end is said once.** When the work fails or is done, the sentence or the result under the bar is announced, politely, at the screen reader's next pause.
 - **A paused or a failed bar says so**: “paused, 62%”, “stopped at 62%”.
 - **Not by colour alone.** Grey comes with a dash and the word “paused”, red with a cross and a sentence, and the result with a check.
@@ -129,10 +129,10 @@ Today:
 ## content
 
 - **The first line.** What is under way, in the item's own words, in <Term id="sentence-case">sentence case</Term>: “Copying 3 files”, “Checking 2,400 files”. No “please wait”.
-- **The value.** The bar writes the percentage itself. Give it the amount, with <Term id="thousands-separator">thousands separators</Term> and the unit: “1.4 of 2.2 GB”, “880 of 2,400 files”. Together they read “62% · 1.4 of 2.2 gb”.
-- **Waiting.** What it waits for, then how far it is: “waiting for the other disk · 62%”.
+- **The value.** The bar writes the percentage itself. Give it the amount, with <Term id="thousands-separator">thousands separators</Term> and the unit: “1.4 of 2.2 GB”, “880 of 2,400 files”. The two are never joined into one text: the percentage stands at the start of the line, the amount at its end. In a table, the bar's column holds the bar and the percentage, and the sizes have columns of their own.
+- **Waiting.** What it waits for, in a few words: “waiting for the other disk”. The bar writes the percentage after it.
 - **Failed.** What happened and what to do next, as a sentence: “Couldn't finish: the disk is full. Free 0.9 GB, then try again.” No codes; they belong behind the details of a <C slug="banner" />.
-- **Done.** The result in the item's own words, like a status: “copied · 2.2 gb”.
+- **Done.** The result in the item's own words, one short line: “2.2 gb copied”.
 - **Another language.** The percentage and the buttons follow the page's language: “62 %” and “abbrechen” on a German page.
 
 ## do and don't
@@ -167,7 +167,7 @@ Today:
 | state | in code | the bar | announced |
 | --- | --- | --- | --- |
 | Under way | `state="running"` (the default) | `--state-information` | Read when people come to it: `aria-valuetext`, “62%, 1.4 of 2.2 GB” |
-| Paused | `state="paused"` | `--state-neutral`, at its value | “paused, 62%”, or `valueText` |
+| Paused | `state="paused"` | `--state-neutral`, at its value | “paused, 62%”; with `valueText`, its words in place of “paused” |
 | Failed | `state="failed"` | `--state-error`, at its value | “stopped at 62%” on the bar; `message` once, in the `role="status"` under it |
 | Done | `state="done"` | Removed | `message` once, in the `role="status"` |
 
@@ -177,7 +177,7 @@ Today:
 | First line | `label`. Inter 13px, line height 1.4, `--fg`. It names the bar (`aria-labelledby`). |
 | Cancel, pause, resume | Shown for `onCancel`, `onPause` (under way) and `onResume` (paused), at the end of the first line, 8px apart. Quiet buttons: JetBrains Mono 600, 12px, lowercase, `--fg-2`, 28px high, padding 0 8px; on hover `--surface-2` and `--fg`. The first line keeps the height of its text. |
 | Bar | A native `<progress>` over a track 4px high (`--s-1`) in `--border-2`, square. The filled part starts at the track's start, `value` ÷ `max` of its width. |
-| Value | JetBrains Mono 12px, line height 1.4, lowercase, `--fg`; `aria-hidden`. The percentage is rounded, and 99 at most until `value` reaches `max`. With `amount`: `{percent} · {amount}`. Paused: the neutral glyph, 12px in `--state-neutral`, and `paused · {percent}`. `valueText` replaces the words. |
+| Value | JetBrains Mono 12px, line height 1.4, lowercase, `--fg`; `aria-hidden`. The percentage is rounded, and 99 at most until `value` reaches `max`. Each value is an element of its own, 8px apart: the state's word where there is one, the percentage, and `amount` in `--fg-2` at the line's end (`margin-inline-start: auto`). Paused: the neutral glyph, 12px in `--state-neutral`, and “paused” before the percentage. `valueText` replaces the state's word, never the percentage. |
 | Failed | The error glyph, 12px in `--state-error`, 6px before `message`: Inter 13px, line height 1.5, `--fg`. Without `message`: `stopped at {percent}`. |
 | Try again | Shown for `onRetry` while failed, after the message, under it when there is no room. A framed small button: `--surface`, a 1px `--border-2` frame, `--fg`, 28px high, padding 0 12px; on hover `--surface-2` and a `--cloud-blue` frame. |
 | Done | The success glyph, 12px in `--state-success`, and `message` in JetBrains Mono 12px, lowercase, `--fg`. |

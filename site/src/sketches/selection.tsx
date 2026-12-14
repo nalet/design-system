@@ -210,7 +210,10 @@ export function SelectionAnatomy() {
       <line className="sk-rule" x1={ox} x2={ox + w} y1={48} y2={48} />
       <rect className="sk-bar" x={ox} y={51} width={w} height={14} />
       <Word x={ox + 20} y={61} size="xs" tone="strong" mono={false}>
-        The Quiet Harbour · S04 · 9 missing
+        The Quiet Harbour S04
+      </Word>
+      <Word x={ox + 122} y={61} size="xs" tone="dim">
+        9
       </Word>
       <Button x={ox + w - 42} y={52.5} w={36} />
       {rows.map((r, i) => (
@@ -314,8 +317,8 @@ export function RowButtons() {
 
 export function CountingToast() {
   return (
-    <Sketch w={220} h={52} label="A message that says: 6 episodes queued, 2 skipped: on their way already.">
-      <Toast x={10} y={12} w={200} lines={['6 episodes queued · 2 skipped:', 'on their way already']} />
+    <Sketch w={220} h={52} label="A message that says: 6 of 8 episodes queued.">
+      <Toast x={10} y={12} w={200} lines={['6 of 8 episodes queued']} />
     </Sketch>
   );
 }

@@ -10,6 +10,7 @@ import { DoDont, Do, Dont, Example } from '@site/blocks';
 import { SpaceScale, ControlHeights, Density, Responsive, VolumesAt360 } from '@site/specimens/space';
 import { TouchArea, TouchDo, TouchDont, TvCanvas } from '@site/sketches/sizes-and-inputs';
 import { TouchControls, TvScreen } from '@site/demos/screens';
+import { HostFacts } from '@site/demos/components/facts';
 import { OnATouchScreen as SwitchOnATouchScreen } from '@site/examples/switch';
 import { OnATouchScreen as TabsOnATouchScreen } from '@site/examples/tabs';
 
@@ -104,7 +105,7 @@ Five components had no large size. Each has one now, and a touch screen draws it
 | --- | --- | --- |
 | <C slug="switch" /> | Small or medium: a track of 30 × 16 or 36 × 20 | A track of 42 × 24 with an 18 thumb, one more step of the size that medium is over small, and a 14 label, as on the large controls. The track alone meets 2.5.8 |
 | <C slug="multi-select" /> | Small or medium: 28 or 34 | 42, with the 16 of padding and the 14 text of a large select, and its options in rows of 48 |
-| <C slug="filter-bar" /> | Its search, selects and multi selects are 34 | Every control at 42, the “filters · 2” button included, which the facets fold behind on a narrow screen |
+| <C slug="filter-bar" /> | Its search, selects and multi selects are 34 | Every control at 42, the “filters” button included, which the facets fold behind on a narrow screen |
 | <C slug="action-menu" /> | A trigger of 28 or 34, and items at least 32 high | A trigger of 42, the large icon button, and items 48 high |
 | <C slug="tabs" /> | One height, about 35 | 48 high, and at least as wide |
 
@@ -177,7 +178,7 @@ Three components change their layout according to their own width, not the scree
 | --- | --- | --- |
 | <C slug="data-table">Data table</C> | Narrow | The columns ranked low <Term id="pop-in">pop in</Term>: they leave the header row and show under each row's first column, each with its label |
 | | Narrower still | The columns ranked medium pop in too, the cells get less space at their sides, and a long group name wraps instead of being cut short |
-| <C slug="filter-bar">Filter bar</C> | Narrow | The <Term id="facet">facets</Term> fold behind a “filters” button that says how many are set, “filters · 2”. Opened, they stack under the search, with “clear all” at their end |
+| <C slug="filter-bar">Filter bar</C> | Narrow | The <Term id="facet">facets</Term> fold behind a “filters” button that says how many are set: the count stands after the word, as a value of its own. Opened, they stack under the search, with “clear all” at their end |
 | <C slug="toolbar">Toolbar</C> | Narrow | Every action except the emphasized one moves into the “more actions” menu |
 
 Move the slider: each component measures itself and changes on its own.
@@ -216,11 +217,17 @@ There is no grid component, no column system and no breakpoints. A layout is put
 
 <Example label="a page composed from a stack, cards and a css grid">
   <Stack gap={24} style={{ width: '100%' }}>
-    <Text variant="ui">Storage · 3 volumes</Text>
+    <Text variant="ui">Storage</Text>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))', gap: 'var(--s-4)' }}>
-      <Card header="storage-01">412 GB used, checked today.</Card>
-      <Card header="storage-02">1.2 TB used, one disk slow.</Card>
-      <Card header="db-0">240 GB used, offline since 12 Oct.</Card>
+      <Card header="storage-01">
+        <HostFacts state="success" status="healthy" used="412 GB" />
+      </Card>
+      <Card header="storage-02">
+        <HostFacts state="warning" status="degraded" used="1.2 TB" />
+      </Card>
+      <Card header="db-0">
+        <HostFacts state="error" status="offline" used="240 GB" />
+      </Card>
     </div>
   </Stack>
 </Example>
@@ -383,7 +390,7 @@ Where the numbers come from:
 | --- | --- | --- |
 | Data table | 720px and below | Columns with `importance: 'low'` pop in |
 | | 480px and below | `importance: 'medium'` columns pop in too; the cells' side padding drops to 8px; a long group label wraps |
-| Filter bar | Below 640px (`collapseBelow`) | The facets fold behind a “filters · n” button |
+| Filter bar | Below 640px (`collapseBelow`) | The facets fold behind a “filters” button with the count of set facets |
 | Toolbar | Below 560px (`collapseBelow`) | Every action but the primary one moves into the “more actions” menu |
 
 - Measured with a `ResizeObserver`: the element's content box, rounded to the pixel. The toolbar has 12px of padding and a 1px border on each side, so its actions move while its outer edge is still under 586px; the data table's 1px border puts its steps at 722 and 482px outside.

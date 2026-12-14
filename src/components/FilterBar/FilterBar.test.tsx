@@ -182,10 +182,11 @@ describe('FilterBar, narrow', () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await user.selectOptions(screen.getByRole('combobox', { name: 'kind' }), 'movie');
-    expect(screen.getByRole('button', { name: 'filters · 1' })).toBe(toggle);
+    expect(screen.getByRole('button', { name: 'filters, 1 set' })).toBe(toggle);
+    expect(toggle.querySelector('.nc-filterbar__set > [aria-hidden]')).toHaveTextContent(/^1$/);
     await user.click(screen.getByRole('button', { name: /aired/ }));
     await user.click(screen.getByRole('checkbox', { name: /this week/ }));
-    expect(screen.getByRole('button', { name: 'filters · 2' })).toBe(toggle);
+    expect(screen.getByRole('button', { name: 'filters, 2 set' })).toBe(toggle);
   });
 
   it('says it in the page\'s language', async () => {
@@ -199,7 +200,7 @@ describe('FilterBar, narrow', () => {
     const toggle = screen.getByRole('button', { name: 'filter' });
     await user.click(toggle);
     await user.selectOptions(screen.getByRole('combobox', { name: 'kind' }), 'movie');
-    expect(screen.getByRole('button', { name: 'filter · 1' })).toBe(toggle);
+    expect(screen.getByRole('button', { name: 'filter, 1 gesetzt' })).toBe(toggle);
   });
 
   it('has no axe violations, folded and open', async () => {

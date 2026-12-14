@@ -7,6 +7,11 @@ attached to its GitHub release.
 
 ## unreleased
 
+A screen that shows data shows facts, and a fact is a name and its value,
+kept apart (#15): the rule is on the content page, and the components that
+joined two facts in one line now show them apart. A new component lists names
+and values outside a table.
+
 The data table gets what a page with a long list of findings had to build
 around it: a row's details under the row, what was pressed when the selection
 changes, columns that do not sort, and its own widths for moving columns
@@ -18,6 +23,22 @@ a plain table's empty row stays in sight.
 
 ### added
 
+- **Facts** (`Facts`). Names and their values, outside a table: each fact is
+  one name and one value. The names stand beside their values or above them
+  (`layout`), in one to three columns (`columns`) that fold as the place
+  narrows. It fills its place, as a table does; in a place sized by what is
+  in it (a row, a centred box) it is 256px wide, so give it its share of the
+  row there. A fact without a value shows a dash that a screen reader hears
+  as "no value"; `0` is a value. New word: `facts.noValue`.
+- **Data table: a group's count** (`groupCount`). A group row shows how many
+  rows the group holds, apart from its name. `groupCount` gives another
+  number, such as the rows a server holds, or `null` for no count. New word:
+  `dataTable.groupRows`.
+- **Guideline: a fact is a name and its value.** One fact per column or per
+  name and value, a status is one value from a short list and holds no count
+  or reason, a sentence is for what must be explained. On the content page,
+  in the rules for agents, and applied to every example of the site and the
+  stories.
 - **Data table: a row's details** (`rowDetails`, `hasRowDetails`, `openRows`,
   `onOpenRowsChange`, `defaultOpenRows`). What a row has to say beyond its
   columns opens under it, in a row of its own as wide as the table. A narrow
@@ -55,6 +76,15 @@ a plain table's empty row stays in sight.
 
 ### changed — visible
 
+- **Progress bar.** The line under the bar shows its values apart: the
+  state's word where there is one, the percentage, and the amount at the
+  line's end. It was one line, "62% · 1.4 of 2.2 gb". A paused bar with an
+  amount now shows the amount too.
+- **Data table.** A group row shows its name and its count apart; it was
+  "name · 12". A screen reader hears "name, 12 rows".
+- **Filter bar.** The filters button shows how many filters are set apart
+  from its word, in the accent colour; it was "filters · 2". A screen reader
+  hears "filters, 2 set".
 - **Data table.** A column moved under the row header is left out of a row
   that has nothing to say in it, and a moved column with an empty
   `popinLabel` shows its value alone: no label stands by itself.
@@ -67,6 +97,16 @@ a plain table's empty row stays in sight.
 
 ### changed — for developers
 
+- **Progress bar.** `valueText` is the state's word alone ("waiting for the
+  other disk"); it no longer replaces the whole line, and the bar writes the
+  percentage and the amount after it. Words removed:
+  `progressBar.valueWithAmount`, `spokenWithAmount`, `pausedSpoken`;
+  `progressBar.paused` is the word alone, without `{percent}`.
+- **Data table.** `groupHeader` returns the group's name alone: the table
+  adds the count itself, so a `groupHeader` that wrote a count shows it
+  twice until it stops. Word removed: `dataTable.group`.
+- **Filter bar.** Word removed: `filterBar.filtersActive`; new:
+  `filterBar.filtersSet`.
 - **Data table.** While a row has moved values, its row header names the row
   by its own content (`aria-labelledby`) and the moved values describe it
   (`aria-describedby`); the content is then wrapped in a `div`
@@ -78,8 +118,18 @@ a plain table's empty row stays in sight.
   layout that lists its views, and in a top bar given `skipTo`.
   `skipLink={false}` on the layout keeps the old order.
 
+### deprecated
+
+- **Status cell: `detail`.** A status cell shows one status. A reason goes
+  in the row's details, a date or a count in a column of its own. `detail`
+  is still drawn and goes with the next minor version.
+
 ### fixed
 
+- **Data table.** In a right-to-left page a focused row's ring closes at the
+  row's two ends; it drew two lines inside the row and left the ends open. A
+  focused row of one cell has both ends, in either direction. A closed arrow
+  turns a quarter to open, also right-to-left.
 - **Data table.** A table that stops being grouped no longer leaves
   `aria-posinset` and `aria-setsize` on its rows.
 - **Data table.** In a right-to-left page a selected row's bar and a

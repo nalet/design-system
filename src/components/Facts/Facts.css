@@ -1,0 +1,117 @@
+/* facts: names and their values, one fact a pair. the box measures itself,
+   so the list can fold where it has no room. a box that measures itself gets
+   no width from its content: in a place that would size it by what is in it
+   (a row, a centred box) it would have none. there it is 16rem wide: a
+   little more than the width at which a name goes above its value, so it
+   reads as a list, and narrow enough that it widens no phone's page.
+   everywhere else it fills its place. */
+.nc-facts {
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 16rem;
+  max-inline-size: 100%;
+  min-width: 0;
+}
+
+.nc-facts__list {
+  display: grid;
+  /* every name in one track as wide as the longest, every value in the rest. */
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-1) var(--s-4);
+  margin: 0;
+}
+
+.nc-facts--cols-2 .nc-facts__list {
+  grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+}
+
+.nc-facts--cols-3 .nc-facts__list {
+  grid-template-columns: repeat(3, max-content minmax(0, 1fr));
+}
+
+/* a pair is one fact for a reader, two cells for the grid. */
+.nc-facts__item {
+  display: contents;
+}
+
+/* the name: the system's voice, quiet. */
+.nc-facts__name {
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-transform: lowercase;
+  color: var(--fg-muted);
+}
+
+/* the value: data, as it is written. */
+.nc-facts__value {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--ff-ui);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.nc-facts__value--empty {
+  color: var(--fg-muted);
+}
+
+/* names above their values: each fact a block of its own. */
+.nc-facts--above .nc-facts__list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3) var(--s-4);
+}
+
+.nc-facts--above.nc-facts--cols-2 .nc-facts__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nc-facts--above.nc-facts--cols-3 .nc-facts__list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.nc-facts--above .nc-facts__item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* no room for facts side by side: one a line. */
+@container (max-width: 34rem) {
+  .nc-facts--cols-3 .nc-facts__list {
+    grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+  }
+
+  .nc-facts--above.nc-facts--cols-3 .nc-facts__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 24rem) {
+  .nc-facts--cols-2 .nc-facts__list,
+  .nc-facts--cols-3 .nc-facts__list {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .nc-facts--above.nc-facts--cols-2 .nc-facts__list,
+  .nc-facts--above.nc-facts--cols-3 .nc-facts__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* no room for a name beside its value: the name goes above it. */
+@container (max-width: 14rem) {
+  .nc-facts--beside .nc-facts__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3) var(--s-4);
+  }
+
+  .nc-facts--beside .nc-facts__item {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+}

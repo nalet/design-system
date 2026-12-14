@@ -630,7 +630,7 @@ function Bar({ x, y, w, value, tone = 'info' }: { x: number; y: number; w: numbe
 
 export function ProgressAnatomy() {
   return (
-    <Sketch h={100} label="A progress bar, close up: 1 what is under way, Copying 3 files; 2 the bar, filled in blue to 62%; 3 the value in words, 62% · 1.4 of 2.2 gb; 4 cancel, a quiet button at the end of the first line.">
+    <Sketch h={100} label="A progress bar, close up: 1 what is under way, Copying 3 files; 2 the bar, filled in blue to 62%; 3 the values, 62% at the start of the line and 1.4 of 2.2 gb at its end; 4 cancel, a quiet button at the end of the first line.">
       <Word x={40} y={26} size="sm" tone="strong" mono={false}>
         Copying 3 files
       </Word>
@@ -639,7 +639,10 @@ export function ProgressAnatomy() {
       </Word>
       <Bar x={40} y={36} w={240} value={0.62} />
       <Word x={40} y={56} size="xs" tone="strong">
-        62% · 1.4 of 2.2 gb
+        62%
+      </Word>
+      <Word x={280} y={56} size="xs" tone="dim" anchor="end">
+        1.4 of 2.2 gb
       </Word>
       <Callout x={20} y={22} n={1} />
       <Pointer x1={26} y1={22} x2={36} y2={22} />
@@ -665,7 +668,7 @@ export function ProgressStates() {
   return (
     <Sketch
       h={152}
-      label="One copy in four states. Under way: the bar in blue at 62%, with 62% · 1.4 of 2.2 gb. Paused: the bar in grey where it stopped, with paused · 62%. Failed: the bar in red where it stopped, the error's cross and Couldn't finish: the disk is full, and try again. Done: no bar, a green check and copied · 2.2 gb."
+      label="One copy in four states. Under way: the bar in blue at 62%, with 62% and, at the line's end, 1.4 of 2.2 gb. Paused: the bar in grey where it stopped, with paused and 62%. Failed: the bar in red where it stopped, the error's cross and Couldn't finish: the disk is full, and try again. Done: no bar, a green check and 2.2 gb copied."
     >
       {row(
         10,
@@ -673,7 +676,10 @@ export function ProgressStates() {
         <g>
           <Bar x={84} y={10} w={220} value={0.62} />
           <Word x={84} y={28} size="xs" tone="strong">
-            62% · 1.4 of 2.2 gb
+            62%
+          </Word>
+          <Word x={304} y={28} size="xs" tone="dim" anchor="end">
+            1.4 of 2.2 gb
           </Word>
         </g>,
       )}
@@ -684,7 +690,10 @@ export function ProgressStates() {
           <Bar x={84} y={50} w={220} value={0.62} tone="neutral" />
           <Glyph x={84} y={62} tone="neutral" />
           <Word x={95} y={68} size="xs" tone="strong">
-            paused · 62%
+            paused
+          </Word>
+          <Word x={140} y={68} size="xs" tone="strong">
+            62%
           </Word>
         </g>,
       )}
@@ -706,7 +715,7 @@ export function ProgressStates() {
         <g>
           <Glyph x={84} y={130} tone="ok" />
           <Word x={95} y={136} size="xs" tone="strong">
-            copied · 2.2 gb
+            2.2 gb copied
           </Word>
         </g>,
       )}
@@ -738,7 +747,10 @@ export function ProgressFailedDont() {
       </Word>
       <Bar x={16} y={24} w={208} value={0.62} />
       <Word x={16} y={43} size="xs" tone="strong">
-        62% · 1.4 of 2.2 gb
+        62%
+      </Word>
+      <Word x={224} y={43} size="xs" tone="dim" anchor="end">
+        1.4 of 2.2 gb
       </Word>
     </Sketch>
   );

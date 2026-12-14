@@ -102,6 +102,19 @@
   min-width: 0;
 }
 
+/* under way: the line is the bar's own width, so the amount can stand at its end. */
+.nc-progress__value {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  column-gap: var(--s-2);
+}
+
+/* the amount is a value of its own: at the end of the line, not after a dot. */
+.nc-progress__amount {
+  margin-inline-start: auto;
+  color: var(--fg-2);
+}
+
 /* where the line has no room for both, try again goes under the sentence */
 .nc-progress__end {
   flex: 1 1 12rem;

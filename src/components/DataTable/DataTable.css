@@ -181,6 +181,31 @@
     inset 0 -2px 0 var(--focus-ring);
 }
 
+/* read from right to left, the row's ends swap sides. */
+[dir='rtl'] .nc-dt__row:focus-visible > .nc-dt__cell:first-child {
+  box-shadow:
+    inset -2px 0 0 var(--focus-ring),
+    inset 0 2px 0 var(--focus-ring),
+    inset 0 -2px 0 var(--focus-ring);
+}
+
+[dir='rtl'] .nc-dt__row:focus-visible > .nc-dt__cell:last-child {
+  box-shadow:
+    inset 2px 0 0 var(--focus-ring),
+    inset 0 2px 0 var(--focus-ring),
+    inset 0 -2px 0 var(--focus-ring);
+}
+
+/* a row of one cell has both ends in it. */
+.nc-dt__row:focus-visible > .nc-dt__cell:first-child:last-child,
+[dir='rtl'] .nc-dt__row:focus-visible > .nc-dt__cell:first-child:last-child {
+  box-shadow:
+    inset 2px 0 0 var(--focus-ring),
+    inset -2px 0 0 var(--focus-ring),
+    inset 0 2px 0 var(--focus-ring),
+    inset 0 -2px 0 var(--focus-ring);
+}
+
 /* group rows */
 .nc-dt__group {
   cursor: pointer;
@@ -218,14 +243,23 @@
   transform: none;
 }
 
-/* closed, the caret points the way the text runs. */
+/* closed, the caret points the way the text runs: a half turn, so that
+   opening is a quarter turn back and not a flip. */
 [dir='rtl'] .nc-dt__group--collapsed .nc-dt__caret,
 [dir='rtl'] .nc-dt__disclosure:not(.nc-dt__disclosure--open) > .nc-dt__caret {
-  transform: scaleX(-1);
+  transform: rotate(180deg);
+}
+
+/* the group's name and, after it, how many it holds. */
+.nc-dt__groupname {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
 }
 
 .nc-dt__grouplabel {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   font-family: var(--ff-mono);
   font-size: 0.75rem;
@@ -235,6 +269,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* how many rows the group holds: a value of its own after the name. */
+.nc-dt__groupcount {
+  flex: none;
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
 }
 
 .nc-dt__groupaction {

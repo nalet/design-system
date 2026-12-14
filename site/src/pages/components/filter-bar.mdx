@@ -41,7 +41,7 @@ A filter bar lets people narrow a list down: a search, a few <Term id="facet">fa
 3. **Facets.** A facet that keeps one value is a short lowercase label and a <C slug="select" />; while it filters, its value turns blue. A facet that keeps several values is a <C slug="multi-select" />.
 4. **Your own controls** (optional). They come after the facets, and fold away with them.
 5. **End.** Pushed to the right: the count of what is left, and “clear all”, a quiet button. On a narrow bar, “clear all” moves to the end of the folded facets.
-6. **Filters button** (narrow bars only). A standard button that shows and hides the facets: “filters”, or “filters · 2” while two facets are set.
+6. **Filters button** (narrow bars only). A standard button that shows and hides the facets: “filters”. While facets are set, their count stands after the word, in blue, as a value of its own.
 
 ## variants and states
 
@@ -127,7 +127,7 @@ Today:
 - **The no-filter option.** First in every select, in plain words: “all”, “any time”.
 - **The count.** What is left, out of what: “312 of 2,500”, with <Term id="thousands-separator">thousands separators</Term>. While nothing filters, show the total, “2,500”, or nothing.
 - **Two to four facets.** With more, the bar turns into a form.
-- **Its own words.** “filters”, “filters · 2”, “clear all” and the search field's name, “search”, are written in the page's language, and so is the count on the button. English and German are built in; [content and voice](/design-system/foundations/content-voice/) has the rest.
+- **Its own words.** “filters”, “clear all” and the search field's name, “search”, are written in the page's language, and so is the count on the button. English and German are built in; [content and voice](/design-system/foundations/content-voice/) has the rest.
 
 ## do and don't
 
@@ -173,13 +173,13 @@ Today:
 | Your controls | `children` | After the facets; they fold with them. |
 | Count | `resultCount` | JetBrains Mono 12px, `--fg-muted`, tabular figures. A live region (`aria-live="polite"`, `aria-atomic="true"`) that is always on the page, so the first count is announced too. |
 | Clear all | `onClearAll` | A `ghost` button at the bar's size, “clear all”, pushed to the end with the count. Enabled while a facet is set or the search holds text. It moves focus to the search before it disables itself. |
-| Filters toggle | narrow only | A `default` button at the bar's size, “filters” or “filters · 2”, with `aria-expanded` and `aria-controls`. Folded facets are `hidden`, out of the tab order. |
+| Filters toggle | narrow only | A `default` button at the bar's size, “filters”, with `aria-expanded` and `aria-controls`. While facets are set: their count in an element of its own after the word, 8px away, in `--cloud-blue` with tabular figures; a screen reader hears “filters, 2 set”. Folded facets are `hidden`, out of the tab order. |
 
 - **Size:** `size="md"` (the default): every control 34px tall. `size="lg"`: every control 42px tall, with the large controls' padding and 14px text; a multi select's options are then at least 48px tall.
 - **Narrow:** `collapseBelow`, 640px by default, measured on the bar's own width. The search and the toggle share the first line, the search at least 128px wide (`8rem`), and the toggle wraps under it where both don't fit; the facets open in a full-width column below, each select up to 260px wide, with clear all at their end; the count takes a line of its own, and an empty count takes no room.
 - **Set:** a select facet is set while its value isn't `emptyValue`; a multi select facet while its value isn't empty. The toggle counts the set facets, not the search.
 - **Keys:** <Kbd>esc</Kbd> in the search clears it, when it holds text. Typing filters on every keystroke.
-- **Words:** “filters”, “filters · n”, “clear all” and “search” come from the page's language (`filterBar` in the words of `Language`); `label` and `search.label` replace the two names.
+- **Words:** “filters”, “n set” (for a screen reader), “clear all” and “search” come from the page's language (`filterBar` in the words of `Language`); `label` and `search.label` replace the two names.
 
 | screen | in code | what changes |
 | --- | --- | --- |

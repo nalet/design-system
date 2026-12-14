@@ -9,6 +9,7 @@ import {
   Button,
   DataTable,
   EmptyState,
+  Facts,
   FilterBar,
   Icon,
   Modal,
@@ -67,9 +68,14 @@ export function BacklogWorklist({ variant = 'backlog' }: BacklogWorklistProps) {
     // what was queued leaves the selection; a single-row grab keeps the rest of it.
     setSelected((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
     const skipped = ids.length - can.size;
+    // one fact: how many were queued, of how many asked where a part was left out.
+    // why a row was left out is in the row: its status says it.
+    const noun = (skipped ? ids.length : can.size) === 1 ? 'episode' : 'episodes';
     toast(
-      `${formatCount(can.size)} ${can.size === 1 ? 'episode' : 'episodes'} queued${skipped ? ` · ${formatCount(skipped)} skipped: held already or under way` : ''}`,
-      { state: 'success' },
+      skipped
+        ? `${formatCount(can.size)} of ${formatCount(ids.length)} ${noun} queued`
+        : `${formatCount(can.size)} ${noun} queued`,
+      { state: skipped ? 'warning' : 'success' },
     );
   };
 
@@ -224,7 +230,7 @@ export function BacklogWorklist({ variant = 'backlog' }: BacklogWorklistProps) {
         selected={selectedInView}
         onSelectionChange={setSelected}
         groupBy={backlogGroup}
-        groupHeader={(g) => backlogGroupLabel(g.key, g.rows.length)}
+        groupHeader={(g) => backlogGroupLabel(g.key)}
         groupAction={(g) => {
           const can = g.rows.filter(grabbable);
           return can.length ? (
@@ -338,7 +344,14 @@ export function BacklogWorklist({ variant = 'backlog' }: BacklogWorklistProps) {
         {body}
       </Worklist>
       {picking ? (
-        <Modal open onClose={() => setPicking(null)} width={720} title={`releases · ${picking.title} ${code(picking)}`}>
+        <Modal open onClose={() => setPicking(null)} width={720} title="releases">
+          <Facts
+            style={{ marginBlockEnd: 'var(--s-3)' }}
+            items={[
+              { name: picking.kind === 'movie' ? 'movie' : 'series', value: picking.title },
+              ...(picking.kind === 'movie' ? [] : [{ name: 'episode', value: code(picking) }]),
+            ]}
+          />
           <Table
             dense
             columns={[

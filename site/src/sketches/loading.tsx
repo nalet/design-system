@@ -28,7 +28,7 @@ function SkeletonRows({ x, y, w, n = 4 }: { x: number; y: number; w: number; n?:
 
 export function LoadingOverview() {
   return (
-    <Sketch h={170} label="Four ways to show a wait. A blue button with a small loader before its label, saving changes. A panel with a larger loader and the line Loading the episode list. A progress bar, 62% · 1.4 of 2.2 gb. And grey blocks in the shape of a list that is about to appear.">
+    <Sketch h={170} label="Four ways to show a wait. A blue button with a small loader before its label, saving changes. A panel with a larger loader and the line Loading the episode list. A progress bar with 62% under it and, at the line's end, the amount, 1.4 of 2.2 gb. And grey blocks in the shape of a list that is about to appear.">
       <rect className="sk-screen" x={4} y={4} width={152} height={62} />
       <Button x={30} y={29} w={100} primary />
       <g className="sk-on-accent">
@@ -51,7 +51,10 @@ export function LoadingOverview() {
       <rect className="sk-screen" x={4} y={90} width={152} height={62} />
       <Progress x={20} y={114} w={120} value={0.62} />
       <Word x={20} y={132} size="xs" tone="strong">
-        62% · 1.4 of 2.2 gb
+        62%
+      </Word>
+      <Word x={140} y={132} size="xs" tone="dim" anchor="end">
+        1.4 of 2.2 gb
       </Word>
       <Label x={80} y={166}>
         Progress that is known
@@ -126,10 +129,13 @@ export function WaitFirst() {
 
 export function ProgressDo() {
   return (
-    <Sketch w={200} h={56} label="A progress bar, a little over half full, with the value in words: 62% · 1.4 of 2.2 gb.">
+    <Sketch w={200} h={56} label="A progress bar, a little over half full. Under it, at the start of the line, 62%, and at its end the amount, 1.4 of 2.2 gb.">
       <Progress x={20} y={18} w={160} value={0.62} />
       <Word x={20} y={38} size="xs" tone="strong">
-        62% · 1.4 of 2.2 gb
+        62%
+      </Word>
+      <Word x={180} y={38} size="xs" tone="dim" anchor="end">
+        1.4 of 2.2 gb
       </Word>
     </Sketch>
   );

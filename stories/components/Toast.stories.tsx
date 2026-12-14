@@ -47,7 +47,7 @@ export const Playground: Story = {
       <Button onClick={() => toast('Asking the catalog again — the list follows', { state: 'information' })}>
         ask the catalog again
       </Button>
-      <Button variant="ghost" onClick={() => toast('3 skipped: held already or under way')}>
+      <Button variant="ghost" onClick={() => toast('3 episodes skipped')}>
         neutral
       </Button>
     </div>
@@ -57,12 +57,12 @@ export const Playground: Story = {
 export const States: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--s-3)', flexWrap: 'wrap' }}>
-      <Button onClick={() => toast('3 skipped: held already or under way')}>neutral</Button>
+      <Button onClick={() => toast('3 episodes skipped')}>neutral</Button>
       <Button onClick={() => toast('Asking the catalog again — the list follows', { state: 'information' })}>
         information
       </Button>
       <Button onClick={() => toast('8 episodes queued', { state: 'success' })}>success</Button>
-      <Button onClick={() => toast('6 queued · 2 skipped: their source is over its daily limit', { state: 'warning' })}>
+      <Button onClick={() => toast('6 of 8 episodes queued', { state: 'warning' })}>
         warning
       </Button>
     </div>

@@ -26,11 +26,13 @@ a plain table's empty row stays in sight.
 - **Facts** (`Facts`). Names and their values, outside a table: each fact is
   one name and one value. The names stand beside their values or above them
   (`layout`), in one to three columns (`columns`) that fold as the place
-  narrows. It fills its place, as a table does; in a place sized by what is
-  in it (a row, a centred box) it is 256px wide at the usual text size (16rem, and never more than nine
-  tenths of the window), so give it its share of the
-  row there. A fact without a value shows a dash that a screen reader hears
-  as "no value"; `0` is a value. New word: `facts.noValue`.
+  narrows. A name takes at most two fifths of its pair's share of the list,
+  at every column count. It fills its place, as a table does; in a place
+  sized by what is in it (a row, a centred box) it is 256px wide at the usual
+  text size (16rem, and never more than nine tenths of the window), so give
+  it its share of the row there. A fact without a value shows a dash that a
+  screen reader hears as "no value"; `0` is a value, and an empty or blank
+  `emptyText` counts as not given. New word: `facts.noValue`.
 - **Data table: a group's count** (`groupCount`). A group row shows how many
   rows the group holds, apart from its name. `groupCount` gives another
   number, such as the rows a server holds, or `null` for no count. New word:
@@ -116,7 +118,7 @@ a plain table's empty row stays in sight.
 - **Data table.** `groupHeader` returns the group's name alone: the table
   adds the count itself, so a `groupHeader` that wrote a count shows it
   twice until it stops. Moving over:
-  - `groupHeader={(g) => `${g.key} · ${g.rows.length}`}` becomes
+  - ``groupHeader={(g) => `${g.key} · ${g.rows.length}`}`` becomes
     `groupHeader={(g) => g.key}`.
   - For another number than the rows held, add
     `groupCount={(g) => total[g.key]}`; `null` shows none.

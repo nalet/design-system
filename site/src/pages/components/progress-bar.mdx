@@ -167,7 +167,7 @@ Today:
 | state | in code | the bar | announced |
 | --- | --- | --- | --- |
 | Under way | `state="running"` (the default) | `--state-information` | Read when people come to it: `aria-valuetext`, “62%, 1.4 of 2.2 GB” |
-| Paused | `state="paused"` | `--state-neutral`, at its value | “paused, 62%”; with `valueText`, its words in place of “paused” |
+| Paused | `state="paused"` | `--state-neutral`, at its value | “paused, 62%”; with `valueText`, its words in place of “paused”; an empty or blank `valueText` counts as not given |
 | Failed | `state="failed"` | `--state-error`, at its value | “stopped at 62%” on the bar; `message` once, in the `role="status"` under it |
 | Done | `state="done"` | Removed | `message` once, in the `role="status"` |
 
@@ -177,7 +177,7 @@ Today:
 | First line | `label`. Inter 13px, line height 1.4, `--fg`. It names the bar (`aria-labelledby`). |
 | Cancel, pause, resume | Shown for `onCancel`, `onPause` (under way) and `onResume` (paused), at the end of the first line, 8px apart. Quiet buttons: JetBrains Mono 600, 12px, lowercase, `--fg-2`, 28px high, padding 0 8px; on hover `--surface-2` and `--fg`. The first line keeps the height of its text. |
 | Bar | A native `<progress>` over a track 4px high (`--s-1`) in `--border-2`, square. The filled part starts at the track's start, `value` ÷ `max` of its width. |
-| Value | JetBrains Mono 12px, line height 1.4, lowercase, `--fg`; `aria-hidden`. The percentage is rounded, and 99 at most until `value` reaches `max`. Each value is an element of its own, 8px apart: the state's word where there is one, the percentage, and `amount` in `--fg-2` at the line's end (`margin-inline-start: auto`). Paused: the neutral glyph, 12px in `--state-neutral`, and “paused” before the percentage. `valueText` replaces the state's word, never the percentage. |
+| Value | JetBrains Mono 12px, line height 1.4, lowercase, `--fg`; `aria-hidden`. The percentage is rounded, and 99 at most until `value` reaches `max`. Each value is an element of its own, 8px apart: the state's word where there is one, the percentage, and `amount` in `--fg-2` at the line's end (`margin-inline-start: auto`). Paused: the neutral glyph, 12px in `--state-neutral`, and “paused” before the percentage. `valueText` replaces the state's word, never the percentage; an empty or blank one counts as not given. |
 | Failed | The error glyph, 12px in `--state-error`, 6px before `message`: Inter 13px, line height 1.5, `--fg`. Without `message`: `stopped at {percent}`. |
 | Try again | Shown for `onRetry` while failed, after the message, under it when there is no room. A framed small button: `--surface`, a 1px `--border-2` frame, `--fg`, 28px high, padding 0 12px; on hover `--surface-2` and a `--cloud-blue` frame. |
 | Done | The success glyph, 12px in `--state-success`, and `message` in JetBrains Mono 12px, lowercase, `--fg`. |

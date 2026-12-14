@@ -20,7 +20,11 @@ export interface FactsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
   layout?: 'beside' | 'above';
   /** How many facts stand side by side where there is room. Default 1. */
   columns?: 1 | 2 | 3;
-  /** What an empty value shows, and what a screen reader reads. Default an em dash, read as "no value" in the page's language. */
+  /**
+   * What an empty value shows, and what a screen reader reads. Default an em
+   * dash, read as "no value" in the page's language. An empty or blank text
+   * counts as not given: the default applies.
+   */
   emptyText?: string;
 }
 
@@ -50,7 +54,7 @@ export const Facts = React.forwardRef<HTMLDivElement, FactsProps>(function Facts
             <dt className="nc-facts__name">{fact.name}</dt>
             <dd className={cx('nc-facts__value', isEmpty(fact.value) && 'nc-facts__value--empty')}>
               {isEmpty(fact.value) ? (
-                emptyText != null ? (
+                emptyText != null && emptyText.trim() !== '' ? (
                   emptyText
                 ) : (
                   <>

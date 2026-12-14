@@ -15,19 +15,21 @@
 
 .nc-facts__list {
   display: grid;
-  /* every name in one track as wide as the longest, up to two fifths of the box, and a longer name wraps; every value in the rest. */
-  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  /* how many pairs stand side by side. */
+  --facts-cols: 1;
+  /* every name in one track as wide as the longest, up to two fifths of one pair's share of the box (the box less the gaps between pairs, divided by the pairs), and a longer name wraps; every value in the rest. */
+  grid-template-columns: repeat(var(--facts-cols), fit-content(calc((100% - (var(--facts-cols) - 1) * var(--s-4)) * 0.4 / var(--facts-cols))) minmax(0, 1fr));
   align-items: baseline;
   gap: var(--s-1) var(--s-4);
   margin: 0;
 }
 
 .nc-facts--cols-2 .nc-facts__list {
-  grid-template-columns: repeat(2, fit-content(40%) minmax(0, 1fr));
+  --facts-cols: 2;
 }
 
 .nc-facts--cols-3 .nc-facts__list {
-  grid-template-columns: repeat(3, fit-content(40%) minmax(0, 1fr));
+  --facts-cols: 3;
 }
 
 /* a pair is one fact for a reader, two cells for the grid. */
@@ -85,7 +87,7 @@
 /* no room for facts side by side: one a line. */
 @container (max-width: 34rem) {
   .nc-facts--cols-3 .nc-facts__list {
-    grid-template-columns: repeat(2, fit-content(40%) minmax(0, 1fr));
+    --facts-cols: 2;
   }
 
   .nc-facts--above.nc-facts--cols-3 .nc-facts__list {
@@ -96,7 +98,7 @@
 @container (max-width: 24rem) {
   .nc-facts--cols-2 .nc-facts__list,
   .nc-facts--cols-3 .nc-facts__list {
-    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    --facts-cols: 1;
   }
 
   .nc-facts--above.nc-facts--cols-2 .nc-facts__list,

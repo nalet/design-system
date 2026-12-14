@@ -37,4 +37,16 @@ describe('boxes that measure themselves', () => {
       .map(({ file, selector }) => `${file}: ${selector}`);
     for (const name of Object.keys(EXCEPTIONS)) expect(names).toContain(name);
   });
+
+  it('the width it states never goes past nine tenths of the window', () => {
+    const stated = cssRules()
+      .map(({ file, selector, body }) => ({
+        name: `${file}: ${selector}`,
+        value: /contain-intrinsic-inline-size\s*:\s*([^;]+)/.exec(body)?.[1].trim(),
+      }))
+      .filter((rule) => rule.value != null);
+    expect(stated.length).toBeGreaterThan(0);
+    const uncapped = stated.filter((rule) => !/^min\([^)]*\b90vw\s*\)$/.test(rule.value!)).map((rule) => rule.name);
+    expect(uncapped).toEqual([]);
+  });
 });

@@ -40,7 +40,7 @@ Facts list what is known about one thing: each fact is a name and its value. It 
 
 ## variants and states
 
-A name stands beside its value. Every name takes the width of the longest one, up to two fifths of the list, so the values start on one line.
+A name stands beside its value. Every name takes the width of the longest one, up to two fifths of its pair's share of the list, so the values start on one line.
 
 Where the box is wide, two or three facts can stand side by side.
 
@@ -66,7 +66,7 @@ A fact without a value keeps its place.
   <EmptyValues />
 </Example>
 
-A name that is longer than two fifths of the list wraps, and the values keep the rest.
+A name that is longer than two fifths of its pair's share wraps, and the values keep the rest. With several columns the share is the list less the gaps between pairs, divided by the columns.
 
 <Example column label="a name of 37 characters in a box 300px wide">
   <LongName />
@@ -148,13 +148,13 @@ The facts' [React page](/design-system/react/?path=/docs/components-data-display
 | part | spec |
 | --- | --- |
 | Box | A `div`, a size container (`container-type: inline-size`). With `aria-label` or `aria-labelledby` it has `role="group"`. |
-| List | A `<dl>`, a grid: a `fit-content(40%)` track for the names and `minmax(0, 1fr)` for the values, row gap 4px, column gap 16px, baselines aligned. `columns` repeats the two tracks 2 or 3 times. |
+| List | A `<dl>`, a grid: a `fit-content(40%)` of one pair's share track for the names and `minmax(0, 1fr)` for the values, row gap 4px, column gap 16px, baselines aligned. `columns` repeats the two tracks 2 or 3 times. |
 | Fact | A `div` with one `<dt>` and one `<dd>`; `display: contents` while names stand beside values. |
-| Name | JetBrains Mono 12px, line height 1.4, lowercase, `--fg-muted`. A name takes as much as it needs, up to two fifths of the list, and wraps (`overflow-wrap: anywhere`) where it is longer. |
+| Name | JetBrains Mono 12px, line height 1.4, lowercase, `--fg-muted`. A name takes as much as it needs, up to two fifths of its pair's share of the list, and wraps (`overflow-wrap: anywhere`) where it is longer. |
 | Value | Inter 13px, line height 1.4, tabular figures, `--fg`. Long words break. Empty: the dash in `--fg-muted`, `aria-hidden`, with “no value” for a screen reader; with `emptyText`, that text, shown and read as it is. |
 | Names above | `layout="above"`: each fact a block, 2px between name and value, 12px between facts; `columns` sets equal tracks. |
 | Folding | By the box's own width. At 544px or less three facts side by side become two; at 384px or less one fact a line; at 224px or less the name stands above its value. |
 
 - **Focus and keys:** none of its own.
-- **Words:** “no value” comes from the page's language (`facts.noValue` in the words of `Language`); `emptyText` replaces both the dash and “no value”: what it says is what a screen reader reads.
+- **Words:** “no value” comes from the page's language (`facts.noValue` in the words of `Language`); `emptyText` replaces both the dash and “no value”: what it says is what a screen reader reads. An empty or blank `emptyText` counts as not given.
 - **Attributes:** every other attribute passes through to the box, and the `ref` reaches it.

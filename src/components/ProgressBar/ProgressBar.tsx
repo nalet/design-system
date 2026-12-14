@@ -21,7 +21,7 @@ export interface ProgressBarProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /**
    * The state in the work's own words while it is under way or paused, in
    * place of "paused": "waiting for the other disk". The bar still writes
-   * the percentage after it.
+   * the percentage after it. An empty or blank text counts as not given.
    */
   valueText?: string;
   /**

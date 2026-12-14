@@ -78,6 +78,16 @@ describe('Facts', () => {
     expect(dd).toHaveClass('nc-facts__value--empty');
   });
 
+  it('treats an empty or blank emptyText as not given', () => {
+    for (const text of ['', '   ']) {
+      const { container, unmount } = render(<Facts items={[{ name: 'size', value: null }]} emptyText={text} />);
+      const dd = container.querySelector('dd')!;
+      expect(dd.querySelector('[aria-hidden="true"]')).toHaveTextContent('—');
+      expect(dd.querySelector('.nc-sr-only')).toHaveTextContent('no value');
+      unmount();
+    }
+  });
+
   it('stands names beside their values or above them, one fact or several side by side', () => {
     const { container, rerender } = render(<Facts items={VOLUME} />);
     const box = () => container.firstElementChild!;

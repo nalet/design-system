@@ -156,3 +156,39 @@ export const LongName: Story = {
     </div>
   ),
 };
+
+export const LongNamesInColumns: Story = {
+  name: 'with a long name in every pair, in columns',
+  parameters: {
+    docs: {
+      description: {
+        story: 'With several columns a name takes at most two fifths of its own pair\'s share of the list, so every value keeps more than half of its pair.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--s-5)' }}>
+      <div style={{ width: 560, border: '1px dashed var(--border-2)', padding: 'var(--s-3)' }} data-case="three-560">
+        <Facts
+          aria-label="three columns, long names"
+          columns={3}
+          items={[
+            { name: 'a name that is rather long for a fact', value: '2.2 TB' },
+            { name: 'another name that is rather long too', value: '1.4 TB' },
+            { name: 'a third name that is rather long as well', value: '0.8 TB' },
+          ]}
+        />
+      </div>
+      <div style={{ width: 400, border: '1px dashed var(--border-2)', padding: 'var(--s-3)' }} data-case="two-400">
+        <Facts
+          aria-label="two columns, long names"
+          columns={2}
+          items={[
+            { name: 'a name that is rather long for a fact', value: '2.2 TB' },
+            { name: 'another name that is rather long too', value: '1.4 TB' },
+          ]}
+        />
+      </div>
+    </div>
+  ),
+};

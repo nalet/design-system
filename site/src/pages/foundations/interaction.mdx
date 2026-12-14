@@ -26,7 +26,7 @@ A control changes its look to show what is happening to it. These states look th
 | <Term id="hover">Hover</Term> | A step brighter. A standard button's border turns blue | Buttons, icon buttons, table rows, tiles, menu items |
 | Pressed | A step darker. The emphasized button turns a deeper blue | Buttons and icon buttons |
 | Keyboard focus | An outline around the control | Every control; see [focus](#focus) |
-| Selected or current | A blue tint and a blue bar on the <Term id="leading-edge">leading edge</Term>; a blue line under the current tab; a filled box | Table rows, tabs, filter tabs, tiles, checkboxes |
+| Selected or current | A blue tint and a blue bar on the <Term id="leading-edge">leading edge</Term>; a blue line under the current tab; a blue bar on a navigation's edge toward the content it opens, for its current view; a filled box | Table rows, tabs, filter tabs, tiles, the rail and the side navigation, checkboxes |
 | Open | The small arrow turns | Banner details, multi select, table groups, menus |
 | Busy | A spinner in the control, or a line running along the top of a list | Buttons, menu buttons, the data table |
 | Invalid | A red border, and the error in words under the field | Text fields, selects, text areas |
@@ -142,7 +142,7 @@ The focus, the states and the keys stay as they are on this page. A TV has a foc
 | Hover | `--surface-2`; a `--cloud-blue` border on a default button |
 | Pressed | `--bg-2`; a darker blue on a primary button |
 | Keyboard focus | A 2px `--focus-ring` outline on `:focus-visible`, at least 6:1 against every background. A focused menu item: a 2px `--focus-ring` bar on its leading edge and a fill. Table rows: the same ring drawn on their cells |
-| Selected or current | `--surface-selected` with a 2px `--cloud-blue` rule on the leading edge; a blue underline on the current tab; a filled box |
+| Selected or current | `--surface-selected` with a 2px `--cloud-blue` rule on the leading edge; a blue underline on the current tab; a 2px `--cloud-blue` bar on a navigation's edge toward its content, for the current view; a filled box |
 | Open | The caret turns; `aria-expanded` is set |
 | Busy | A spinner in the control, or a running rule over a list; `aria-busy` is set |
 | Invalid | A `--state-error` border, and the error text under the field |

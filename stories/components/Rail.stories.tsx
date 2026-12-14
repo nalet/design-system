@@ -40,7 +40,7 @@ const meta: Meta<RailProps> = {
     docs: {
       description: {
         component:
-          "A product's views as icons alone, down the left edge of the screen. Each view is a link; the current one is blue with a bar on its edge. With `data-nc-screen` on an ancestor it is the rail of a phone held sideways, or of a TV, where it opens with the views' names while the focus is in it.",
+          "A product's views as icons alone, down the left edge of the screen. Each view is a link; the current one is blue, with a bar on the rail's edge toward the page, and lightens only under the pointer, as every view does. With `data-nc-screen` on an ancestor it is the rail of a phone held sideways, or of a TV, where it opens with the views' names while the focus is in it.",
       },
     },
   },

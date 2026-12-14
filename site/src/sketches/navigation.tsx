@@ -2,8 +2,12 @@
 // by what people do there — and where tabs fit instead.
 import { Callout, Chevron, Line, Marker, Pointer, Screen, Sketch, Word } from './kit';
 
-/** the side navigation of a downloads-like app: three groups, the first view current. */
-function SideList({ x = 1, y = 17, w = 104, h = 182, words = true }: { x?: number; y?: number; w?: number; h?: number; words?: boolean }) {
+/**
+ * the side navigation of a downloads-like app: three groups, the first view current, tinted, with its bar on the
+ * list's right edge, toward the content. `menu`: the list in the phone's menu, whose current view has its bar inside
+ * the row's left edge, because a menu has no edge toward the content.
+ */
+function SideList({ x = 1, y = 17, w = 104, h = 182, words = true, menu = false }: { x?: number; y?: number; w?: number; h?: number; words?: boolean; menu?: boolean }) {
   const group = (gy: number, title: string, items: { w: number; count?: string; tone?: 'warn' | 'neutral'; current?: boolean }[]) => (
     <g>
       {words ? (
@@ -18,7 +22,7 @@ function SideList({ x = 1, y = 17, w = 104, h = 182, words = true }: { x?: numbe
         return (
           <g key={i}>
             {it.current ? <rect className="sk-current" x={x + 1} y={iy - 3} width={w - 2} height={12} /> : null}
-            {it.current ? <Marker x={x + 1} y={iy - 3} h={12} /> : null}
+            {it.current ? <Marker x={menu ? x + 1 : x + w - 2} y={iy - 3} h={12} /> : null}
             <rect className="sk-icon" x={x + 10} y={iy} width={6} height={6} />
             <Line x={x + 22} y={iy + 1} w={it.w} strong={it.current} />
             {it.count ? (
@@ -95,15 +99,15 @@ export function NineTabs() {
 
 export function SideNavAnatomy() {
   return (
-    <Sketch w={320} h={240} label="The side navigation, close up: 1 marks a group title, 2 a view with a count, 3 the current view with the blue bar on its edge.">
+    <Sketch w={320} h={240} label="The side navigation, close up: 1 marks a group title, 2 a view with a count, 3 the current view, tinted, with the blue bar on the list's right edge, toward the content.">
       <rect className="sk-screen" x={1} y={1} width={318} height={238} />
       <SideList x={60} y={10} w={140} h={220} />
       <Callout x={30} y={26} n={1} />
       <Pointer x1={37} y1={26} x2={66} y2={24} />
       <Callout x={240} y={50} n={2} />
       <Pointer x1={233} y1={50} x2={196} y2={50} />
-      <Callout x={30} y={39} n={3} />
-      <Pointer x1={37} y1={40} x2={60} y2={40} />
+      <Callout x={240} y={30} n={3} />
+      <Pointer x1={233} y1={30} x2={201} y2={38} />
     </Sketch>
   );
 }
@@ -141,7 +145,7 @@ export function TabsForOneThing() {
 
 export function PhoneMenu() {
   return (
-    <Sketch w={200} h={260} label="On a phone, the top bar holds the product's name. A row under it names the app and the current view, with a small arrow; pressed, it opens the app's views as a menu right under it, over the content.">
+    <Sketch w={200} h={260} label="On a phone, the top bar holds the product's name. A row under it names the app and the current view, with a small arrow; pressed, it opens the app's views as a menu right under it, over the content. In the menu, the current view is tinted, with a blue bar inside its left edge.">
       <rect className="sk-screen" x={50} y={1} width={110} height={256} />
       {/* the shell's top bar: the product's name, and the person. */}
       <rect className="sk-bar" x={50} y={1} width={110} height={16} />
@@ -156,7 +160,7 @@ export function PhoneMenu() {
       <Word x={149} y={29} size="xs" tone="dim">▴</Word>
       {/* the views, over the content: as high as the three groups. */}
       <rect className="sk-sheet" x={54} y={38} width={102} height={182} />
-      <SideList x={54} y={38} w={102} h={182} />
+      <SideList x={54} y={38} w={102} h={182} menu />
       <Line x={60} y={232} w={80} />
       <Line x={60} y={242} w={60} />
     </Sketch>

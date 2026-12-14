@@ -1,18 +1,29 @@
-/* side navigation — an app's views listed down the side, in groups.
+/* side navigation — an app's views listed down the side, in groups. the
+   current view has a blue bar on the list's rule, the edge toward the content
+   it opens, as high as its row, and a blue icon: the bar of the current view
+   lies on the edge that faces what it opens.
    - at its full width: 240 wide. a group's name, then its views in rows of
-     36: the icon, the name, and a number at the row's end. the current view
-     has a blue bar on its left edge, a tinted row and heavier text.
+     36: the icon, the name, and a number at the row's end. the current row is
+     tinted too, and its text heavier.
    - shrunk (.nc-sidenav--shrunk): 48 wide, the icons alone, in the column they stood in.
      the names leave the eye, not the screen reader; a number is a small mark
-     on its icon; a thin rule stands between two groups.
-   - on a screen made for touch: rows of 48, so a shrunk view is 48 by 48. */
+     on its icon; a thin rule stands between two groups. the current view is
+     marked as the rail marks it: the blue icon and the bar, no tint at rest,
+     and under the pointer the lighter row of any view.
+   - on a screen made for touch: rows of 48, so a shrunk view is 48 by 48.
+   the cell of the current view (.nc-sidenav__cell--current) carries the bar. */
 
 .nc-sidenav {
+  /* the current row's surface, at rest and under the pointer. */
+  --nc-sidenav-current: var(--surface-selected);
+  --nc-sidenav-current-hover: var(--surface-selected);
   box-sizing: border-box;
   position: relative;
   flex: none;
   inline-size: calc(15rem + env(safe-area-inset-left, 0px));
   block-size: 100%;
+  /* the bar lies over the rule, and over nothing outside the list. */
+  isolation: isolate;
 }
 
 /* the rule on the list's right edge. it lies over the column's last pixel, so
@@ -69,6 +80,7 @@
 }
 
 .nc-sidenav__cell {
+  position: relative;
   display: flex;
 }
 
@@ -109,21 +121,30 @@
   outline-offset: -2px;
 }
 
-/* the current view: the bar on its left edge and heavier text say so, and the
-   tint of a selected row. the mark changes at once: nothing here moves or fades. */
-.nc-sidenav__view--current,
-.nc-sidenav__view--current:hover {
-  background: var(--surface-selected);
+/* the current view: the bar on the list's rule and heavier text say so, and
+   the tint of a selected row. the mark changes at once: nothing here moves or fades. */
+.nc-sidenav__view--current {
+  background: var(--nc-sidenav-current);
   color: var(--fg);
   font-weight: 600;
 }
 
-.nc-sidenav__view--current::before {
+.nc-sidenav__view--current:hover {
+  background: var(--nc-sidenav-current-hover);
+  color: var(--fg);
+}
+
+/* its bar: 2 wide, as high as the row, over the list's rule on the edge
+   toward the content. the cell carries it, so the row's focus ring never
+   takes it in; a border, so a screen in forced colours keeps it. */
+.nc-sidenav__cell--current::after {
   content: '';
   position: absolute;
   inset-block: 0;
-  left: 0;
-  border-left: 2px solid var(--cloud-blue);
+  right: 0;
+  z-index: 1;
+  border-right: 2px solid var(--cloud-blue);
+  pointer-events: none;
 }
 
 .nc-sidenav__icon {
@@ -183,8 +204,11 @@
 
 /* ---- shrunk to its icons ------------------------------------------------------ */
 
-/* 16, the icon's 16, and 16: the icons keep their column. */
+/* 16, the icon's 16, and 16: the icons keep their column. the current view
+   has no tint at rest, and the lighter row of any view under the pointer. */
 .nc-sidenav--shrunk {
+  --nc-sidenav-current: transparent;
+  --nc-sidenav-current-hover: var(--surface-2);
   inline-size: calc(3rem + env(safe-area-inset-left, 0px));
 }
 
@@ -291,7 +315,7 @@
 }
 
 [data-nc-screen='touch'] .nc-sidenav__view--current:hover {
-  background: var(--surface-selected);
+  background: var(--nc-sidenav-current);
   color: var(--fg);
 }
 

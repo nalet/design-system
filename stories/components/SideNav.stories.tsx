@@ -25,7 +25,7 @@ const meta: Meta<SideNavProps> = {
     docs: {
       description: {
         component:
-          "An app's views listed down the side, in groups. Each view is a link with its icon, its name and, where it helps, a number; the current one has a blue bar on its edge and heavier text. Shrunk, it shows the icons alone. An `AppLayout` places it beside the app's content and shrinks it by its own width.",
+          "An app's views listed down the side, in groups. Each view is a link with its icon, its name and, where it helps, a number; the current one has a blue bar on the list's edge toward the content, a tinted row and heavier text. Shrunk, it shows the icons alone, and the current one is its blue icon and its bar. An `AppLayout` places it beside the app's content and shrinks it by its own width.",
       },
     },
   },

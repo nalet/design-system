@@ -164,6 +164,21 @@
   content: none;
 }
 
+/* the menu marks the current view with its own bar, inside the row's left
+   edge, beside the row's tint and heavier text: a menu has no rule toward the
+   content. */
+.nc-applayout__menu .nc-sidenav__cell--current::after {
+  content: none;
+}
+
+.nc-applayout__menu .nc-sidenav__view--current::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-left: 2px solid var(--cloud-blue);
+}
+
 .nc-applayout__menu .nc-sidenav__panel {
   block-size: auto;
   padding: var(--s-1) 0 var(--s-2);
@@ -200,6 +215,8 @@
    the same, and a test compares them. */
 @container nc-applayout (37.5rem <= inline-size < 52.5rem) {
   .nc-applayout--unmeasured > .nc-sidenav {
+    --nc-sidenav-current: transparent;
+    --nc-sidenav-current-hover: var(--surface-2);
     inline-size: calc(3rem + env(safe-area-inset-left, 0px));
   }
 

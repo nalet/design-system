@@ -107,7 +107,8 @@ function keyboardFocused(el: Element): boolean {
 /**
  * SideNav — an app's views listed down the side, in groups: links in a
  * navigation landmark, each with its icon, its name and, where it helps, a
- * number. The current one has a blue bar on its edge and heavier text. All of
+ * number. The current one has a blue bar on the list's edge toward the
+ * content, a blue icon and, at full width, a tinted row and heavier text. All of
  * them are one tab stop. Shrunk, it shows the icons alone. The app gives the
  * views and says which is current; it does not route.
  */
@@ -243,7 +244,8 @@ const List = React.forwardRef<HTMLElement, SideNavProps & { bare?: boolean }>(fu
                 // a view marked for attention without a number carries the mark alone; a count of zero carries nothing.
                 const marked = count != null || (view.count == null && view.attention === true);
                 return (
-                  <li key={view.href} className="nc-sidenav__cell">
+                  // the cell of the current view carries its bar, on the list's edge.
+                  <li key={view.href} className={cx('nc-sidenav__cell', on && 'nc-sidenav__cell--current')}>
                     <a
                       className={cx(
                         'nc-sidenav__view',

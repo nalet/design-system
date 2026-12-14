@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: side navigation
-description: An app's views listed down the left side of the screen, in groups, each with its icon, its name and, where it helps, a number. The current view has a blue bar on its edge and heavier text.
+description: An app's views listed down the left side of the screen, in groups, each with its icon, its name and, where it helps, a number. The current view has a blue bar on the list's edge toward the content, and heavier text.
 component: side-navigation
 ---
 import { Kbd } from '@nalet/design-system';
@@ -13,7 +13,7 @@ import { Playground, WithoutSetup, Shrunk, NoneCurrent, NeedsSetup, OnATouchScre
 
 # side navigation
 
-A <Term id="side-navigation">side navigation</Term> lists the <Term id="view">views</Term> of an <Term id="app">app</Term> down the left side of the screen, under the <Term id="top-bar">top bar</Term>. The views are grouped by what people do there: work, find and setup. Each view is a link with an icon and its name, and the current one has a blue bar on its edge.
+A <Term id="side-navigation">side navigation</Term> lists the <Term id="view">views</Term> of an <Term id="app">app</Term> down the left side of the screen, under the <Term id="top-bar">top bar</Term>. The views are grouped by what people do there: work, find and setup. Each view is a link with an icon and its name, and the current one has a blue bar on the list's edge toward the content.
 
 Why an app lists its views down the side, which groups it has and how the views are named is on [app navigation](/design-system/patterns/app-navigation/). This page describes the component.
 
@@ -46,7 +46,7 @@ The page beside the list is a placeholder in these examples: the list draws only
 
 1. **A group**: its name, small and grey, above its views. A group that has no views for this person isn't there.
 2. **A view**: an icon, the view's name and, when it helps, a number at the end of the row. The whole row is a link.
-3. **The current view**: a blue bar on its left edge, a slightly lighter row, and heavier, brighter text. Its icon is blue.
+3. **The current view**: a blue bar on the list's right edge, over its thin line, toward the content the view opens; a slightly lighter row, and heavier, brighter text. Its icon is blue. The bar lies on the edge that faces what the list opens, as in every navigation of the system.
 
 The list stands under the top bar, down the left edge, on a surface a little darker than the page, with a thin line on its right edge.
 
@@ -56,7 +56,7 @@ The list stands under the top bar, down the left edge, on a surface a little dar
 | --- | --- |
 | At rest | The name in the body grey, the icon a step dimmer |
 | Under the pointer | The row lightens, and the name and the icon brighten |
-| Current | A blue bar on the left edge, a tinted row, heavier and brighter text, a blue icon |
+| Current | A blue bar on the list's right edge, a tinted row, heavier and brighter text, a blue icon. Under the pointer, the row keeps its tint |
 | Focused | An outline inside the row, when the keyboard brings <Term id="focus">focus</Term> to it |
 | With a number | The number at the end of the row, in grey; in the warning colour when it means attention |
 
@@ -79,6 +79,8 @@ The number turns to the warning colour only when the app says it means attention
 Where there is less room, the list shrinks to its icons. The icons keep their column, the names leave, and a thin line stands between two groups. A number becomes a small square on the icon's corner, in the number's colour.
 
 Rest the pointer on an icon, or move to it with the keyboard, and its name shows beside it, with its number. A long name takes two or three lines, and stays inside the window.
+
+Shrunk, the list marks the current view as the <C slug="rail" /> does: its blue icon and its bar on the list's edge, and no tint at rest. Under the pointer, its row lightens as any row does, and the icon stays blue.
 
 <Example label="a side navigation shrunk to its icons, live: rest the pointer on an icon, or press tab and the arrow keys">
   <Shrunk client:visible />
@@ -133,7 +135,7 @@ The keyboard map is on the list's [React page](/design-system/react/?path=/docs/
 - **Attention is said, not only coloured.** A view that is marked for attention is read with “needs attention” after its name and its number: “clients needs attention”. The app can give such a view a name of its own to read out instead, where it can say more, “clients, needs setup”, or where the view's own name says it already: “needs attention, 3”.
 - **A shrunk list reads the same.** The names, the groups' names and the numbers leave the eye, not the page: a screen reader says them as before.
 - **What the pointer finds, the keyboard finds.** A shrunk view's name shows on keyboard focus as it does under the pointer.
-- **Contrast.** Every text colour and the blue of the bar are tested at 4.5:1 on the list's surface, on the tinted row and on the lighter row, like text; see [colour](/design-system/styles/colour/#contrast).
+- **Contrast.** Every text colour and the blue of the bar are tested at 4.5:1 on the list's surface, on the tinted row and on the lighter row, like text; see [colour](/design-system/styles/colour/#contrast). The bar lies over the list's rule: 7.5:1 against the list, 7.6:1 against the page beside it.
 - **Zoom.** The list's sizes follow the reader's text size. A name that doesn't fit its row at a large size wraps.
 
 Today:
@@ -172,7 +174,7 @@ Today:
 | Number | `count`, above zero, in the page's language: JetBrains Mono 400, 12px, `--fg-muted`, at the end of the row. With `attention`: `--state-warning`. `attention` without a `count`: a 6px square in `--state-warning`, the size of the badge's dot |
 | Attention, in words | A view with `attention` that draws its number or its mark, and has no `label`: the words “needs attention” after its name and number, as text only a screen reader gets |
 | Under the pointer | The row `--surface-2`, the name and the icon `--fg`. No change inside `data-nc-screen="touch"` |
-| Current | `current`, the view's `href`. The row `--surface-selected`, the name `--fg` at weight 600, the icon `--cloud-blue`, and a 2px `--cloud-blue` bar inside the row's left edge, as high as the row. `aria-current="page"`, or `"true"` with `inside` |
+| Current | `current`, the view's `href`. The row `--surface-selected`, under the pointer too, the name `--fg` at weight 600, the icon `--cloud-blue`, and a 2px `--cloud-blue` bar as high as the row over the list's rule, its last 2px. Shrunk: no tint at rest, `--surface-2` under the pointer. `aria-current="page"`, or `"true"` with `inside`. The view's cell, the list item around its link, has `nc-sidenav__cell--current` and draws the bar as its right border, so the row's focus outline never takes it in. In the phone's menu of the <C slug="app-layout" />, the bar is inside the row's left edge |
 | Focus | The 2px `--focus-ring` outline inside the row (`outline-offset: -2px`), on keyboard focus only |
 | Shrunk | `shrunk`. 48px wide: 16px, the icon's 16px, 16px. The names, the groups' names and the numbers are clipped to a pixel and stay in the page. A 1px `--border` rule between two groups, 8px above and under it. A list too low for its views scrolls up and down only (`overflow-x: hidden`), behind the thin scrollbar (`scrollbar-width: thin`) |
 | Number, shrunk | A 6px square, the badge's dot, off the icon's upper right corner: 30px from the row's left edge, so it ends 2px past the icon, and 14px above the row's middle, so it stands on the icon's top. In the number's colour. 12px are left beside it for a scrollbar |

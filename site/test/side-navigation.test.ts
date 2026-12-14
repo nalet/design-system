@@ -15,17 +15,51 @@ const body = (selector: string) =>
     .join('\n');
 
 describe('SideNav.css', () => {
-  it('marks the current view with a blue bar on its left edge, a tinted row and heavier text', () => {
-    const bar = body('.nc-sidenav__view--current::before');
-    expect(bar).toMatch(/border-left:\s*2px solid var\(--cloud-blue\)/);
-    expect(bar).toMatch(/left:\s*0;/);
+  it('marks the current view with a blue bar on the list’s rule, the edge toward the content, a tinted row and heavier text', () => {
+    // the cell carries the bar: 2 wide, as high as the row, on its right edge, which is the list's.
+    const bar = body('.nc-sidenav__cell--current::after');
+    expect(bar).toMatch(/border-right:\s*2px solid var\(--cloud-blue\)/);
+    expect(bar).toMatch(/right:\s*0;/);
     expect(bar).toMatch(/inset-block:\s*0;/);
+    expect(bar).toMatch(/position:\s*absolute/);
+    expect(body('.nc-sidenav__cell')).toMatch(/position:\s*relative/);
+    // over the rule, which lies over the list's last pixel; a layer inside the list only.
+    expect(bar).toMatch(/z-index:\s*1;/);
+    expect(body('.nc-sidenav')).toMatch(/isolation:\s*isolate/);
+    expect(body('.nc-sidenav::after')).toMatch(/right:\s*0;/);
+    // drawn as a border, never as a surface: forced colours keep a border.
+    expect(bar).not.toMatch(/background/);
+    // nothing draws a bar on the left any more, and the row itself carries none.
+    expect(rules.filter((r) => /border-left/.test(r.body)).map((r) => r.selector)).toEqual([]);
+    expect(rules.filter((r) => /__view[^,\s]*::(before|after)/.test(r.selector)).map((r) => r.selector)).toEqual([]);
     const current = body('.nc-sidenav__view--current');
     expect(current).toMatch(/font-weight:\s*600/);
-    expect(current).toMatch(/background:\s*var\(--surface-selected\)/);
+    expect(current).toMatch(/background:\s*var\(--nc-sidenav-current\)/);
     expect(current).toMatch(/color:\s*var\(--fg\)/);
+    expect(body('.nc-sidenav__view--current:hover')).toMatch(/background:\s*var\(--nc-sidenav-current-hover\)/);
+    // at its full width the row keeps its tint, under the pointer too.
+    expect(body('.nc-sidenav')).toMatch(/--nc-sidenav-current:\s*var\(--surface-selected\)/);
+    expect(body('.nc-sidenav')).toMatch(/--nc-sidenav-current-hover:\s*var\(--surface-selected\)/);
+    // the icon is blue, under the pointer too.
+    expect(body('.nc-sidenav__view--current .nc-sidenav__icon')).toMatch(/color:\s*var\(--cloud-blue\)/);
+    expect(body('.nc-sidenav__view--current:hover .nc-sidenav__icon')).toMatch(/color:\s*var\(--cloud-blue\)/);
     // the other views are lighter, so the weight says something.
     expect(body('.nc-sidenav__view')).toMatch(/font-weight:\s*400/);
+  });
+
+  it('marks the current view of a shrunk list as the rail does: no tint at rest, the lighter row of any view under the pointer', () => {
+    const shrunk = body('.nc-sidenav--shrunk');
+    expect(shrunk).toMatch(/--nc-sidenav-current:\s*transparent/);
+    expect(shrunk).toMatch(/--nc-sidenav-current-hover:\s*var\(--surface-2\)/);
+    // the lighter row of any view under the pointer.
+    expect(body('.nc-sidenav__view:hover')).toMatch(/background:\s*var\(--surface-2\)/);
+    // the bar is the full list's: nothing shrunk moves it.
+    expect(rules.filter((r) => r.selector.includes('--shrunk') && r.selector.includes('__cell')).map((r) => r.selector)).toEqual([]);
+  });
+
+  it('keeps the current row as it is at rest when a finger has pressed it', () => {
+    expect(body("[data-nc-screen='touch'] .nc-sidenav__view--current:hover")).toMatch(/background:\s*var\(--nc-sidenav-current\)/);
+    expect(body("[data-nc-screen='touch'] .nc-sidenav__view:hover")).toMatch(/background:\s*transparent/);
   });
 
   it('is 240 wide, and 48 when it is shrunk', () => {

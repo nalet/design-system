@@ -1,12 +1,19 @@
 /* rail — a product's views as icons alone, one under the other, down the left
-   edge of the screen.
+   edge of the screen. the current view is its blue icon, with a bar on the
+   rail's edge toward the page, as high as its item: the bar of the current
+   view lies on the edge that faces what it opens.
    - on a wide screen, under the top bar: squares of 48 in a column 80 wide,
-     8 apart, the first 16 under the bar; the current one blue on a lighter
-     square.
+     8 apart, the first 16 under the bar. a square lightens under the pointer
+     only, the current one too; the bar lies over the rail's rule.
    - on a screen made for touch: the phone's tabs, across the rail and in the
-     middle of its height; no pointer, so no lighter square.
+     middle of its height; no pointer, so no lighter square at all.
    - on a tv: rows inside the safe area; closed, the icons alone; open, over
-     the page, with the names beside the icons. */
+     the page, with the names beside the icons. the bar, 4 wide, lies on the
+     panel's edge, closed and open.
+   the cell of the current item (.nc-rail__cell--current) carries the bar: a
+   cell spans the rail and is never moved or grown, so the bar stays on the
+   edge while its item has the pointer or the focus, and an item's focus ring
+   never takes it in. */
 
 .nc-rail {
   box-sizing: border-box;
@@ -14,6 +21,8 @@
   flex: none;
   inline-size: calc(5rem + env(safe-area-inset-left, 0px));
   block-size: 100%;
+  /* the bar lies over the rule, and over nothing outside the rail. */
+  isolation: isolate;
 }
 
 /* the rule on the rail's right edge. it lies over the column's last pixel, so
@@ -44,7 +53,7 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--s-2);
   margin: 0;
   padding: var(--s-4) 0;
@@ -55,8 +64,11 @@
   margin-top: auto;
 }
 
+/* a cell spans the rail, its item in the middle: the cell's right edge is the rail's. */
 .nc-rail__cell {
+  position: relative;
   display: flex;
+  justify-content: center;
 }
 
 .nc-rail__item {
@@ -84,20 +96,24 @@
   outline-offset: 1px;
 }
 
-/* the current view: blue on the lighter square, with a bar inside its left
-   edge. the mark changes at once: nothing here moves or fades. */
+/* the current view: its icon blue, and no square at rest. under the pointer
+   it lightens as any item does, and stays blue. the mark changes at once:
+   nothing here moves or fades. */
 .nc-rail__item--current,
 .nc-rail__item--current:hover {
-  background: var(--surface-2);
   color: var(--cloud-blue);
 }
 
-.nc-rail__item--current::before {
+/* its bar: 2 wide, as high as the item, over the rail's rule on the edge
+   toward the page. a border, so a screen in forced colours keeps it. */
+.nc-rail__cell--current::after {
   content: '';
   position: absolute;
   inset-block: 0;
-  left: 0;
-  border-left: 2px solid var(--cloud-blue);
+  right: 0;
+  z-index: 1;
+  border-right: 2px solid var(--cloud-blue);
+  pointer-events: none;
 }
 
 .nc-rail__icon {
@@ -150,10 +166,6 @@
 }
 
 /* a tab spans the rail, so its touch area is 80 by 48, and two stand 8 apart. */
-[data-nc-screen='touch'] .nc-rail__group {
-  align-items: stretch;
-}
-
 [data-nc-screen='touch'] .nc-rail__item {
   flex: 1 1 auto;
   inline-size: auto;
@@ -164,7 +176,7 @@
   color: var(--fg-muted);
 }
 
-/* the current tab: blue, with its bar on the rail's left edge, and no square. */
+/* the current tab: blue, with its bar on the rail's edge toward the page, and no square. */
 [data-nc-screen='touch'] .nc-rail__item--current,
 [data-nc-screen='touch'] .nc-rail__item--current:hover {
   background: transparent;
@@ -177,6 +189,8 @@
    keeps this width while the rail is open, so the page stays where it is. */
 [data-nc-screen='tv'] .nc-rail {
   inline-size: 7rem;
+  /* the open rail lies over the page. */
+  isolation: auto;
 }
 
 [data-nc-screen='tv'] .nc-rail::after {
@@ -185,30 +199,40 @@
 
 /* everything that takes focus, and all text, stays inside the safe area: 48
    from the left edge, 27 from the top and the foot, and 1 more there for the
-   focused row's growth. the surface runs to the edge. */
+   focused row's growth. the surface runs to the edge.
+   the panel's rule is its last pixel, drawn inside it: the panel scrolls, and
+   what it holds is cut off at its border, so the current view's bar could not
+   lie over a border. --nc-rail-end is the room from the cells to the panel's
+   edge, the rule's pixel included. */
 [data-nc-screen='tv'] .nc-rail__panel {
+  --nc-rail-end: calc(var(--s-4) + 1px);
   position: absolute;
   inset-block: 0;
   left: 0;
   block-size: auto;
-  padding: 1.75rem var(--s-4) 1.75rem var(--s-7);
-  border-right: 1px solid var(--border);
+  padding: 1.75rem var(--nc-rail-end) 1.75rem var(--s-7);
+  box-shadow: inset -1px 0 0 var(--border);
 }
 
 /* open: over the page, at once, as wide as its longest name asks for. */
 [data-nc-screen='tv'] .nc-rail--open .nc-rail__panel {
+  --nc-rail-end: calc(var(--s-5) + 1px);
   z-index: 10;
   inline-size: max-content;
   min-inline-size: 20rem;
-  padding-right: var(--s-5);
+  padding-right: var(--nc-rail-end);
   background: var(--surface-2);
-  border-right-color: var(--border-2);
+  box-shadow: inset -1px 0 0 var(--border-2);
 }
 
 [data-nc-screen='tv'] .nc-rail__group {
-  align-items: stretch;
   gap: var(--s-1);
   padding: 0;
+}
+
+/* a row starts at the safe area's edge. */
+[data-nc-screen='tv'] .nc-rail__cell {
+  justify-content: flex-start;
 }
 
 [data-nc-screen='tv'] .nc-rail__group--head + .nc-rail__group--views {
@@ -239,19 +263,24 @@
   color: var(--fg-muted);
 }
 
-/* the current view: blue, with the bar that marks where people came from. a
-   lighter surface means focus on a tv, so it has no square. */
+/* the current view: blue, with its bar on the panel's edge. a lighter
+   surface means focus on a tv, so it has no square. */
 [data-nc-screen='tv'] .nc-rail__item--current,
 [data-nc-screen='tv'] .nc-rail__item--current:hover {
   background: transparent;
   color: var(--cloud-blue);
 }
 
-[data-nc-screen='tv'] .nc-rail__item--current::before {
-  border-left-width: 4px;
+/* 4 wide, over the panel's rule, closed and open: the cell's edge is the
+   panel's less --nc-rail-end. inside the panel, it needs no layer of its own. */
+[data-nc-screen='tv'] .nc-rail__cell--current::after {
+  right: calc(-1 * var(--nc-rail-end));
+  z-index: auto;
+  border-right-width: 4px;
 }
 
-/* the focused item: the focus of a row. */
+/* the focused item: the focus of a row. the current one looks the same and
+   stays blue; its bar stays on the panel's edge, apart from the ring. */
 [data-nc-screen='tv'] .nc-rail .nc-rail__item:focus {
   outline: 3px solid var(--focus-ring);
   outline-offset: -3px;
@@ -262,12 +291,6 @@
 
 [data-nc-screen='tv'] .nc-rail .nc-rail__item--current:focus {
   color: var(--cloud-blue);
-}
-
-/* the current view with the focus keeps its bar, inside the ring. */
-[data-nc-screen='tv'] .nc-rail__item--current:focus::before {
-  inset-block: 3px;
-  left: 3px;
 }
 
 /* the name: read by a screen reader on every screen, and shown here. */
@@ -301,6 +324,19 @@
   min-inline-size: 1.125rem;
   block-size: 1.125rem;
   font-size: 0.75rem;
+}
+
+/* forced colours draw no shadow: the panel's rule is a border again, and the
+   bar lies beside it. */
+@media (forced-colors: active) {
+  [data-nc-screen='tv'] .nc-rail__panel {
+    --nc-rail-end: var(--s-4);
+    border-right: 1px solid;
+  }
+
+  [data-nc-screen='tv'] .nc-rail--open .nc-rail__panel {
+    --nc-rail-end: var(--s-5);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

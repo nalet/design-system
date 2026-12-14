@@ -12,7 +12,7 @@ import { Playground as TabBarLive } from '@site/examples/tab-bar';
 import {
   ConsumerNavOverview, TwoKinds, WideAnatomy, RailDo, WordsInBarDont, PhoneAnatomy, FiveTabsDo, SixTabsDont, CurrentBarDo,
   ColourOnlyDont, PlainIconsDo, UnclearIconsDont, OpenedKeepsTabsDo, OpenedCoversTabsDont, SidewaysAnatomy, Turning, TvClosed,
-  TvOpen, TvRailOpensDo, TvRailNeverOpensDont,
+  TvOpen, TvRailOpensDo, TvRailNeverOpensDont, CurrentOffSquareDo, CurrentOnSquareDont,
 } from '@site/sketches/consumer-navigation';
 
 # consumer navigation
@@ -33,16 +33,26 @@ Two components show the views, one for each shape of screen:
 - **The rail**, a column of icons down the left edge, wherever there is room for a column beside the page: on a computer and a tablet, on a phone held sideways, and on a TV.
 - **The tab bar**, a row of icons along the foot of a phone held upright, which has no width to spare for a column, where the thumb is.
 
-Both hold the same views, in the same order, as the same icons, and both mark the current view the same way: in the accent blue, with a bar on its edge. People learn the icons on the first screen they use, and find them again on the next. What changes from one screen to the next is what each one has room for:
+Both hold the same views, in the same order, as the same icons, and both mark the current view the same way: in the accent blue, with a bar on the edge that faces the page. People learn the icons on the first screen they use, and find them again on the next. What changes from one screen to the next is what each one has room for:
 
 | screen | the views | their names | settings | the current view |
 | --- | --- | --- | --- | --- |
-| A computer or a tablet | The rail, under the product's mark in the top bar | A tooltip under the pointer, and for a screen reader | At the rail's foot | Blue on a lighter square, with a bar on its left edge |
+| A computer or a tablet | The rail, under the product's mark in the top bar | A tooltip under the pointer, and for a screen reader | At the rail's foot | Blue, with a bar on the rail's edge toward the page |
 | A phone held upright | The tab bar, at the foot | For a screen reader | In the user menu | Blue, with a bar on its top edge |
-| A phone held sideways | The rail, beside a slimmer top bar | For a screen reader | In the user menu | Blue, with a bar on its left edge |
-| A TV | The rail, which holds the whole frame, because a TV has no top bar | Beside the icons while the focus is in the rail, and for a screen reader | At the rail's foot, with the notifications | Blue, with a bar on its left edge |
+| A phone held sideways | The rail, beside a slimmer top bar | For a screen reader | In the user menu | Blue, with a bar on the rail's edge toward the page |
+| A TV | The rail, which holds the whole frame, because a TV has no top bar | Beside the icons while the focus is in the rail, and for a screen reader | At the rail's foot, with the notifications | Blue, with a bar on the rail's edge toward the page, closed and open |
 
-- **The lighter square belongs to the wide screen.** There, a view's square lightens while the pointer rests on it, as a quiet button does, and the current view keeps that square. A phone has no pointer, and on a TV a lighter surface means focus ([TV focus](/design-system/patterns/tv-focus/#the-focus-style)), so there the current view has its blue and its bar alone.
+- **The current view's bar lies on the edge that faces what it opens.** The rail's bar is on its right edge, over its rule, beside the page; the tab bar's is on its top edge, over the page. Every navigation in the system follows the same rule: an app's side navigation marks its current view on its right edge too, and tabs and the bar of spaces mark theirs on the edge under them.
+- **The lighter square belongs to the pointer.** On a wide screen, a view's square lightens while the pointer rests on it, as a quiet button does, the current view's too, and only then. At rest, the current view is its blue and its bar alone, so a view under the pointer never looks like a second current one. A phone has no pointer, and on a TV a lighter surface means focus ([TV focus](/design-system/patterns/tv-focus/#the-focus-style)), so there no square shows at all.
+<DoDont>
+  <Do caption="The current view is blue, with its bar on the rail's edge. The pointer rests on the view under it, and only that one is on a lighter square.">
+    <CurrentOffSquareDo />
+  </Do>
+  <Dont caption="The current view on the pointer's square: with the pointer on its neighbour, two lighter squares stand side by side, and both look chosen.">
+    <CurrentOnSquareDont />
+  </Dont>
+</DoDont>
+
 - **Settings sit in the rail where it has room for them**: at its foot, apart from the views, on a wide screen and on a TV. On a phone, held either way, they are only in the <Term id="user-menu">user menu</Term>: the tab bar has no room for a sixth tab, and turning the phone should move nothing but the tabs. The user menu keeps settings on every screen, as the top bar has it, so people find them in the same place in every product.
 
 ## when it applies
@@ -146,8 +156,8 @@ The example is the frame itself: the top bar across the whole width, and under i
 
 1. **The product's mark**, in the bar's first cell, over the rail and as wide as it: the chevron and the first letter of the product's name, as the system's [app icon](/design-system/styles/brand/#the-app-icon) pairs the chevron with the letter n. It leads home.
 2. **The rail**: the views, one under the other, in their order, each its icon alone: home, films, series and watchlist. Each one is a link to its view.
-3. **The current view**: its icon is the accent blue, on a lighter square, with a blue bar on its left edge. The bar, not only the colour, says which one it is.
-4. **A view's name**, while the pointer rests on it: its square lightens, its icon brightens, and the browser shows the name as its own tooltip.
+3. **The current view**: its icon is the accent blue, with a blue bar on the rail's edge toward the page, as high as its square. It has no square of its own. The bar, not only the colour, says which one it is.
+4. **A view's name**, while the pointer rests on it: its square lightens, its icon brightens, and the browser shows the name as its own tooltip. Under the pointer, the current view's square lightens too, and its icon stays blue.
 5. **Settings**, a gear, at the rail's foot, apart from the views. While settings is open, the gear is the current one.
 6. **The search** leads the bar, right after the mark. The rail says where people are, so the start of the bar is free, and finding something to watch is what most visits begin with. In the portal, where the start of the bar holds the product's and the app's name, the search sits just before the bell; see [top bar](/design-system/patterns/top-bar/#where-it-sits). On a phone, both are an icon before the bell.
 7. **The bell and the user menu** stay where the shell puts them, at the end of the bar, and look the way the shell draws them; see [top bar](/design-system/patterns/top-bar/#what-it-holds).
@@ -234,7 +244,7 @@ A phone held sideways is wide but low, so the tabs move to the rail, and the fra
 </figure>
 
 1. **The rail**, down the left edge: the tab bar's tabs, in the same order, each its icon alone.
-2. **The current tab** is blue, with its bar on its left edge, as in the rail on a wide screen, without the lighter square: a phone has no pointer.
+2. **The current tab** is blue, with its bar on the rail's edge toward the page, as in the rail on a wide screen. Nothing lightens: a phone has no pointer.
 3. **The bar is slimmer**, and runs beside the rail rather than over it, with the same parts as when the phone is upright: the product's name, the search as an icon, the bell and the user menu.
 4. **The page** takes the rest: the whole height under the bar.
 
@@ -282,7 +292,7 @@ In the example, <Kbd>tab</Kbd> or a press on a view moves the focus into the rai
 
 1. **The avatar**, at the top: who is signed in. It opens the user menu.
 2. **The search**, under it.
-3. **The views**, in their order. While the focus is on the page, the rail shows their icons alone, and the current view keeps a blue bar on its left edge: the mark that [TV focus](/design-system/patterns/tv-focus/#one-meaning-for-the-ring) gives to where people came from.
+3. **The views**, in their order. While the focus is on the page, the rail shows their icons alone. The current view is blue, with a blue bar on the rail's edge toward the page, as the rail marks it on every screen.
 4. **Notifications and settings**, at the foot, apart from the views. The bell shows its count, as in the top bar. As on a wide screen, settings have their place at the rail's foot, rather than in the user menu.
 5. **The <Term id="safe-area">safe area</Term>.** Everything that can take focus, and all text, stays 48 dp from the left and right edges and 27 dp from the top and bottom, as on every [TV screen](/design-system/patterns/tv-focus/#movement-and-space). The rail's own surface may run to the edge.
 
@@ -294,7 +304,7 @@ When the focus moves into the rail, the rail opens and shows each item's name be
 
 <figure class="ds-figure">
   <TvOpen />
-  <figcaption>The rail open, with the names. The focus has moved down to series, which has the ring; films, the current view, keeps its bar.</figcaption>
+  <figcaption>The rail open, with the names. The focus has moved down to series, which has the ring; films, the current view, stays blue, with its bar on the open rail's edge.</figcaption>
 </figure>
 
 <Example label="the rail on a tv, kept open here to look at">
@@ -305,7 +315,7 @@ When the focus moves into the rail, the rail opens and shows each item's name be
 - **<Kbd>↑</Kbd> and <Kbd>↓</Kbd> move** between the items. Moving opens nothing, so passing a view on the way to settings doesn't load it.
 - **<Kbd>ok</Kbd> opens** the focused item. The product puts the focus on the page it opened, and the rail closes as the focus leaves it.
 - **<Kbd>→</Kbd> or <Kbd>back</Kbd> closes the rail** and puts the focus back on the page, where it was.
-- **The focused item** has the TV focus of a row: the ring inside its edge, the lighter surface, a little growth and brighter text. The ring always means focus, and only focus; the current view keeps its bar, so the two never look alike.
+- **The focused item** has the TV focus of a row: the ring inside its edge, the lighter surface, a little growth and brighter text. The ring always means focus, and only focus. The current view looks the same when it has the focus, and stays blue. Its bar stays on the rail's edge, apart from the ring: it doesn't move or grow with the row, and nothing covers it, so the ring and the bar never look alike.
 - **The rail opens at once**, over the page, without sliding, and the page stays where it is. Only the ring and the growth settle, in 150 ms, as on every TV screen.
 
 <DoDont>
@@ -322,7 +332,7 @@ When the focus moves into the rail, the rail opens and shows each item's name be
 - **The frame is the same on every view.** Moving between views changes the page, and nothing else.
 - **It stays on every screen opened from a view**, except one that needs the whole screen, such as the player.
 - **A view keeps its place** while people are elsewhere: back on it, they find it scrolled where they left it. Pressing the current view again goes back to the start of it, at the top.
-- **The current mark moves at once.** The blue, the square and the bars change in place, without sliding from one view to the next, as the current tab's underline does; see [motion](/design-system/styles/motion/#what-doesnt-move).
+- **The current mark moves at once.** The blue and the bars change in place, without sliding from one view to the next, as the current tab's underline does; see [motion](/design-system/styles/motion/#what-doesnt-move).
 - **The tooltip is the browser's own.** It shows after the browser's short delay, only under the pointer, and goes when the pointer leaves.
 - **Turning the phone keeps people's place**, and so does opening and closing the rail on a TV.
 
@@ -334,7 +344,7 @@ When the focus moves into the rail, the rail opens and shows each item's name be
 - **The current view is told, not only drawn.** A screen reader hears “films, current page” on the view itself. On a screen inside one view, that view is marked as current; on a screen that is none of the views, none is.
 - **The focus follows the screen.** On a wide screen, the top bar comes first, the mark, the search, the bell and the user menu, then the rail, then the page. On a phone held upright, the tab bar comes last, after the page, where it sits; held sideways, the rail comes after the bar and before the page. Turning the phone keeps the focus where it was.
 - **The rail and the tab bar are one tab stop each**, as a toolbar is ([interaction](/design-system/foundations/interaction/#the-keyboard-model)). <Kbd>tab</Kbd> moves onto the current view, or onto the first one when none is current, and the arrow keys move along: up and down in the rail, left and right in the tab bar, with <Kbd>home</Kbd> and <Kbd>end</Kbd> for the first and the last. <Kbd>enter</Kbd> opens the view. Settings, at the rail's foot, is part of the same stop. On a TV, the arrow keys stop at the first and the last item.
-- **Contrast.** The muted grey of the icons at rest, 9.4:1 on the rail, and the blue of the current one, 6.8:1 on its lighter square, are tested at 4.5:1 on every background, like text, well above the 3:1 an icon that carries meaning needs (WCAG 1.4.11); see [colour](/design-system/styles/colour/#contrast). The lighter square is only 1.1:1 against the rail, so it never marks the current view on its own: the blue and the bar do.
+- **Contrast.** The muted grey of the icons at rest, 9.4:1 on the rail, and the blue of the current one, 7.5:1 on the rail, 6.8:1 on the lighter square under the pointer and 5.1:1 on a TV's focused row, are tested at 4.5:1 on every background, like text, well above the 3:1 an icon that carries meaning needs (WCAG 1.4.11); see [colour](/design-system/styles/colour/#contrast). The bar is the same blue, 7.5:1 on the rail and 7.6:1 on the page beside it. The lighter square is only 1.1:1 against the rail, so it marks nothing but the pointer: the blue and the bar mark the current view.
 - **On a TV**, each item in the rail is read with its name, open or closed, and the current view is read as current. The focus looks the way [TV focus](/design-system/patterns/tv-focus/) has it, and with animations switched off on the device, the ring appears at once and the focused item doesn't grow.
 
 ## the words
@@ -353,7 +363,7 @@ When the focus moves into the rail, the rail opens and shows each item's name be
 - <C slug="rail">Rail</C> and <C slug="tab-bar">tab bar</C>: the two components, with their states and their specs.
 - [Top bar](/design-system/patterns/top-bar/): the bar every screen shares, which starts with the product's mark and the search over a rail.
 - [App navigation](/design-system/patterns/app-navigation/): the side navigation and the phone menu of an app inside the portal.
-- [TV focus](/design-system/patterns/tv-focus/): the ring, the surface and the growth of the focused item, the safe area, and the bar for where people came from.
+- [TV focus](/design-system/patterns/tv-focus/): the ring, the surface and the growth of the focused item, and the safe area. The rail marks its current view with its own bar, on its edge, as on every screen.
 - [Iconography](/design-system/styles/iconography/): the icon set, its sizes, and when an icon needs a name.
 - <C slug="icon-button">Icon button</C>: an icon alone, whose label is its name and its tooltip, as a view's name is in the rail.
 - [Brand](/design-system/styles/brand/): the chevron, and the app icon that the product's mark follows.
@@ -373,22 +383,22 @@ The values the two components use, and where they come from:
 | The search, on a wide screen | The design system's search field at the start of the bar, after the mark's cell, where the page's content starts. It grows with the bar up to a largest width and never reaches the bell. Its place by the frame: [top bar](/design-system/patterns/top-bar/#where-it-sits) |
 | The product's mark | The bar's first cell, 80 wide and as high as the bar: the chevron at 16, its default size ([brand](/design-system/styles/brand/#specs)), then the first letter of the product's name in the wordmark's face, JetBrains Mono 700, in `--fg-2` |
 | A view in the rail | A 48 × 48 square, the touch area, centred in the rail: the first 16 under the bar, then one every 56, so two squares stand 8 apart, as controls on a touch screen do ([layout](/design-system/foundations/layout/#on-a-touch-screen)). Its icon 24, with the usual 1.75 line, in `--fg-muted` at rest |
-| Under the pointer | The square `--surface-2` and the icon `--fg`, the hover of a quiet button, `variant="ghost"` ([button](/design-system/components/button/#specs)); the browser's own tooltip, from the link's `title` |
+| Under the pointer | The square `--surface-2` and the icon `--fg`, the hover of a quiet button, `variant="ghost"` ([button](/design-system/components/button/#specs)); the current view's icon stays `--cloud-blue`. The browser's own tooltip, from the link's `title` |
 | Keyboard focus | The 2px `--focus-ring` outline, 1px outside the square, on keyboard focus only, as on a button ([button](/design-system/components/button/#specs)) |
-| Current view, in the rail | The icon `--cloud-blue` on the `--surface-2` square, with a 2px `--cloud-blue` bar inside the square's left edge |
+| Current view, in the rail | The icon `--cloud-blue`, and no square at rest. A 2px `--cloud-blue` bar as high as the square, over the rail's rule: the rail's last 2 pixels, 78 to 80, and further by the inset where the rail keeps clear of a camera's cutout |
 | Settings, in the rail | The same square, its gear `settings`, 16 above the rail's foot |
 | Tab | An equal share of the tab bar's width, at least 48 dp high: Android's smallest touch target. Apple's default control is 44 pt; WCAG 2.5.8 asks for 24px at the least |
 | Tab icon | 24, as in the rail; `--fg-muted` at rest, `--cloud-blue` when current |
 | Tab bar | As wide as the screen. `--bg-2`, with a 1px `--border` rule on its top edge, the rail's surface and rule |
 | Current tab | A 2px `--cloud-blue` bar on its top edge, over the bar's rule, 8 in from either side of the tab |
-| Rail, on a phone held sideways | 80 dp, as on a wide screen, the screen's whole height, beside the bar; its tabs at least 48 dp high and 8 apart, in the middle of its height. The current tab `--cloud-blue`, with a 2 dp bar on the rail's left edge, and no square |
+| Rail, on a phone held sideways | 80 dp, as on a wide screen, the screen's whole height, beside the bar; its tabs at least 48 dp high and 8 apart, in the middle of its height. The current tab `--cloud-blue`, with a 2 dp bar as high as the tab on the rail's right edge, over its rule, and no square |
 | TV rail | Closed, 112 dp wide: the safe area's 48, a row of 48, and 16 to the page. Open, over the page: as wide as its longest name and at least 320 dp, `--surface-2`, with a 1px `--border-2` rule on its right edge. Rows 48 dp high, 4 dp apart; an icon of 24 dp, then 12 dp, then the name in JetBrains Mono at 14 dp, `--fg-muted`. The person's name in Inter at 14 dp, `--fg-2`, with its capitals |
-| TV rail, current view | A 4 dp `--cloud-blue` bar on its left edge, the “where you came from” bar of TV focus |
+| TV rail, current view | The icon `--cloud-blue`, and a 4 dp `--cloud-blue` bar as high as the row on the rail's right edge, over its rule, closed and open. With the focus, the row is any focused row and the icon stays `--cloud-blue`; the bar stays where it is |
 | TV rail, focused item | The focus of a row: a 3 dp `--focus-ring` ring inside its edge, `--surface-focus`, the icon and the name in `--fg`, a growth of 1.02, settling in 150 ms, easing out. With animations switched off: no growth, and the ring at once |
 | TV safe area | 48 dp left and right, 27 dp top and bottom, for everything that can take focus and all text |
 | Motion | The current mark changes at once; the tooltip is the browser's own; the TV's rail opens and closes at once; nothing slides |
 
 - **The icons' size.** 24 is the icon set's own grid, so the 1.75 line is 1.75 pixels, and the size of the icons in Android's navigation rail and navigation bar, and in Android TV's navigation drawer. It is the largest size that [iconography](/design-system/styles/iconography/#sizes) lists, one step past a tile's app icon at 22.
-- **In code.** The components are `Rail` and `TabBar`; their React pages list what each one takes. On a wide screen the rail stands under a `TopBar` with `searchPlacement="start"`, which draws the mark. An ancestor's `data-nc-screen` says which rail is drawn: none for a wide screen, `touch` for a phone held sideways, `tv` for a TV. The views are links in a `<nav aria-label="views">`: the rail, or the tab bar. The current view's link has `aria-current="page"`, and on a screen inside one view, that view's link has `aria-current="true"`, as the top bar of these pages marks its current section. A view's name is visually hidden text inside its link, the same word is the link's `title`, and its icon is `aria-hidden`. The current view's link has `tabindex="0"`, or the first one's when none is current, the others `-1`, and the arrow keys move the focus between them. The mark is a link to home, with the product's name and “home” as its name and its `title`.
+- **In code.** The components are `Rail` and `TabBar`; their React pages list what each one takes. On a wide screen the rail stands under a `TopBar` with `searchPlacement="start"`, which draws the mark. An ancestor's `data-nc-screen` says which rail is drawn: none for a wide screen, `touch` for a phone held sideways, `tv` for a TV. The views are links in a `<nav aria-label="views">`: the rail, or the tab bar. The current view's link has `aria-current="page"`, and on a screen inside one view, that view's link has `aria-current="true"`, as the top bar of these pages marks its current section. Its cell, the list item around the link, has the class `nc-rail__cell--current`, which draws the bar: the cell spans the rail and never moves, so the bar stays on the edge while the link lightens, takes the focus or grows. A view's name is visually hidden text inside its link, the same word is the link's `title`, and its icon is `aria-hidden`. The current view's link has `tabindex="0"`, or the first one's when none is current, the others `-1`, and the arrow keys move the focus between them. The mark is a link to home, with the product's name and “home” as its name and its `title`.
 - **The phone's own bars.** The tab bar and the rail leave room for the system's bars and the camera's cutout: on the web, with `viewport-fit=cover`, the tab bar adds `env(safe-area-inset-bottom)`, `env(safe-area-inset-left)` and `env(safe-area-inset-right)` to its padding, and the rail `env(safe-area-inset-left)` and `env(safe-area-inset-bottom)`.
-- **Sources.** Android: the navigation bar (three to five destinations), window size classes, touch target size (48 dp), the navigation rail and the navigation bar of Compose Material 3 (`NavigationRail` at least 80 dp wide, from `NavigationRailCollapsedTokens.NarrowContainerWidth`; icons of 24 dp, `NavigationRailBaselineItemTokens.IconSize` and `NavigationBarVerticalItemTokens.IconSize`), and the TV navigation drawer (collapsed to icons, open with their names; five or six destinations; icons of 24 dp, `NavigationDrawerItemDefaults.IconSize`). Apple's Human Interface Guidelines: tab bars (labels, overflow, keep the tab bar in view) and accessibility (control sizes). WCAG 2.2: 1.4.1 use of colour, 1.4.11 non-text contrast, 2.5.8 target size. This system: the button's hover and focus, the icon button's label as its name and tooltip, the brand's chevron and wordmark, the token contrast test. And the rail as a product for watching films builds it on the web today: 80 px wide, its icons 24 in squares of 48, 8 apart, settings at its foot, the current view blue on a lighter square.
+- **Sources.** Android: the navigation bar (three to five destinations), window size classes, touch target size (48 dp), the navigation rail and the navigation bar of Compose Material 3 (`NavigationRail` at least 80 dp wide, from `NavigationRailCollapsedTokens.NarrowContainerWidth`; icons of 24 dp, `NavigationRailBaselineItemTokens.IconSize` and `NavigationBarVerticalItemTokens.IconSize`), and the TV navigation drawer (collapsed to icons, open with their names; five or six destinations; icons of 24 dp, `NavigationDrawerItemDefaults.IconSize`). Apple's Human Interface Guidelines: tab bars (labels, overflow, keep the tab bar in view) and accessibility (control sizes). WCAG 2.2: 1.4.1 use of colour, 1.4.11 non-text contrast, 2.5.8 target size. This system: the button's hover and focus, the icon button's label as its name and tooltip, the brand's chevron and wordmark, the token contrast test. And the rail as a product for watching films builds it on the web today: 80 px wide, its icons 24 in squares of 48, 8 apart, settings at its foot. There the current view is blue on a lighter square; this system keeps the lighter square for the pointer.

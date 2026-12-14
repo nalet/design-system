@@ -75,6 +75,17 @@ describe('AppLayout.css', () => {
     expect(panel).toMatch(/background:\s*transparent/);
   });
 
+  it('marks the current view in the menu with a bar inside the row’s left edge, beside its tint: the menu has no rule toward the content', () => {
+    expect(body('.nc-applayout__menu .nc-sidenav__cell--current::after')).toMatch(/content:\s*none/);
+    const bar = body('.nc-applayout__menu .nc-sidenav__view--current::before');
+    expect(bar).toMatch(/border-left:\s*2px solid var\(--cloud-blue\)/);
+    expect(bar).toMatch(/left:\s*0;/);
+    expect(bar).toMatch(/inset-block:\s*0;/);
+    expect(bar).toMatch(/position:\s*absolute/);
+    // the row, which the bar is placed against, keeps its place for it in the list's own stylesheet.
+    expect(body('.nc-sidenav__view', all.filter((r) => r.file === LIST))).toMatch(/position:\s*relative/);
+  });
+
   it('opens the views in the action menu’s surface, frame and shadow', () => {
     const menu = body('.nc-applayout__menu');
     const actionMenu = body('.nc-actionmenu', all);

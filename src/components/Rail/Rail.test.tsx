@@ -66,6 +66,41 @@ describe('Rail', () => {
     expect(link('settings')).toHaveAttribute('aria-current', 'page');
   });
 
+  it('puts the current item’s bar on its cell: one cell, the one that holds the current item', () => {
+    const { rerender } = wide();
+    const cells = () => Array.from(document.querySelectorAll('.nc-rail__cell--current'));
+    expect(cells()).toHaveLength(1);
+    expect(cells()[0].tagName).toBe('LI');
+    expect(cells()[0]).toHaveClass('nc-rail__cell');
+    expect(cells()[0]).toContainElement(link('films'));
+    // the item itself carries no bar: it is blue, and the pointer lightens it.
+    expect(link('films').parentElement).toBe(cells()[0]);
+
+    rerender(<Rail views={VIEWS} foot={SETTINGS} current="/watchlist" inside />);
+    expect(cells()).toHaveLength(1);
+    expect(cells()[0]).toContainElement(link('watchlist'));
+
+    // at the foot too.
+    rerender(<Rail views={VIEWS} foot={SETTINGS} current="/settings" />);
+    expect(cells()[0]).toContainElement(link('settings'));
+
+    // none current, no bar.
+    rerender(<Rail views={VIEWS} foot={SETTINGS} />);
+    expect(cells()).toHaveLength(0);
+  });
+
+  it('keeps the bar on the current item’s cell on a tv, while the focus is on it and while it is elsewhere', () => {
+    tv();
+    const cell = () => document.querySelector('.nc-rail__cell--current');
+    expect(cell()).toContainElement(link('films'));
+    focus(link('films'));
+    expect(link('films')).toHaveFocus();
+    expect(cell()).toContainElement(link('films'));
+    focus(link('series'));
+    expect(document.querySelectorAll('.nc-rail__cell--current')).toHaveLength(1);
+    expect(cell()).toContainElement(link('films'));
+  });
+
   it('is one tab stop: on the current view, or on the first where none is current', async () => {
     const user = userEvent.setup();
     const { rerender } = render(

@@ -165,7 +165,7 @@ function TabBar({
   );
 }
 
-/** the rail held sideways: the same tabs down the left edge, the current one blue with a bar on its edge. */
+/** the rail held sideways: the same tabs down the left edge, the current one blue with a bar on the rail's edge toward the page. */
 function SideRail({ x, y, w, h, current, s = 9, top = 8 }: { x: number; y: number; w: number; h: number; current?: number; s?: number; top?: number }) {
   const step = (h - top * 2 - s) / (TABS.length - 1);
   return (
@@ -175,7 +175,7 @@ function SideRail({ x, y, w, h, current, s = 9, top = 8 }: { x: number; y: numbe
         const iy = y + top + i * step;
         return (
           <g key={t}>
-            {i === current ? <Marker x={x + 1} y={r2(iy - 3)} h={s + 6} /> : null}
+            {i === current ? <Marker x={x + w - 2} y={r2(iy - 3)} h={s + 6} /> : null}
             <ViewIcon kind={t} x={r2(x + (w - s) / 2)} y={r2(iy)} s={s} current={i === current} />
           </g>
         );
@@ -187,9 +187,11 @@ function SideRail({ x, y, w, h, current, s = 9, top = 8 }: { x: number; y: numbe
 /**
  * the rail on a wide screen, under the bar: the views as icons alone, each in a square, and settings at the foot.
  * drawn to the rail's own proportions, k units a pixel: squares of 48 in a rail 80 wide, 8 apart, 16 from the bar
- * and from the foot, icons of 24 (or `icon`, where a small drawing needs them larger). the current view is blue on
- * a lighter square, with a bar on its left edge; `hover` rests the pointer on a view, whose square lightens and whose
- * icon brightens. `colour={false}`: as someone sees it who can't tell the blue from the grey.
+ * and from the foot, icons of 24 (or `icon`, where a small drawing needs them larger). the current view is blue,
+ * with a bar on the rail's edge toward the page, as high as its square; `hover` rests the pointer on a view, whose
+ * square lightens and whose icon brightens. `square`: the current view on the lighter square, with a bar inside the
+ * square's left edge, as the rail must not draw it. `colour={false}`: as someone sees it who can't tell the blue from
+ * the grey.
  */
 function WideRail({
   x,
@@ -201,6 +203,7 @@ function WideRail({
   icon,
   bar = 2,
   colour = true,
+  square = false,
 }: {
   x: number;
   y: number;
@@ -211,6 +214,7 @@ function WideRail({
   icon?: number;
   bar?: number;
   colour?: boolean;
+  square?: boolean;
 }) {
   const w = 80 * k;
   const sq = 48 * k;
@@ -220,8 +224,8 @@ function WideRail({
   const sx = x + (w - sq) / 2;
   const item = (kind: IconKind, iy: number, on: boolean, under: boolean) => (
     <g key={kind}>
-      {on || under ? <rect className="sk-card--hover" x={r2(sx)} y={r2(iy)} width={r2(sq)} height={r2(sq)} /> : null}
-      {on ? <rect className={colour ? 'sk-fill-info' : 'sk-text sk-text--strong'} x={r2(sx)} y={r2(iy)} width={bar} height={r2(sq)} /> : null}
+      {(on && square) || under ? <rect className="sk-card--hover" x={r2(sx)} y={r2(iy)} width={r2(sq)} height={r2(sq)} /> : null}
+      {on ? <rect className={colour ? 'sk-fill-info' : 'sk-text sk-text--strong'} x={r2(square ? sx : x + w - bar)} y={r2(iy)} width={bar} height={r2(sq)} /> : null}
       <ViewIcon kind={kind} x={r2(sx + (sq - s) / 2)} y={r2(iy + (sq - s) / 2)} s={r2(s)} current={on && colour} bright={under} />
     </g>
   );
@@ -392,7 +396,7 @@ export function ConsumerNavOverview() {
     <Sketch
       w={480}
       h={140}
-      label="One product for watching films on four screens, with films as the current view. On a wide screen, the views are a rail of icons down the left edge, under the product's mark in the top bar's first cell, films blue on a lighter square with a bar on its edge, and a gear at the rail's foot; the bar holds the search, the bell and the avatar. On a phone held upright, the views are a tab bar of five icons at the foot, films blue with a bar on its edge. Held sideways, the same icons run down the left edge as a rail. On a TV, a rail down the left edge holds the avatar, the search, the views, the bell and settings, inside a dashed safe area."
+      label="One product for watching films on four screens, with films as the current view. On a wide screen, the views are a rail of icons down the left edge, under the product's mark in the top bar's first cell, films blue, with a bar on the rail's edge toward the page, and a gear at the rail's foot; the bar holds the search, the bell and the avatar. On a phone held upright, the views are a tab bar of five icons at the foot, films blue with a bar on its top edge. Held sideways, the same icons run down the left edge as a rail. On a TV, a rail down the left edge holds the avatar, the search, the views, the bell and settings, inside a dashed safe area."
     >
       <Word x={1} y={9} size="xs" tone="dim" mono={false}>
         On a wide screen
@@ -426,7 +430,7 @@ export function TwoKinds() {
     <Sketch
       w={480}
       h={170}
-      label="Two screens under the same top bar, with the bell and the avatar in the same places. The search sits just before the bell in the app, and at the start of the bar over the rail. On the left, an app inside the portal: its name, downloads, after the product's name, and its views listed down the left side with their names, in three groups, the first one current. On the right, a product for consumers: the product's mark in the bar's first cell, over a rail of four icons, home, films, series and watchlist, with films current, blue on a lighter square with a bar on its edge, and a gear at the rail's foot; the page with its posters takes the rest of the width."
+      label="Two screens under the same top bar, with the bell and the avatar in the same places. The search sits just before the bell in the app, and at the start of the bar over the rail. On the left, an app inside the portal: its name, downloads, after the product's name, and its views listed down the left side with their names, in three groups, the first one current: tinted, with a bar on the list's right edge, toward the page. On the right, a product for consumers: the product's mark in the bar's first cell, over a rail of four icons, home, films, series and watchlist, with films current, blue, with a bar on the rail's edge toward the page, and a gear at the rail's foot; the page with its posters takes the rest of the width."
     >
       <Word x={1} y={9} size="xs" tone="dim" mono={false}>
         An app inside the portal
@@ -455,7 +459,7 @@ export function TwoKinds() {
             return (
               <g key={i}>
                 {current ? <rect className="sk-current" x={2} y={iy - 3} width={60} height={10} /> : null}
-                {current ? <Marker x={2} y={iy - 3} h={10} /> : null}
+                {current ? <Marker x={61} y={iy - 3} h={10} /> : null}
                 <rect className="sk-icon" x={8} y={iy} width={4.5} height={4.5} />
                 <Line x={16} y={iy + 0.5} w={[30, 24, 28, 22, 26, 20, 24][gi * 2 + i] ?? 24} strong={current} />
               </g>
@@ -503,7 +507,7 @@ export function WideAnatomy() {
     <Sketch
       w={480}
       h={272}
-      label="A wide screen, close up, with films as the current view: 1 the product's mark, the chevron and the first letter of its name, in the top bar's first cell, over the rail and as wide as it; 2 the rail down the left edge, the views as icons alone, a house, a film strip, a television and a bookmark; 3 films, the current view, blue on a lighter square with a blue bar on its left edge; 4 the pointer resting on watchlist, whose square lightens while the browser shows its name, watchlist, in a small box under the pointer; 5 settings, a gear, at the rail's foot; 6 the search field at the start of the bar, right after the mark; 7 the bell and the avatar at the end of the bar, as the shell has them. The page takes the rest, beside the rail and under the bar."
+      label="A wide screen, close up, with films as the current view: 1 the product's mark, the chevron and the first letter of its name, in the top bar's first cell, over the rail and as wide as it; 2 the rail down the left edge, the views as icons alone, a house, a film strip, a television and a bookmark; 3 films, the current view, blue, with a blue bar on the rail's right edge, toward the page, and no square; 4 the pointer resting on watchlist, whose square lightens, the only lighter square in the rail, while the browser shows its name, watchlist, in a small box under the pointer; 5 settings, a gear, at the rail's foot; 6 the search field at the start of the bar, right after the mark; 7 the bell and the avatar at the end of the bar, as the shell has them. The page takes the rest, beside the rail and under the bar."
     >
       <rect className="sk-screen" x={x} y={y} width={w} height={h} />
       <rect className="sk-box" x={page} y={y + bar + 8} width={r2(pw)} height={78} />
@@ -581,7 +585,7 @@ export function RailDo() {
   return (
     <SmallWide
       rail
-      label="A wide screen with the views as icons in a rail down the left edge, films current, blue on a lighter square with a bar on its edge, and a gear at the rail's foot. The bar holds the product's mark over the rail, then the search field at its start, and the bell and the avatar at its end."
+      label="A wide screen with the views as icons in a rail down the left edge, films current, blue, with a bar on the rail's edge toward the page, and a gear at the rail's foot. The bar holds the product's mark over the rail, then the search field at its start, and the bell and the avatar at its end."
     />
   );
 }
@@ -591,6 +595,47 @@ export function WordsInBarDont() {
     <SmallWide
       rail={false}
       label="The same screen with the views as words in the bar, home, films, series and watchlist, films underlined in blue, and no rail. The words fill the bar, and the search has folded into an icon beside the bell."
+    />
+  );
+}
+
+/** a wide screen's corner, close up: the bar's first cell over the rail, and the page beside it. `square`: the current view on the lighter square. */
+function RailCorner({ square, label }: { square: boolean; label: string }) {
+  const k = 0.5;
+  const x = 60;
+  const y = 4;
+  const bar = 14;
+  const rail = 80 * k;
+  const h = 184;
+  // the pointer rests on series, the view under films.
+  const sq = 48 * k;
+  const at = (i: number) => y + bar + 16 * k + i * 56 * k;
+  return (
+    <Sketch w={240} h={204} label={label}>
+      <rect className="sk-screen" x={x} y={y} width={150} height={h + bar} />
+      <rect className="sk-box" x={x + rail + 8} y={y + bar + 8} width={94} height={40} />
+      <Posters x={x + rail + 8} y={y + bar + 56} n={4} w={19} gap={6} />
+      <RailBar x={x} y={y} w={150} h={bar} rail={rail} field={50} fieldH={8} mark={6} bell={0.7} avatar={9} />
+      <WideRail x={x} y={y + bar} h={h} k={k} current={1} hover={2} square={square} />
+      <Cursor x={r2(x + rail / 2 + 2)} y={r2(at(2) + sq / 2)} />
+    </Sketch>
+  );
+}
+
+export function CurrentOffSquareDo() {
+  return (
+    <RailCorner
+      square={false}
+      label="The rail close up, films current and the pointer resting on series. Films is blue, with a bar on the rail's edge toward the page; only series, under the pointer, is on a lighter square."
+    />
+  );
+}
+
+export function CurrentOnSquareDont() {
+  return (
+    <RailCorner
+      square
+      label="The same rail, films current on a lighter square with a bar inside its left edge, and the pointer resting on series, whose square lightens too. Two neighbours on the same square: both look chosen."
     />
   );
 }
@@ -884,13 +929,13 @@ export function SidewaysAnatomy() {
     <Sketch
       w={320}
       h={142}
-      label="A phone held sideways: 1 the same five tabs as a rail down the left edge, icons alone; 2 the current tab, films, blue, with a bar on its left edge; 3 a slimmer bar above the page, with the product's name, the search icon, the bell and the avatar; 4 the page, with the whole height under the bar."
+      label="A phone held sideways: 1 the same five tabs as a rail down the left edge, icons alone; 2 the current tab, films, blue, with a bar on the rail's edge toward the page; 3 a slimmer bar above the page, with the product's name, the search icon, the bell and the avatar; 4 the page, with the whole height under the bar."
     >
       <PhoneSideways x={x} y={y} current={1} />
       <Callout x={30} y={44} n={1} />
       <Pointer x1={36} y1={44} x2={x + 7} y2={y + 12} />
       <Callout x={30} y={70} n={2} />
-      <Pointer x1={36} y1={70} x2={x + 1} y2={y + 43} />
+      <Pointer x1={36} y1={70} x2={x + 7} y2={y + 43} />
       <Callout x={130} y={10} n={3} />
       <Pointer x1={130} y1={16} x2={130} y2={y + 6} />
       <Callout x={306} y={90} n={4} />
@@ -1009,7 +1054,7 @@ function Tv({
             {isFocus ? <rect className="sk-card sk-card--hover" x={r2(x + sx)} y={r2(iy - pad)} width={r2(openW - sx - 8 * k)} height={r2(s + 2 * pad)} /> : null}
             {isFocus ? <rect className="sk-focus" x={r2(x + sx + 0.75)} y={r2(iy - pad + 0.75)} width={r2(openW - sx - 8 * k - 1.5)} height={r2(s + 2 * pad - 1.5)} /> : null}
             {isClosedFocus ? <rect className="sk-focus" x={r2(ix - pad)} y={r2(iy - pad)} width={r2(s + 2 * pad)} height={r2(s + 2 * pad)} /> : null}
-            {isCurrent ? <Marker x={r2(x + sx)} y={r2(iy - pad)} h={r2(s + 2 * pad)} /> : null}
+            {isCurrent ? <Marker x={r2(x + (open ? openW : closedW) - 2)} y={r2(iy - pad)} h={r2(s + 2 * pad)} /> : null}
             {item === 'avatar' ? (
               <Avatar x={r2(ix - k)} y={r2(iy - k)} s={r2(12 * k)} />
             ) : item === 'search' ? (
@@ -1043,7 +1088,7 @@ export function TvClosed() {
     <Sketch
       w={360}
       h={186}
-      label="A TV with the rail closed down its left edge, icons alone: 1 the avatar at the top; 2 the search; 3 the views, home, films, series and watchlist, with films current, blue with a bar on its left edge; 4 the bell and settings at the foot; 5 the safe area, a dashed line 5% in from every edge, which everything that can take focus stays inside."
+      label="A TV with the rail closed down its left edge, icons alone: 1 the avatar at the top; 2 the search; 3 the views, home, films, series and watchlist, with films current, blue, with a bar on the rail's edge toward the page; 4 the bell and settings at the foot; 5 the safe area, a dashed line 5% in from every edge, which everything that can take focus stays inside."
     >
       <Tv x={x} y={y} />
       <Callout x={9} y={y + 15} n={1} />
@@ -1065,7 +1110,7 @@ export function TvOpen() {
     <Sketch
       w={360}
       h={204}
-      label="The same TV with the rail open over the page, the names beside the icons: Ada Urban by the avatar, then search, home, films, series, watchlist, and notifications and settings at the foot. The focus has moved down to series, which has the ring inside its edge and a lighter surface; films, the current view, keeps its blue bar. Under the TV: the up and down keys move, ok opens, right or back closes the rail."
+      label="The same TV with the rail open over the page, the names beside the icons: Ada Urban by the avatar, then search, home, films, series, watchlist, and notifications and settings at the foot. The focus has moved down to series, which has the ring inside its edge and a lighter surface; films, the current view, stays blue, with its bar on the open rail's edge toward the page. Under the TV: the up and down keys move, ok opens, right or back closes the rail."
     >
       <Tv x={22} y={4} open focus="series" />
       <Word x={180} y={198} size="xs" tone="dim" anchor="middle">

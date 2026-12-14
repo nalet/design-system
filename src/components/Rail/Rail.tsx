@@ -42,7 +42,7 @@ const onTv = (el: Element) => el.closest('[data-nc-screen="tv"]') != null;
 /**
  * Rail — a product's views as icons alone, one under the other, down the left
  * edge of the screen: links in a navigation landmark, the current one blue
- * with a bar on its left edge, all of them one tab stop. On a TV
+ * with a bar on the rail's edge toward the page, all of them one tab stop. On a TV
  * (`data-nc-screen="tv"` on an ancestor) it opens over the page with the
  * views' names while the focus is in it.
  */
@@ -141,7 +141,8 @@ export const Rail = React.forwardRef<HTMLElement, RailProps>(function Rail(
     list.length ? (
       <ul className={`nc-rail__group nc-rail__group--${kind}`} role="list">
         {list.map((item, i) => (
-          <li key={item.href} className="nc-rail__cell">
+          // the cell of the current item carries its bar, on the rail's edge.
+          <li key={item.href} className={cx('nc-rail__cell', from + i === currentIndex && 'nc-rail__cell--current')}>
             <NavigationLink
               block="nc-rail"
               item={item}

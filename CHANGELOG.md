@@ -5,6 +5,62 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+One rule marks the current view in every navigation: its bar lies on the edge
+of the navigation that faces the content it opens. The tab bar, tabs and the
+bar of spaces had it already; the rail and the side navigation follow. On the
+rail the lighter square meant both "under the pointer" and "current", so two
+neighbours could both look chosen, and its bar was on the side away from the
+page.
+
+### changed — visible
+
+- **Rail** (`Rail`). The current view is its blue icon and a bar on the
+  rail's edge toward the page, as high as its item. On a wide screen it has
+  no lighter square at rest; under the pointer it gets the square any item
+  gets, and stays blue. The bar is 2 wide and lies over the rail's rule, its
+  last 2 pixels, also beside a camera's cutout. On a screen made for touch
+  the bar lies on the same edge, the tab's height. On a TV it is 4 wide, on
+  the panel's edge, while the rail is closed and while it is open: a focused
+  current item looks like any focused row and stays blue, and its bar no
+  longer moves inside the ring. The TV panel's rule is now its last pixel,
+  drawn inside it (an inset shadow; a border in forced colours), so the bar
+  can lie over it in a panel that scrolls. The bar is drawn by the item's
+  cell, the `<li>`, which is never moved or grown, as its right border.
+- **Side navigation** (`SideNav`). The current view's bar lies on the list's
+  rule, its right edge, toward the content, the row's height. At its full
+  width the row keeps its tint and its heavier text, under the pointer too;
+  shrunk to its icons, the current view is marked as the rail marks it: the
+  blue icon and the bar, no tint at rest, and under the pointer the lighter
+  row of any view. The bar is drawn by the view's cell, the `<li>`, so the
+  row's focus outline never takes it in. The phone menu of `AppLayout`
+  keeps its mark as it was: tint, heavier text and a bar inside the row's
+  left edge, because a menu lies over the content and has no edge toward it.
+
+### changed — for developers
+
+- **With the React components:** nothing to do. `Rail` and `SideNav` put the
+  new class on the current item's cell themselves.
+- **With HTML written by hand:** put `nc-rail__cell--current` on the `<li>`
+  that holds the rail's current link, and `nc-sidenav__cell--current` on the
+  `<li>` that holds the side navigation's current link. Without it, the
+  current view shows its blue icon (and in the side navigation its tint and
+  weight) but no bar. A rail's cells now span the rail, with the item in the
+  middle; a stylesheet of a page's own that sizes `.nc-rail__cell` should
+  leave its width alone.
+
+### documentation
+
+- The rule is said once in each navigation pattern, consumer navigation and
+  app navigation. The consumer navigation pattern shows the current view off
+  the pointer's square in a do and don't, gives the blue's contrast on the
+  rail itself (7.5:1), and no longer describes the TV rail's mark as the bar
+  for "where you came from", which stays for rows inside a page. The drawings
+  and their descriptions follow.
+- The token contrast test checks the blue on a TV's focused row too, where
+  the current view keeps its blue icon (5.1:1).
+
 ## 0.6.0 — 2026-12-01
 
 An app's own navigation is built: its views down the side in groups, shrunk

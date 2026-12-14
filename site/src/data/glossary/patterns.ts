@@ -76,11 +76,11 @@ export const PATTERN_TERMS: Record<string, GlossaryEntry> = {
   },
   'tab-bar': {
     term: 'tab bar',
-    explanation: 'The row of icons along the foot of a phone’s screen, one for each view of a product. Pressing one opens that view; the current one is blue, with a bar on its edge.',
+    explanation: 'The row of icons along the foot of a phone’s screen, one for each view of a product. Pressing one opens that view; the current one is blue, with a bar on its top edge, toward the page.',
   },
   rail: {
     term: 'rail',
-    explanation: 'A narrow column of icons down the left edge of the screen, one for each view of a product: on a wide screen under the product’s mark, on a phone held sideways, and on a TV, where it opens to show their names once the focus moves into it.',
+    explanation: 'A narrow column of icons down the left edge of the screen, one for each view of a product: on a wide screen under the product’s mark, on a phone held sideways, and on a TV, where it opens to show their names once the focus moves into it. The current one is blue, with a bar on the rail’s edge toward the page.',
   },
   'touch-area': {
     term: 'touch area',

@@ -34,7 +34,7 @@ Without `current`, no view is the current one: a screen that belongs to none of 
 
 <Canvas of={RailStories.NoneCurrent} />
 
-Inside `data-nc-screen="touch"`, it is the rail of a phone held sideways: the tabs span the rail and sit in the middle of its height, and the current one has no lighter square. Pass the phone's tabs as `views`, and no `foot`.
+Inside `data-nc-screen="touch"`, it is the rail of a phone held sideways: the tabs span the rail and sit in the middle of its height, and the current one has its bar on the rail's edge and no square. Pass the phone's tabs as `views`, and no `foot`.
 
 <Canvas of={RailStories.Sideways} />
 
@@ -52,6 +52,7 @@ Inside `data-nc-screen="tv"`, the rail holds the frame: `head` takes the person 
 - Each item is an `<a href>`. Its `name` is visually hidden text inside the link and the link's `title`, the browser's own tooltip. Its icon is wrapped in an `aria-hidden` element.
 - `label` on an item becomes the link's `aria-label`, for a name that says more: “notifications, 2 unread”. `count` draws the number on the icon, written in the page's language, and hidden from assistive technology.
 - The current item's link has `aria-current="page"`; with `inside`, `aria-current="true"`. `current` is compared with each item's `href`, the items of `head` and `foot` included.
+- The current item is its blue icon, and a bar on the rail's edge toward the page: 2px over the rail's rule, 4px on a TV over the panel's rule, open or closed. The bar is the right border of the item's `<li>`, which has `nc-rail__cell--current`: the cell spans the rail and is never transformed, so the bar stays where it is while the link lightens under the pointer, has the focus ring, or grows on a TV. In HTML written by hand, put that class on the current item's `<li>`. Without `:has()`, so the TVs of 2018 draw it too.
 - `onNavigate` is called on a press of the main button without a modifier key, with the event and the link's `href`. A press that opens the link elsewhere doesn't call it. It is called for the current view too: go back to the top of the view there.
 - The rail draws no mark of the product: on a wide screen that is the top bar's first cell, over the rail. The rail starts with the items of `head`, or with its views.
 - An icon is drawn at 24px, whatever size it was given. An icon that isn't a drawing, such as an `Avatar`, keeps its size and sits in the middle of that square.

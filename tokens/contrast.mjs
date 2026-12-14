@@ -41,10 +41,11 @@ export const BOUNDARIES = ['border-control', 'focus-ring', 'cloud-blue'];
 /**
  * the focused item on a TV (patterns/tv-focus). lighter than every resting
  * surface; text on it brightens one step, so the dimmest text token never sits
- * on it, and the focus ring keeps 3:1 against it.
+ * on it, and the focus ring keeps 3:1 against it. the current view in the
+ * rail keeps its blue icon while it has the focus.
  */
 export const FOCUS_SURFACE = 'surface-focus';
-export const TEXT_ON_FOCUS = ['fg', 'fg-2', 'fg-muted'];
+export const TEXT_ON_FOCUS = ['fg', 'fg-2', 'fg-muted', 'cloud-blue'];
 
 /** text on a filled control. */
 export const FILLS = [

@@ -142,6 +142,22 @@ describe('SideNav', () => {
     expect(document.querySelector('[aria-current]')).toBeNull();
   });
 
+  it('puts the current view’s bar on its cell: one cell, the one that holds the current view, shrunk or not', () => {
+    const { rerender } = list();
+    const cells = () => Array.from(document.querySelectorAll('.nc-sidenav__cell--current'));
+    expect(cells()).toHaveLength(1);
+    expect(cells()[0].tagName).toBe('LI');
+    expect(cells()[0]).toHaveClass('nc-sidenav__cell');
+    expect(link(/needs attention/).parentElement).toBe(cells()[0]);
+    rerender(<SideNav groups={GROUPS} current="/clients" shrunk />);
+    expect(cells()).toHaveLength(1);
+    expect(link('clients').parentElement).toBe(cells()[0]);
+    rerender(<SideNav groups={GROUPS} current="/series" inside />);
+    expect(link('series').parentElement).toBe(cells()[0]);
+    rerender(<SideNav groups={GROUPS} />);
+    expect(cells()).toHaveLength(0);
+  });
+
   it('marks the view as current, not as the current page, on a screen inside it', () => {
     list({ current: '/series', inside: true });
     expect(link('series')).toHaveAttribute('aria-current', 'true');

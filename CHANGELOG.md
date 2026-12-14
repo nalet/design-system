@@ -5,7 +5,7 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
-## unreleased
+## 0.8.0 — 2026-12-15
 
 A screen that shows data shows facts, and a fact is a name and its value,
 kept apart (#15): the rule is on the content page, and the components that

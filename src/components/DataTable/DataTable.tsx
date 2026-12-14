@@ -664,7 +664,8 @@ export function DataTable<Row>({
       if (on) next.add(list[i].key);
       else next.delete(list[i].key);
     }
-    emit?.(next, { source: 'range', keys: changed, selected: on });
+    // a range that changes nothing is no change: the page hears nothing.
+    if (changed.length > 0) emit?.(next, { source: 'range', keys: changed, selected: on });
     return true;
   }, [latest]);
 
@@ -1077,7 +1078,13 @@ export function DataTable<Row>({
                   onToggle={onToggle}
                 />
                 {item.detailsOpen ? (
-                  <tr data-nc-details="" aria-rowindex={item.rowIndex + 1} className="nc-dt__detailsrow">
+                  <tr
+                    data-nc-details=""
+                    aria-rowindex={item.rowIndex + 1}
+                    // in a tree it stands at its row's level, not at a group's.
+                    aria-level={grouped ? 2 : undefined}
+                    className="nc-dt__detailsrow"
+                  >
                     <td className="nc-dt__detailscell" colSpan={colCount}>
                       <div
                         id={`${partId(item.key)}-d`}

@@ -252,6 +252,38 @@ export const RowDetailsNarrow: Story = {
   },
 };
 
+/** one line that must not wrap: 260 characters of output. */
+const LONG_LINE = Array.from({ length: 26 }, (_, i) => `step-${String(i + 1).padStart(2, '0')} ok`).join(' ');
+
+export const RowDetailsWide: Story = {
+  name: 'a row’s details (wide content)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Content with a width of its own, such as a line of output that must not wrap, scrolls sideways inside the details. The table and the page keep their width.',
+      },
+    },
+  },
+  render: function RowDetailsWide() {
+    const t = useTable(SERIES_40.slice(0, 4));
+    return (
+      <DataTable<BacklogItem>
+        aria-label="missing episodes"
+        columns={BACKLOG_COLUMNS}
+        rowKey={(b) => b.id}
+        rowLabel={code}
+        selectable
+        rowDetails={() => (
+          <pre style={{ margin: 0, fontFamily: 'var(--ff-mono)', fontSize: 12 }}>{LONG_LINE}</pre>
+        )}
+        defaultOpenRows={[SERIES_40[0].id]}
+        {...t}
+      />
+    );
+  },
+};
+
 export const PopInEarlier: Story = {
   name: 'pop-in at the table’s own widths',
   render: function PopInEarlier() {

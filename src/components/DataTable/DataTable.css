@@ -125,6 +125,15 @@
   box-shadow: inset 3px 0 0 var(--nc-dt-hl);
 }
 
+/* read from right to left, the leading edge is the right one. */
+[dir='rtl'] .nc-dt__row--selected > .nc-dt__cell:first-child {
+  box-shadow: inset -2px 0 0 var(--cloud-blue);
+}
+
+[dir='rtl'] .nc-dt__row--hl > .nc-dt__cell:first-child {
+  box-shadow: inset -3px 0 0 var(--nc-dt-hl);
+}
+
 .nc-dt__row--hl-information {
   --nc-dt-hl: var(--state-information);
 }
@@ -207,6 +216,12 @@
 
 .nc-dt__group--collapsed .nc-dt__caret {
   transform: none;
+}
+
+/* closed, the caret points the way the text runs. */
+[dir='rtl'] .nc-dt__group--collapsed .nc-dt__caret,
+[dir='rtl'] .nc-dt__disclosure:not(.nc-dt__disclosure--open) > .nc-dt__caret {
+  transform: scaleX(-1);
 }
 
 .nc-dt__grouplabel {
@@ -385,10 +400,15 @@
   width: 0;
   min-width: 100%;
   padding: var(--s-2) var(--s-3);
-  border-left: 2px solid var(--border-2);
+  border-inline-start: 2px solid var(--border-2);
   background: var(--bg-2);
   color: var(--fg-2);
   overflow-wrap: anywhere;
+  /* what has a width of its own (a line of a log, a table) scrolls in here:
+     it never widens the table or the page. Positioned, so that text hidden
+     for screen readers inside it cannot escape the box and widen the page. */
+  position: relative;
+  overflow-x: auto;
 }
 
 .nc-dt--dense .nc-dt__details {
@@ -399,7 +419,8 @@
   .nc-dt__disclosure {
     width: 2.75rem;
     height: 2.75rem;
-    margin: -0.5rem 0 -0.5rem -0.5rem;
+    margin-block: -0.5rem;
+    margin-inline: -0.5rem 0;
   }
   .nc-dt__th.nc-dt__toggle,
   .nc-dt__cell.nc-dt__toggle {
@@ -409,6 +430,6 @@
 
 @media (forced-colors: active) {
   .nc-dt__details {
-    border-left-color: CanvasText;
+    border-inline-start-color: CanvasText;
   }
 }

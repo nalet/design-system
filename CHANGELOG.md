@@ -21,7 +21,8 @@ under the row header.
   row ("details: S04E07") that says whether the details are open. Opening
   them changes no column's width, a click inside them neither selects nor
   presses the row, and their controls go in and out of the tab order with
-  their row. An open row's details count as a row of the grid. New words:
+  their row. An open row's details count as a row of the grid. Content with
+  a width of its own scrolls sideways inside the details. New words:
   `dataTable.details`, `rowDetails`, `unnamedRowDetails`.
 - **Data table: what was pressed** (`onSelectionChange(next, change)`). The
   second argument says whether it was a row, a range or every visible row,
@@ -49,11 +50,16 @@ under the row header.
   by its own content (`aria-labelledby`) and the moved values describe it
   (`aria-describedby`); the content is then wrapped in a `div`
   (`.nc-dt__primary-own`). A wide table's row header is unchanged.
+- **Data table.** A `shift` range that changes nothing, over rows that are
+  all ticked already, no longer calls `onSelectionChange`.
 
 ### fixed
 
 - **Data table.** A table that stops being grouped no longer leaves
   `aria-posinset` and `aria-setsize` on its rows.
+- **Data table.** In a right-to-left page a selected row's bar and a
+  highlighted row's bar lie on the leading edge, and a closed group's caret
+  points to the left.
 
 ## 0.7.0 — 2026-12-14
 

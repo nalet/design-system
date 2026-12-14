@@ -133,7 +133,7 @@ Each column is an object with these fields:
 
 - `selectable` adds the checkbox column.
 - Selection is controlled: `selected` is a set of `rowKey` values, and `onSelectionChange` receives the next set. Without `onSelectionChange`, nothing can change it.
-- `onSelectionChange(next, change)` also says what was pressed. `change.source` is `'row'` (a checkbox, a click on the row, `space`), `'range'` (with `shift`) or `'all'` (the header's checkbox, `ctrl+a`); `change.keys` are the visible rows the press ticked or unticked, in the table's order; `change.selected` says which of the two.
+- `onSelectionChange(next, change)` also says what was pressed. `change.source` is `'row'` (a checkbox, a click on the row, `space`), `'range'` (with `shift`) or `'all'` (the header's checkbox, `ctrl+a`); `change.keys` are the visible rows the press ticked or unticked, in the table's order; `change.selected` says which of the two. A press that changes nothing, such as a range over rows that are all ticked already, does not call it.
 - The header's checkbox, unticked, gives an empty `next`. A view that keeps rows a filter hides applies the change instead: it removes `change.keys` from its own set, and the hidden rows stay.
 - When `isRowSelectable` returns `false`, the row's checkbox is disabled, and the row stays out of every way of selecting.
 - `rowLabel` names each checkbox, so people can tell which row they select: `rowLabel={(r) => r.code}` gives “select S04E07”. Without it, every checkbox is named “select row”.
@@ -177,7 +177,9 @@ Each column is an object with these fields:
 - The details are a `tr` right after their row with one cell across every column, holding a `group` with the toggle's name, which the toggle points to with `aria-controls` while it is open.
 - An open row's details are a row of the grid: they carry `aria-rowindex` and count in `aria-rowcount`. Details of rows beyond the growing limit don't.
 - The details row is no stop for the arrow keys, and a click in it neither selects nor presses its row.
-- The details' block has no width of its own (`width: 0; min-width: 100%`), so nothing in it widens a column.
+- The details' block has no width of its own (`width: 0; min-width: 100%`), so nothing in it widens a column. Content with a width of its own, a `pre` or a fixed-width block, scrolls sideways inside the block.
+- The details' row carries `aria-level="2"` in a grouped table, like the data rows.
+- Inside a box of the page's own that scrolls sideways, the block is as wide as the table, not as wide as the box.
 
 ### row press and highlight
 

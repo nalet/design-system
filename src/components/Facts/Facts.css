@@ -1,32 +1,33 @@
 /* facts: names and their values, one fact a pair. the box measures itself,
    so the list can fold where it has no room. a box that measures itself gets
    no width from its content: in a place that would size it by what is in it
-   (a row, a centred box) it would have none. there it is 16rem wide: a
-   little more than the width at which a name goes above its value, so it
-   reads as a list, and narrow enough that it widens no phone's page.
+   (a row, a centred box) it would have none. there it is 16rem wide, or
+   nine tenths of the window if that is less: a little more than the width
+   at which a name goes above its value, so it reads as a list, and narrow
+   enough that it widens no phone's page, at any text size.
    everywhere else it fills its place. */
 .nc-facts {
   container-type: inline-size;
-  contain-intrinsic-inline-size: 16rem;
+  contain-intrinsic-inline-size: min(16rem, 90vw);
   max-inline-size: 100%;
   min-width: 0;
 }
 
 .nc-facts__list {
   display: grid;
-  /* every name in one track as wide as the longest, every value in the rest. */
-  grid-template-columns: max-content minmax(0, 1fr);
+  /* every name in one track as wide as the longest, up to two fifths of the box, and a longer name wraps; every value in the rest. */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
   align-items: baseline;
   gap: var(--s-1) var(--s-4);
   margin: 0;
 }
 
 .nc-facts--cols-2 .nc-facts__list {
-  grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+  grid-template-columns: repeat(2, fit-content(40%) minmax(0, 1fr));
 }
 
 .nc-facts--cols-3 .nc-facts__list {
-  grid-template-columns: repeat(3, max-content minmax(0, 1fr));
+  grid-template-columns: repeat(3, fit-content(40%) minmax(0, 1fr));
 }
 
 /* a pair is one fact for a reader, two cells for the grid. */
@@ -36,6 +37,8 @@
 
 /* the name: the system's voice, quiet. */
 .nc-facts__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--ff-mono);
   font-size: 0.75rem;
   line-height: 1.4;
@@ -82,7 +85,7 @@
 /* no room for facts side by side: one a line. */
 @container (max-width: 34rem) {
   .nc-facts--cols-3 .nc-facts__list {
-    grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+    grid-template-columns: repeat(2, fit-content(40%) minmax(0, 1fr));
   }
 
   .nc-facts--above.nc-facts--cols-3 .nc-facts__list {
@@ -93,7 +96,7 @@
 @container (max-width: 24rem) {
   .nc-facts--cols-2 .nc-facts__list,
   .nc-facts--cols-3 .nc-facts__list {
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
   }
 
   .nc-facts--above.nc-facts--cols-2 .nc-facts__list,

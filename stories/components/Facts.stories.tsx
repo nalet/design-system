@@ -134,3 +134,25 @@ export const Narrow: Story = {
     </div>
   ),
 };
+
+export const LongName: Story = {
+  name: 'with a long name',
+  parameters: {
+    docs: {
+      description: {
+        story: 'A name takes at most two fifths of the list and wraps where it is longer; the values keep the rest and stay readable.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 300, border: '1px dashed var(--border-2)', padding: 'var(--s-3)' }}>
+      <Facts
+        aria-label="volume 2, long name"
+        items={[
+          { name: 'a name that is rather long for a fact', value: '2.2 TB' },
+          ...VOLUME.slice(1, 3),
+        ]}
+      />
+    </div>
+  ),
+};

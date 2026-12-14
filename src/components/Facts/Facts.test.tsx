@@ -70,7 +70,12 @@ describe('Facts', () => {
     );
     expect(container.querySelector('dd .nc-sr-only')).toHaveTextContent('kein wert');
     rerender(<Facts items={[{ name: 'size', value: null }]} emptyText="unknown" />);
-    expect(container.querySelector('dd [aria-hidden="true"]')).toHaveTextContent('unknown');
+    // given an empty text, the screen and the screen reader agree: it is shown and read as it is
+    const dd = container.querySelector('dd')!;
+    expect(dd).toHaveTextContent(/^unknown$/);
+    expect(dd.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(dd.querySelector('.nc-sr-only')).toBeNull();
+    expect(dd).toHaveClass('nc-facts__value--empty');
   });
 
   it('stands names beside their values or above them, one fact or several side by side', () => {
@@ -115,6 +120,19 @@ describe('Facts', () => {
       ['disk', 'disk 3'],
       ['disk', 'disk 4'],
     ]);
+  });
+
+  it('uses a fact’s id as its key: a fact keeps its element when the list is reordered', () => {
+    const items = [
+      { id: 'a', name: 'disk', value: 'disk 3' },
+      { id: 'b', name: 'disk', value: 'disk 4' },
+    ];
+    const { container, rerender } = render(<Facts items={items} />);
+    const [first, second] = Array.from(container.querySelectorAll('.nc-facts__item'));
+    rerender(<Facts items={[items[1], items[0]]} />);
+    const after = Array.from(container.querySelectorAll('.nc-facts__item'));
+    expect(after[0]).toBe(second);
+    expect(after[1]).toBe(first);
   });
 
   it.each([

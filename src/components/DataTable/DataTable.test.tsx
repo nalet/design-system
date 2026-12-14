@@ -231,6 +231,10 @@ describe('DataTable', () => {
     // one row is "1 row"
     rerender(<Harness groupBy={(r) => r.show} groupCount={() => 1} />);
     expect(screen.getAllByRole('row', { name: /, 1 row$/ })).toHaveLength(own.length);
+    // zero is a count, shown as 0 and heard as "0 rows"; only null shows none
+    rerender(<Harness groupBy={(r) => r.show} groupCount={() => 0} />);
+    expect(counts()).toEqual(own.map(() => '0'));
+    expect(screen.getAllByRole('row', { name: /, 0 rows$/ })).toHaveLength(own.length);
     // a group that shows no count
     rerender(<Harness groupBy={(r) => r.show} groupCount={() => null} />);
     expect(counts()).toEqual(own.map(() => null));

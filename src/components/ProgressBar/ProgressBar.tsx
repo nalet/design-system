@@ -89,7 +89,9 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
   // under the bar: the state where it has one, the percentage, the amount.
   // each is a value of its own on the line; a screen reader hears them as a list.
   // (a bar that failed draws no such line and speaks its own sentence.)
-  const stateWord = valueText ?? (shown === 'paused' ? w.paused : null);
+  // an empty or blank `valueText` counts as not given: a paused bar then still says "paused".
+  const given = valueText != null && valueText.trim() !== '' ? valueText : null;
+  const stateWord = given ?? (shown === 'paused' ? w.paused : null);
   const stopped = fill(w.failed, { percent });
   const spoken =
     shown === 'failed'

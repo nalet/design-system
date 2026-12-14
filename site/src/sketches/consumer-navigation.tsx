@@ -1113,8 +1113,14 @@ export function TvOpen() {
       label="The same TV with the rail open over the page, the names beside the icons: Ada Urban by the avatar, then search, home, films, series, watchlist, and notifications and settings at the foot. The focus has moved down to series, which has the ring inside its edge and a lighter surface; films, the current view, stays blue, with its bar on the open rail's edge toward the page. Under the TV: the up and down keys move, ok opens, right or back closes the rail."
     >
       <Tv x={22} y={4} open focus="series" />
-      <Word x={180} y={198} size="xs" tone="dim" anchor="middle">
-        ↑ ↓ move · ok opens · → or back closes
+      <Word x={56} y={198} size="xs" tone="dim" anchor="middle">
+        ↑ ↓ move
+      </Word>
+      <Word x={170} y={198} size="xs" tone="dim" anchor="middle">
+        ok opens
+      </Word>
+      <Word x={290} y={198} size="xs" tone="dim" anchor="middle">
+        → or back closes
       </Word>
     </Sketch>
   );

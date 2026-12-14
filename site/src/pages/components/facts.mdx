@@ -8,7 +8,7 @@ import { Facts, Text } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Volume, SideBySide, Above, StatusAndCounts, EmptyValues, Narrow } from '@site/examples/facts';
+import { Volume, SideBySide, Above, StatusAndCounts, EmptyValues, Narrow, LongName } from '@site/examples/facts';
 import { StatusWithCounts, CountInsideStatus } from '@site/demos/components/facts';
 
 # facts
@@ -40,7 +40,7 @@ Facts list what is known about one thing: each fact is a name and its value. It 
 
 ## variants and states
 
-A name stands beside its value. Every name takes the width of the longest one, so the values start on one line.
+A name stands beside its value. Every name takes the width of the longest one, up to two fifths of the list, so the values start on one line.
 
 Where the box is wide, two or three facts can stand side by side.
 
@@ -66,11 +66,17 @@ A fact without a value keeps its place.
   <EmptyValues />
 </Example>
 
+A name that is longer than two fifths of the list wraps, and the values keep the rest.
+
+<Example column label="a name of 37 characters in a box 300px wide">
+  <LongName />
+</Example>
+
 ## behaviour
 
 - The list is read, not used: it takes no <Term id="focus">focus</Term>. A value may hold a link or a button, which takes focus as it does anywhere.
 - The list folds by its own width, not the window's. Facts side by side become one fact a line, and in a very narrow place a name goes above its value.
-- The list is as wide as its place, as a table is. A place that is sized by what is in it, such as a row or a centred box, gives it no width: there the list is 256px wide. In a row, say how much of the row the list takes.
+- The list is as wide as its place, as a table is. A place that is sized by what is in it, such as a row or a centred box, gives it no width: there the list is 16rem wide (256px at the usual text size), and never wider than nine tenths of the window, so a phone's page at twice the text size does not scroll sideways. Today: where the place has more than a twentieth of the window as padding on each side, the nine tenths still reach past it; give the list a width there. In a row, say how much of the row the list takes.
 
 <Example column label="the same facts at 520, 320 and 200">
   <Narrow />
@@ -142,13 +148,13 @@ The facts' [React page](/design-system/react/?path=/docs/components-data-display
 | part | spec |
 | --- | --- |
 | Box | A `div`, a size container (`container-type: inline-size`). With `aria-label` or `aria-labelledby` it has `role="group"`. |
-| List | A `<dl>`, a grid: a `max-content` track for the names and `minmax(0, 1fr)` for the values, row gap 4px, column gap 16px, baselines aligned. `columns` repeats the two tracks 2 or 3 times. |
+| List | A `<dl>`, a grid: a `fit-content(40%)` track for the names and `minmax(0, 1fr)` for the values, row gap 4px, column gap 16px, baselines aligned. `columns` repeats the two tracks 2 or 3 times. |
 | Fact | A `div` with one `<dt>` and one `<dd>`; `display: contents` while names stand beside values. |
-| Name | JetBrains Mono 12px, line height 1.4, lowercase, `--fg-muted`. |
-| Value | Inter 13px, line height 1.4, tabular figures, `--fg`. Long words break. Empty: `emptyText` in `--fg-muted`, `aria-hidden`, with “no value” for a screen reader. |
+| Name | JetBrains Mono 12px, line height 1.4, lowercase, `--fg-muted`. A name takes as much as it needs, up to two fifths of the list, and wraps (`overflow-wrap: anywhere`) where it is longer. |
+| Value | Inter 13px, line height 1.4, tabular figures, `--fg`. Long words break. Empty: the dash in `--fg-muted`, `aria-hidden`, with “no value” for a screen reader; with `emptyText`, that text, shown and read as it is. |
 | Names above | `layout="above"`: each fact a block, 2px between name and value, 12px between facts; `columns` sets equal tracks. |
 | Folding | By the box's own width. At 544px or less three facts side by side become two; at 384px or less one fact a line; at 224px or less the name stands above its value. |
 
 - **Focus and keys:** none of its own.
-- **Words:** “no value” comes from the page's language (`facts.noValue` in the words of `Language`); `emptyText` replaces the dash.
+- **Words:** “no value” comes from the page's language (`facts.noValue` in the words of `Language`); `emptyText` replaces both the dash and “no value”: what it says is what a screen reader reads.
 - **Attributes:** every other attribute passes through to the box, and the `ref` reaches it.

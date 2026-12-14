@@ -78,7 +78,6 @@ interface OwnWords {
   size: string;
   state: string;
   kept: string;
-  failedWhy: string;
 }
 
 const OWN: Record<string, OwnWords> = {
@@ -94,7 +93,6 @@ const OWN: Record<string, OwnWords> = {
     size: 'size',
     state: 'state',
     kept: 'kept',
-    failedWhy: 'the volume was in use',
   },
   de: {
     list: 'sicherungen',
@@ -108,7 +106,6 @@ const OWN: Record<string, OwnWords> = {
     size: 'größe',
     state: 'zustand',
     kept: 'vorhanden',
-    failedWhy: 'das volume war in gebrauch',
   },
 };
 
@@ -139,7 +136,7 @@ function Backups() {
         importance: 'medium',
         cell: (b) =>
           b.failed ? (
-            <StatusCell state="error" text={own.failed} detail={own.failedWhy} />
+            <StatusCell state="error" text={own.failed} />
           ) : (
             <StatusCell state="success" text={own.kept} />
           ),

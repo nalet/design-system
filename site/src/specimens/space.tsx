@@ -101,12 +101,6 @@ const VOLUME_STATES = defineStates<VolumeState>({
   offline: { state: 'error', text: 'offline' },
 });
 
-const DETAIL: Record<VolumeState, string> = {
-  healthy: '',
-  degraded: 'one disk is slow; reads still work',
-  offline: 'not answering since 12 oct',
-};
-
 /** the fixed "today" of these examples, so relative dates never drift. */
 const NOW = new Date('2026-10-17T12:00:00Z');
 
@@ -121,7 +115,7 @@ const VOLUMES: Volume[] = [
 /** high (the default) always shows; low pops in at 720px and below, medium at 480px and below. */
 const COLUMNS: DataTableColumn<Volume>[] = [
   { id: 'name', header: 'volume', cell: (v) => <IdentifierCell title={v.name} text={v.host} /> },
-  { id: 'state', header: 'state', cell: (v) => <StatusCell {...VOLUME_STATES[v.state]} detail={DETAIL[v.state]} /> },
+  { id: 'state', header: 'state', cell: (v) => <StatusCell {...VOLUME_STATES[v.state]} /> },
   { id: 'size', header: 'size', align: 'right', importance: 'medium', cell: (v) => <Text variant="code">{v.size}</Text> },
   { id: 'zone', header: 'zone', importance: 'low', cell: (v) => v.zone },
   { id: 'checked', header: 'last checked', importance: 'low', cell: (v) => <DateCell value={v.checked} now={NOW} /> },

@@ -84,6 +84,18 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '62%');
   });
 
+  it('an empty or blank state word counts as not given: a paused bar still shows and says "paused"', () => {
+    const { container, rerender } = render(<ProgressBar label="Copying 3 files" value={62} state="paused" valueText="" />);
+    expect(valuesOf(container)).toEqual(['paused', '62%']);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'paused, 62%');
+    rerender(<ProgressBar label="Copying 3 files" value={62} state="paused" valueText="   " />);
+    expect(valuesOf(container)).toEqual(['paused', '62%']);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'paused, 62%');
+    // a bar that is not paused shows no state word for it
+    rerender(<ProgressBar label="Copying 3 files" value={62} valueText="  " />);
+    expect(valuesOf(container)).toEqual(['62%']);
+  });
+
   it('failed without a sentence of the app: the bar says where it stopped, and no state word', () => {
     const { container } = render(<ProgressBar {...copy} state="failed" valueText="Waiting for the disk" />);
     expect(screen.getByRole('status')).toHaveTextContent(/^stopped at 62%$/);

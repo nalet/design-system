@@ -82,7 +82,7 @@ The glyph can be left out, or replaced by one of your own, which screen readers 
 
 Write down every value an object can take, with its state and its words, once, in one table, and take every status from that table. [Status vocabulary](/design-system/patterns/status-vocabulary/) shows how to write one.
 
-Several values can share a state and its words. In the sample backlog, four steps (queued, grabbed, downloaded and waiting) all show as information, with the words “on its way”. Say what the person needs to know, and keep the specifics for the detail line of a <C slug="table-cells">status cell</C>.
+Several values can share a state and its words. In the sample backlog, four steps (queued, grabbed, downloaded and waiting) all show as information, with the words “on its way”. Say what the person needs to know, and keep the specifics for the row's details, or a column of their own, beside the <C slug="table-cells">status cell</C>.
 
 <Example label="one object's vocabulary: each value and the status it shows">
   <Vocabulary />
@@ -96,7 +96,7 @@ A list sorted by status puts the most urgent first: error, then warning, informa
   <BySeverity />
 </Example>
 
-Use the same order when one object has several conditions at once: show the most severe one, and say the rest in the detail line.
+Use the same order when one object has several conditions at once: show the most severe one. The others are facts of their own, in the row's details.
 
 ## behaviour
 
@@ -121,7 +121,7 @@ Today:
 - Name the state in the object's own words: “held”, “on its way”, “needs attention”, “connection firewalled”. One to three words, lowercase, with no full stop.
 - Say it once: one status per object, from one table. The same value reads the same words on every screen.
 - Leave colour words, such as “red” and “green”, out of the words and out of the code. The names of the states belong in the vocabulary table, not in the text.
-- Why it is so, or what happens next, goes in a detail line under the status, in a <C slug="table-cells">status cell</C>, not in the status itself: “needs attention”, with “every source that answered timed out” under it.
+- Why it is so, or what happens next, is not part of the status. The reason goes in the row's details: “needs attention”, and “every source that answered timed out” behind the row. A date is a column of its own: “next try”.
 - Keep it honest: success is for what is done and good, not for a problem. “connected, but firewalled” works but needs a look, so it is a warning.
 
 ## do and don't
@@ -149,7 +149,7 @@ Today:
     <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '13px', color: 'var(--fg)' }}>worker-2</span>
     <Status state="warning">degraded</Status>
   </Do>
-  <Dont caption="Two statuses for one object leave people to work out which one is true. Show the most severe, and put the rest in the detail line.">
+  <Dont caption="Two statuses for one object leave people to work out which one is true. Show the most severe; the others are facts of their own, in the row's details.">
     <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '13px', color: 'var(--fg)' }}>worker-2</span>
     <Status state="information">syncing</Status>
     <Status state="warning">degraded</Status>
@@ -159,7 +159,7 @@ Today:
 ## related
 
 - [Status vocabulary](/design-system/patterns/status-vocabulary/): one table per object, and which state each kind of value gets.
-- <C slug="table-cells">Table cells</C>: the status cell, this status with a detail line under it, for data tables.
+- <C slug="table-cells">Table cells</C>: the status cell, this status in a cell, for data tables; a reason goes in the row's details, a date or a count in a column of its own.
 - <C slug="badge">Badge</C>: tags, labels and counts that aren't a state.
 - <C slug="banner">Banner</C>: a condition of the whole page or list, with a way forward.
 

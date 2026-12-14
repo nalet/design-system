@@ -68,6 +68,7 @@ These are the gaps that matter most across the system. Each component's page lis
 - **The <C slug="tooltip" />** appears on hover and when its own wrapper takes focus, adds an extra tab stop, and can't be closed with <Kbd>esc</Kbd> (WCAG 1.4.13). Its page has the details.
 - **The <C slug="modal" />**: when several are open, one press of <Kbd>esc</Kbd> closes them all, and the page behind can still be reached.
 - **No radio group and no searchable list** yet. Use the browser's own radio buttons, and the patterns on the input pages.
+- **A left-to-right part inside a right-to-left page** is drawn the right-to-left way in three places: the <C slug="data-table" />'s row bars, the ends of its focused row and its closed arrows; the corner of the link “skip to content”; and the block that holds an empty <C slug="table" />'s words in its frame, which then moves with the scroll. A right-to-left part inside a left-to-right page is drawn right. Until this is fixed, set the direction on the page as a whole.
 - **The fonts aren't included in the package**, so text shows in a <Term id="fallback-font">fallback font</Term> until the app loads them.
 
 ## your part

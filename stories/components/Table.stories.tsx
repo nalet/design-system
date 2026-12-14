@@ -220,3 +220,13 @@ export const Overflow: Story = {
     </div>
   ),
 };
+
+/** Empty and wider than its container: what the table says stays inside the frame while it scrolls. */
+export const EmptyOverflow: Story = {
+  name: 'empty, wider than its frame',
+  render: () => (
+    <div style={{ width: 360 }}>
+      <Table<Placement> aria-label="placements" columns={placementColumns} rows={[]} empty="no placements yet" />
+    </div>
+  ),
+};

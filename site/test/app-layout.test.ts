@@ -139,11 +139,15 @@ describe('AppLayout.css', () => {
     }
   });
 
-  it('draws the phone’s frame before it has measured itself: the button, and no list', () => {
+  it('draws the phone’s frame before it has measured itself: the button, and no list and no skip link', () => {
     // outside the queries, in a layout as wide as a computer's: the first rule of the two.
     expect(tidy(rules.filter((r) => r.selector === '.nc-applayout--unmeasured > .nc-applayout__bar')[0].body)).toBe('display: none;');
     expect(queries.get(NARROW)).toEqual([
-      { selector: '.nc-applayout--unmeasured > .nc-applayout__nav', body: 'display: none;' },
+      {
+        // the list, and the link that leads past it.
+        selector: '.nc-applayout--unmeasured > .nc-applayout__nav, .nc-applayout--unmeasured > .nc-applayout__skip',
+        body: 'display: none;',
+      },
       { selector: '.nc-applayout--unmeasured > .nc-applayout__bar', body: 'display: flex;' },
     ]);
   });

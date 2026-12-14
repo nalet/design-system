@@ -72,6 +72,7 @@ const FIRST = 'needs attention 3 needs attention';
 
 const link = (name: string | RegExp) => screen.getByRole('link', { name });
 const nav = () => screen.getByRole('navigation', { name: 'views' });
+const skip = () => screen.getByRole('link', { name: 'skip to content' });
 const toggle = () => screen.getByRole('button', { name: /^downloads/ });
 const root = () => document.querySelector('.nc-applayout') as HTMLElement;
 const content = () => document.querySelector('.nc-applayout__content') as HTMLElement;
@@ -117,7 +118,9 @@ describe('AppLayout', () => {
       // the content comes after the list, and holds what the app gave.
       expect(content()).toContainElement(screen.getByRole('button', { name: 'refresh' }));
       expect(nav().compareDocumentPosition(content()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(root().children).toHaveLength(2);
+      // the skip link, the list, the content.
+      expect(root().children).toHaveLength(3);
+      expect(root().firstElementChild).toBe(skip());
     });
 
     it('has no button for the views, and draws no top bar and no main landmark of its own', () => {
@@ -158,9 +161,11 @@ describe('AppLayout', () => {
       expect(link('series')).toHaveAttribute('aria-current', 'true');
     });
 
-    it('is one tab stop before the content', async () => {
+    it('is one tab stop between the skip link and the content', async () => {
       const user = userEvent.setup();
       app({ current: '/missing' });
+      await user.tab();
+      expect(skip()).toHaveFocus();
       await user.tab();
       expect(link('missing')).toHaveFocus();
       await user.keyboard('{ArrowDown}');
@@ -244,6 +249,7 @@ describe('AppLayout', () => {
       const user = userEvent.setup();
       app({ current: '/missing' }, 700);
       const list = nav();
+      await user.tab();
       await user.tab();
       await user.keyboard('{ArrowDown}');
       expect(link('series')).toHaveFocus();
@@ -956,5 +962,57 @@ describe('AppLayout', () => {
     );
     expect(menu()).not.toBeNull();
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('AppLayout: skip to content', () => {
+  it('is the layout’s first tab stop, and a press moves the focus past the views to the content', async () => {
+    const user = userEvent.setup();
+    app();
+    await user.tab();
+    expect(skip()).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(content()).toHaveFocus();
+    // the content takes the focus and stays out of the tab order.
+    expect(content()).toHaveAttribute('tabindex', '-1');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'refresh' })).toHaveFocus();
+  });
+
+  it('is there beside the shrunk list too', () => {
+    app({}, 700);
+    expect(frame()).toBe('medium');
+    expect(skip()).toBeInTheDocument();
+  });
+
+  it('is not drawn in a narrow layout, whose one button needs no way round it', () => {
+    app({}, 500);
+    expect(frame()).toBe('narrow');
+    expect(screen.queryByRole('link', { name: 'skip to content' })).toBeNull();
+  });
+
+  it('is not drawn in a layout without views', () => {
+    app({ groups: [] });
+    expect(screen.queryByRole('link', { name: 'skip to content' })).toBeNull();
+  });
+
+  it('is left out where the frame around the layout already skips to this content', async () => {
+    const user = userEvent.setup();
+    app({ current: '/missing', skipLink: false });
+    expect(screen.queryByRole('link', { name: 'skip to content' })).toBeNull();
+    await user.tab();
+    expect(link('missing')).toHaveFocus();
+  });
+
+  it('is in the page’s language', () => {
+    layoutWidth = 1200;
+    render(
+      <Language lang="de">
+        <AppLayout app="downloads" groups={GROUPS} current="/needs-attention">
+          <p>3 Dinge brauchen Aufmerksamkeit.</p>
+        </AppLayout>
+      </Language>,
+    );
+    expect(screen.getByRole('link', { name: 'zum inhalt springen' })).toBeInTheDocument();
   });
 });

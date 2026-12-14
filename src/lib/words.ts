@@ -169,6 +169,8 @@ export interface Words {
   navigation: {
     /** The name of the landmark that holds a product's or an app's views: the rail, the tab bar, the side navigation. */
     views: string;
+    /** The link a frame starts with, seen while it has the focus: it moves the focus past the navigation. */
+    skipToContent: string;
   };
   progressBar: {
     /** The share that is done: "{n}%". */
@@ -335,6 +337,7 @@ export const english: Words = {
   },
   navigation: {
     views: 'views',
+    skipToContent: 'skip to content',
   },
   progressBar: {
     percent: '{n}%',
@@ -476,6 +479,7 @@ export const german: Words = {
   },
   navigation: {
     views: 'ansichten',
+    skipToContent: 'zum inhalt springen',
   },
   progressBar: {
     // a no-break space stands between the number and the sign

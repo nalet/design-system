@@ -544,3 +544,166 @@ describe('TopBar', () => {
     });
   });
 });
+
+/** a bar whose search could not be run: the app gives a sentence in place of its results. */
+function Unreachable({ results, message }: { results?: TopBarResultGroup[]; message?: React.ReactNode }) {
+  const [query, setQuery] = React.useState('');
+  return (
+    <TopBar
+      product="platform"
+      search={{ value: query, onChange: setQuery, label: 'search apps', results, message }}
+    />
+  );
+}
+
+describe('TopBar: a search that could not be run', () => {
+  const SENTENCE = 'Can’t reach the server.';
+
+  it('shows its sentence in place of the results, and no "no results"', async () => {
+    const user = userEvent.setup();
+    render(<Unreachable results={RESULTS} message={SENTENCE} />);
+    const field = screen.getByRole('combobox');
+    await user.type(field, 'har');
+    const line = document.querySelector('.nc-topbar__message') as HTMLElement;
+    expect(line).toHaveTextContent(SENTENCE);
+    expect(line).toBeVisible();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole('option')).toBeNull();
+    expect(screen.queryByText('no results')).toBeNull();
+    expect(field).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('is what a screen reader hears, instead of a count, and what the field is described by', async () => {
+    const user = userEvent.setup();
+    render(<Unreachable results={[]} message={SENTENCE} />);
+    const field = screen.getByRole('combobox');
+    await user.type(field, 'har');
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent(SENTENCE);
+    expect(status).not.toHaveTextContent(/result/);
+    expect(field).toHaveAccessibleDescription(SENTENCE);
+  });
+
+  it('shows nothing before a word is typed, and gives way to the results once the message is gone', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Unreachable results={RESULTS} message={SENTENCE} />);
+    const field = screen.getByRole('combobox');
+    await user.click(field);
+    expect(document.querySelector('.nc-topbar__message')).toBeNull();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(field).not.toHaveAttribute('aria-describedby');
+    await user.type(field, 'har');
+    expect(document.querySelector('.nc-topbar__message')).not.toBeNull();
+    rerender(<Unreachable results={RESULTS} />);
+    expect(document.querySelector('.nc-topbar__message')).toBeNull();
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+    expect(screen.getByRole('status')).toHaveTextContent('3 results');
+  });
+
+  it('leaves nothing to pick with the arrow keys, and still hands enter to the app', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    function Submitting() {
+      const [query, setQuery] = React.useState('');
+      return (
+        <TopBar
+          product="platform"
+          search={{ value: query, onChange: setQuery, results: RESULTS, message: SENTENCE, onSubmit }}
+        />
+      );
+    }
+    render(<Submitting />);
+    const field = screen.getByRole('combobox');
+    await user.type(field, 'har');
+    await user.keyboard('{ArrowDown}');
+    expect(field).not.toHaveAttribute('aria-activedescendant');
+    await user.keyboard('{Enter}');
+    expect(onSubmit).toHaveBeenCalledWith('har');
+  });
+
+  it('works for a search without a list, and closes on esc', async () => {
+    const user = userEvent.setup();
+    render(<Unreachable message={SENTENCE} />);
+    const field = screen.getByRole('searchbox');
+    await user.type(field, 'har');
+    expect(document.querySelector('.nc-topbar__message')).toHaveTextContent(SENTENCE);
+    await user.keyboard('{Escape}');
+    expect(document.querySelector('.nc-topbar__message')).toBeNull();
+    expect(field).toHaveValue('har');
+  });
+
+  it('axe finds nothing with the sentence shown', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Unreachable results={RESULTS} message={SENTENCE} />);
+    await user.type(screen.getByRole('combobox'), 'har');
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('TopBar: skip to content', () => {
+  function Page({ by }: { by: 'ref' | 'id' | 'none' }) {
+    const main = React.useRef<HTMLElement>(null);
+    return (
+      <>
+        <TopBar
+          product="platform"
+          app="downloads"
+          unread={0}
+          onNotifications={() => undefined}
+          skipTo={by === 'ref' ? main : by === 'id' ? 'the-content' : undefined}
+        />
+        <main ref={main} id="the-content">
+          <button type="button">refresh</button>
+        </main>
+      </>
+    );
+  }
+
+  it('is the page’s first tab stop, before the product’s name', async () => {
+    const user = userEvent.setup();
+    render(<Page by="ref" />);
+    const bar = screen.getByRole('banner');
+    expect(bar.firstElementChild).toBe(screen.getByRole('link', { name: 'skip to content' }));
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'skip to content' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'platform, home' })).toHaveFocus();
+  });
+
+  it.each(['ref', 'id'] as const)('moves the focus to the content it is given by %s, which stays out of the tab order', async (by) => {
+    const user = userEvent.setup();
+    render(<Page by={by} />);
+    await user.tab();
+    await user.keyboard('{Enter}');
+    const main = screen.getByRole('main');
+    expect(main).toHaveFocus();
+    expect(main).toHaveAttribute('tabindex', '-1');
+    // the next tab goes on inside the content.
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'refresh' })).toHaveFocus();
+  });
+
+  it('gives the link by id an address that works before the script runs', () => {
+    render(<Page by="id" />);
+    expect(screen.getByRole('link', { name: 'skip to content' })).toHaveAttribute('href', '#the-content');
+  });
+
+  it('is not drawn without a content to skip to', () => {
+    render(<Page by="none" />);
+    expect(screen.queryByRole('link', { name: 'skip to content' })).toBeNull();
+  });
+
+  it('is in the page’s language', () => {
+    render(
+      <Language lang="de">
+        <Page by="ref" />
+      </Language>,
+    );
+    expect(screen.getByRole('link', { name: 'zum inhalt springen' })).toBeInTheDocument();
+  });
+
+  it('axe finds nothing in a bar that starts with it', async () => {
+    const { container } = render(<Page by="ref" />);
+    await expectNoAxeViolations(container);
+  });
+});

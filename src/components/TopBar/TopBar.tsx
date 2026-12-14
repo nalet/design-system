@@ -4,6 +4,7 @@ import { counted, fill, formatCount, useLanguage } from '../../lib/language';
 import { useElementWidth } from '../../lib/useElementWidth';
 import { Chevron } from '../../brand/Chevron/Chevron';
 import '../../lib/a11y.css';
+import { SkipLink, type SkipTarget } from '../../lib/SkipLink';
 import './TopBar.css';
 
 export interface TopBarResult {
@@ -50,6 +51,13 @@ export interface TopBarSearch {
    * them, or where the page answers instead of a list.
    */
   resultCount?: number;
+  /**
+   * One sentence under the field in place of the results, for a search that
+   * could not be run: "Can't reach the server." While it is given, the bar
+   * shows no list and no "no results", and a screen reader hears the
+   * sentence instead of a count.
+   */
+  message?: React.ReactNode;
   /** Enter in the field, with no result picked from the list. */
   onSubmit?: (value: string) => void;
 }
@@ -90,6 +98,13 @@ export interface TopBarProps extends React.HTMLAttributes<HTMLElement> {
   notificationsExpanded?: boolean;
   /** The user menu, at the end of the bar: a `UserMenu`. */
   userMenu?: React.ReactNode;
+  /**
+   * The page's content: a ref to its element, or its id. The bar then starts
+   * with "skip to content", the page's first tab stop, seen only while it has
+   * the focus; a press moves the focus to the content. Give it wherever the
+   * bar is the first thing on the screen.
+   */
+  skipTo?: SkipTarget;
 }
 
 const SearchGlyph = () => (
@@ -149,6 +164,7 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
     onNotifications,
     notificationsExpanded,
     userMenu,
+    skipTo,
     className,
     onKeyDown,
     ...rest
@@ -161,6 +177,7 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
   const inputRef = React.useRef<HTMLInputElement>(null);
   const searchButtonRef = React.useRef<HTMLButtonElement>(null);
   const listId = React.useId();
+  const messageId = React.useId();
 
   const width = useElementWidth(barRef);
   const narrow = width != null && width < narrowBelow;
@@ -176,16 +193,24 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
   const [active, setActive] = React.useState<string | null>(null);
 
   const groups = search?.results;
-  const rows = groups?.flatMap((g) => g.results) ?? [];
   const typed = !!search && search.value.trim() !== '';
-  const panelOpen = !!groups && focused && !dismissed && (rows.length > 0 || typed);
+  // a search that could not be run says so in a sentence: it has no results to show, and none to count.
+  const message = search?.message;
+  const hasMessage = typed && message != null && message !== false && message !== '';
+  const rows = hasMessage ? [] : (groups?.flatMap((g) => g.results) ?? []);
+  const panelOpen = focused && !dismissed && (hasMessage || (!!groups && (rows.length > 0 || typed)));
   // a list only when there is something to pick; with nothing found, the place says so in a line.
   const listOpen = panelOpen && rows.length > 0;
+  const messageShown = panelOpen && hasMessage;
   const activeIndex = listOpen ? rows.findIndex((r) => r.id === active) : -1;
   const optionId = (index: number) => `${listId}-${index}`;
 
   const count = search?.resultCount ?? (groups ? rows.length : undefined);
-  const announcement = typed && count != null ? counted(words.topBar.results, count, lang) : '';
+  const announcement: React.ReactNode = hasMessage
+    ? message
+    : typed && count != null
+      ? counted(words.topBar.results, count, lang)
+      : '';
 
   // where the focus goes once the bar has drawn itself again.
   const focusNext = React.useRef<'input' | 'button' | null>(null);
@@ -372,6 +397,12 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
         ),
       )}
     </div>
+  ) : messageShown ? (
+    <div className="nc-topbar__results">
+      <div id={messageId} className="nc-topbar__message">
+        {message}
+      </div>
+    </div>
   ) : panelOpen ? (
     <div className="nc-topbar__results">
       <div className="nc-topbar__none">{words.topBar.noResults}</div>
@@ -441,6 +472,7 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
           aria-expanded={groups ? listOpen : undefined}
           aria-controls={listOpen ? listId : undefined}
           aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
+          aria-describedby={messageShown ? messageId : undefined}
           placeholder={search.placeholder ?? fill(words.topBar.searchPlaceholder, { label: searchName })}
           value={search.value}
           autoComplete="off"
@@ -551,6 +583,7 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
       onKeyDown={onBarKeyDown}
       {...rest}
     >
+      {skipTo != null ? <SkipLink to={skipTo} /> : null}
       {parts}
     </header>
   );

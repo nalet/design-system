@@ -84,3 +84,47 @@ describe('Table', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('Table: an empty table wider than its frame', () => {
+  // a frame 400 wide around a table 800 wide (or one that fits), and a ResizeObserver that says so.
+  function narrowFrame(tableWidth = 800) {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: ResizeObserverCallback) {}
+        observe() {
+          this.callback([{ contentRect: { width: 400 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(tableWidth);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(400);
+  }
+  const block = (container: HTMLElement) => container.querySelector('.nc-table__empty-in') as HTMLElement;
+
+  it('says what it says in a block as wide as the frame, not as wide as the table', () => {
+    narrowFrame();
+    const { container } = render(<Table columns={COLUMNS} rows={[]} />);
+    expect(block(container)).toHaveTextContent('no rows');
+    // 400 px at the usual text size.
+    expect(block(container).style.inlineSize).toBe('25rem');
+    expect(block(container).parentElement).toHaveClass('nc-table__empty');
+    expect(block(container).parentElement).toHaveAttribute('colspan', '2');
+  });
+
+  it('holds what it is given the same way', () => {
+    narrowFrame();
+    const { container } = render(<Table columns={COLUMNS} rows={[]} empty={<p>no volumes yet</p>} />);
+    expect(block(container)).toContainElement(screen.getByText('no volumes yet'));
+    expect(block(container).style.inlineSize).toBe('25rem');
+  });
+
+  it('sets no width while the table fits its frame: the cell is as wide as the frame already', () => {
+    narrowFrame(400);
+    const { container } = render(<Table columns={COLUMNS} rows={[]} />);
+    expect(block(container)).toHaveTextContent('no rows');
+    expect(block(container).style.inlineSize).toBe('');
+  });
+});

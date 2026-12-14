@@ -78,6 +78,8 @@ Nothing in the bar is ever cut off. When a wide bar's names don't fit beside the
 
 On every screen but the home page, a typed word opens a short list under the field. The list comes in groups, each with a quiet title, the apps first. Each result can have an icon before its name, and a few quiet words after it. The result picked with the arrow keys turns lighter and gets a bar in the focus colour on its left edge, as a menu's item does. When nothing is found, the place under the field says “no results”.
 
+A search that could not be run says so in the same place. The app gives the bar one sentence, such as “Can't reach the server.”, and the bar shows it instead of the list and instead of “no results”: nothing was searched, so nothing is counted.
+
 The bar doesn't search. The <Term id="shell">shell</Term> does, and gives the bar the results to show. On the home page it gives none: there, the tiles narrow instead; see [search](/design-system/patterns/top-bar/#search).
 
 ### the notifications
@@ -133,6 +135,8 @@ The full keyboard maps are on the React pages of the [top bar](/design-system/re
 - **The product's name** is a link named after where it goes: the product's name and “home”. So is the product's mark, which also shows that name as its tooltip. The chevron is decoration.
 - **The search field** is named after what it finds, such as “search apps”, and its placeholder says the same. A screen reader reads the results as the field's own list of options, each group with its title, and says which one is picked.
 - **How many were found** is said while people type: “3 results”. On the home page, where the tiles answer, the home page says how many apps match.
+- **A search that could not be run** is said as well: a screen reader hears the app's sentence in place of a count, and the field is described by it.
+- **Skip to content.** Given the page's content, the bar starts with a link, “skip to content”: the page's first <Term id="tab-stop">tab stop</Term>, seen only while it has the focus. A press moves the focus to the content, past the bar and whatever navigation stands between.
 - **In a narrow bar**, the icon is a button named “search”, and the cross is named “close search”.
 - **The bell** is a button whose name carries the count: “notifications, 2 unread”, or “notifications” alone.
 - **The avatar** is a button whose name says what it shows and what it opens: “au, user menu”, or the person's name in place of the initials when it shows their picture. A screen reader announces that it opens a menu, and whether the menu is open.
@@ -191,7 +195,9 @@ The [top bar](/design-system/patterns/top-bar/#the-words) pattern has the words:
 | Narrow | `narrowBelow`, 600 by default | Below this width of the bar, the search is an icon that opens the field across the whole bar, and the bar starts with the product's name alone. The bar may then wrap: the icons and the avatar go to a second line, at its end, when they don't fit beside the name |
 | What is typed | `search.value`, `search.onChange` | The bar holds no word of its own. `onChange` hears every keystroke, and an empty word when the field is emptied |
 | How many were found | `search.resultCount` | The count a screen reader hears. By default, the rows of the list |
+| A search that could not be run | `search.message` | One sentence under the field in place of the results and of “no results”, read to a screen reader in place of the count. Shown while a word is typed |
 | Enter without a result | `search.onSubmit` | Hears the word when <Kbd>enter</Kbd> is pressed with no result picked |
+| Skip to content | `skipTo`: a ref to the content's element, or its id | The bar starts with the link “skip to content”. A press moves the focus to that element, which stays out of the tab order. With an id, the link also works as a plain address |
 | The bell | `onNotifications`, `notificationsExpanded` | Without `onNotifications`, the bar has no bell. `notificationsExpanded` tells a screen reader whether the shell's notifications are open |
 
 - **Measured, not asked.** The bar's width is the room inside it, measured with a `ResizeObserver` at the usual text size: with its 16px of padding at each side, the bar is narrow while its outer edge is under 632px. At twice the text size, it is narrow under twice that. Until it has measured itself, and where it can't, such as on a page drawn on the server, it shows its wide layout; without room for it, that layout puts the bell and the avatar on a second line rather than cutting them off.

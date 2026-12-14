@@ -3,6 +3,7 @@ import { cx } from '../../lib/cx';
 import { useLanguage } from '../../lib/language';
 import type { NavigateHandler } from '../../lib/navigation';
 import { SideNav, SideNavViews, type SideNavGroup } from '../SideNav/SideNav';
+import { SkipLink } from '../../lib/SkipLink';
 import './AppLayout.css';
 
 export interface AppLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -48,6 +49,14 @@ export interface AppLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElement
    * that restores a scroll position or moves the focus there itself.
    */
   contentRef?: React.Ref<HTMLDivElement>;
+  /**
+   * "skip to content", the layout's first tab stop while the views are listed
+   * down the side: seen only while it has the focus, and a press moves the
+   * focus past the views to the content. Default `true`. Turn it off where
+   * the frame around the layout already skips to this content, as a top bar
+   * with `skipTo` does.
+   */
+  skipLink?: boolean;
   /** The current view: the app's content. */
   children?: React.ReactNode;
 }
@@ -189,6 +198,7 @@ export const AppLayout = React.forwardRef<HTMLDivElement, AppLayoutProps>(functi
     defaultMenuOpen = false,
     onMenuOpenChange,
     contentRef: contentRefGiven,
+    skipLink = true,
     className,
     children,
     ...rest
@@ -307,6 +317,8 @@ export const AppLayout = React.forwardRef<HTMLDivElement, AppLayoutProps>(functi
 
   return (
     <div ref={rootRef} className={cx('nc-applayout', `nc-applayout--${frame}`, className)} {...rest}>
+      {/* past a list of views; the narrow layout's one button needs no way round it. */}
+      {skipLink && hasViews && list ? <SkipLink className="nc-applayout__skip" to={contentRef} /> : null}
       {bar ? (
         // the narrow layout's one navigation landmark: the button, and the views once they are open.
         <nav

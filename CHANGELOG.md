@@ -12,6 +12,10 @@ around it: a row's details under the row, what was pressed when the selection
 changes, columns that do not sort, and its own widths for moving columns
 under the row header.
 
+The frame closes three gaps a page had to work around (#14): a search that
+could not be run says so, the frame gives a way past its own navigation, and
+a plain table's empty row stays in sight.
+
 ### added
 
 - **Data table: a row's details** (`rowDetails`, `hasRowDetails`, `openRows`,
@@ -35,6 +39,15 @@ under the row header.
 - **Data table: its own pop-in widths** (`popinBelow`). A table with many
   columns moves its low and medium columns under the row header earlier than
   at 720 and 480. The table still never scrolls sideways.
+- **Top bar: a search that could not be run.** `search.message` is one sentence
+  under the field, in place of the results and of "no results": "Can't reach
+  the server." A screen reader hears it in place of a count, and the field is
+  described by it.
+- **Skip to content.** A frame gives a way past its own navigation. A top bar
+  given the page's content (`skipTo`, a ref or an id) starts with the link
+  "skip to content", the page's first tab stop, seen only while it has the
+  focus. An app layout with its views down the side starts with the same link
+  and moves the focus to its content. Words in English and German.
 
 ### changed — visible
 
@@ -43,6 +56,10 @@ under the row header.
   `popinLabel` shows its value alone: no label stands by itself.
 - **Data table.** The header's checkbox stands over the rows' checkboxes: it
   was centred in its cell, 8 to the right of them.
+- **App layout: one more tab stop.** The link "skip to content" stands before
+  the views of every app layout that is 600 wide or more;
+  `skipLink={false}` leaves it out where the frame around the layout already
+  skips to that content.
 
 ### changed — for developers
 
@@ -60,6 +77,11 @@ under the row header.
 - **Data table.** In a right-to-left page a selected row's bar and a
   highlighted row's bar lie on the leading edge, and a closed group's caret
   points to the left.
+- **Table: the empty row stays in the frame.** In a table wider than its
+  frame, what an empty table says stood centred across the whole table, half
+  or fully out of sight. It now stands in a block as wide as the frame that
+  keeps its place while the table scrolls. The data table has no sideways
+  scroll, so its empty slot was never affected.
 
 ## 0.7.0 — 2026-12-14
 

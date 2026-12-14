@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Activity, BookOpen, Download, Inbox, ScrollText } from 'lucide-react';
 import {
   Icon,
@@ -263,4 +263,43 @@ export const Narrow: Story = {
 export const OnATouchScreen: Story = {
   name: 'on a touch screen',
   render: () => <Screen width="390px" height="22rem" screen="touch" bar={(report) => <Bar report={report} app="downloads" />} />,
+};
+
+/** A search that could not be run: the app's sentence stands where the results would. */
+export const SearchUnreachable: Story = {
+  name: 'a search that could not be run',
+  render: function SearchUnreachable() {
+    const [query, setQuery] = useState('down');
+    return (
+      <div style={{ ...frame, height: '14rem' }}>
+        <TopBar
+          product="platform"
+          app="downloads"
+          search={{
+            value: query,
+            onChange: setQuery,
+            label: 'search apps',
+            results: [],
+            message: 'Can’t reach the server.',
+          }}
+        />
+      </div>
+    );
+  },
+};
+
+/** Given the page's content, the bar starts with "skip to content": press tab to see it. */
+export const SkipToContent: Story = {
+  name: 'skip to content',
+  render: function SkipToContent() {
+    const content = useRef<HTMLElement>(null);
+    return (
+      <div style={{ ...frame, height: '14rem' }}>
+        <TopBar product="platform" app="downloads" unread={2} onNotifications={() => undefined} skipTo={content} />
+        <main ref={content} style={page}>
+          press tab: the bar starts with “skip to content”, and enter moves the focus here.
+        </main>
+      </div>
+    );
+  },
 };

@@ -304,6 +304,20 @@
   font-size: 0.8125rem;
 }
 
+/* a search that could not be run: one sentence where the results would be. it
+   is the reader's language, so the body face, and it wraps. */
+.nc-topbar__message {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: var(--s-1) var(--s-3);
+  color: var(--fg-2);
+  font-family: var(--ff-ui);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 /* ---- the bar's buttons: the search icon, the way back, the bell ------------- */
 
 .nc-topbar__button {
@@ -403,7 +417,8 @@
 }
 
 [data-nc-screen='touch'] .nc-topbar__result,
-[data-nc-screen='touch'] .nc-topbar__none {
+[data-nc-screen='touch'] .nc-topbar__none,
+[data-nc-screen='touch'] .nc-topbar__message {
   min-height: 3rem;
   font-size: 0.875rem;
 }
@@ -485,7 +500,8 @@
 }
 
 [data-nc-screen='tv'] .nc-topbar__result,
-[data-nc-screen='tv'] .nc-topbar__none {
+[data-nc-screen='tv'] .nc-topbar__none,
+[data-nc-screen='tv'] .nc-topbar__message {
   min-height: 2.5rem;
   font-size: 0.875rem;
 }

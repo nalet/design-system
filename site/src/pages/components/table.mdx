@@ -61,6 +61,8 @@ A cell can hold more than text. Tags go in as <C slug="badge">badges</C>. The st
 
 With no rows, a single row says so. It reads “no rows” until you give it the table's own words; see [content](#content), below.
 
+A table can be empty and still wider than its frame, by its headers alone. What it says then stays inside the frame: the words stand in a block as wide as the frame, which keeps its place while the table scrolls sideways.
+
 <Example column label="a table with no rows">
   <Empty />
 </Example>
@@ -181,7 +183,7 @@ Today: a row header takes the look of a column label, in small, muted monospace 
 | Header row | On `--bg-2`. Every label is a `th` with `scope="col"`: JetBrains Mono 600, 11px, letter-spacing 0.04em, `--fg-muted`, lowercased with `text-transform`, never wrapping. Padding 8px 12px, a 1px `--border` rule below. |
 | Body row | On hover, its cells turn `--surface-2`. No zebra stripes. The last row drops its bottom rule; the frame closes it. |
 | Cell | JetBrains Mono 13px, `--fg-2` on `--surface`, padding 12px, vertically centred, a 1px `--border` rule below. |
-| Empty row | One cell across every column: mono 12px, `--fg-dim`, centred, padding 24px 12px. |
+| Empty row | One cell across every column, and in it a block with the words: mono 12px, `--fg-dim`, centred, padding 24px 12px. While the table is wider than the frame, the block is as wide as the frame and sticks to its start (`position: sticky`). |
 | Row header | Built from the parts: a `Th` with `scope="row"`. Today it takes the header look (11px `--fg-muted` mono, padding 8px 12px) and keeps its bottom rule in the last row. |
 
 | setting | in code | what it does |

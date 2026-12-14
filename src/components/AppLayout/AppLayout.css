@@ -49,7 +49,8 @@
   overflow-y: auto;
 }
 
-/* while it scrolls it is a tab stop, so the keyboard can scroll it. */
+/* while it scrolls it is a tab stop, so the keyboard can scroll it; and it
+   takes the focus the skip link sends, which shows where the keyboard is now. */
 .nc-applayout .nc-applayout__content:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
@@ -202,7 +203,8 @@
 }
 
 @container nc-applayout (inline-size < 37.5rem) {
-  .nc-applayout--unmeasured > .nc-applayout__nav {
+  .nc-applayout--unmeasured > .nc-applayout__nav,
+  .nc-applayout--unmeasured > .nc-applayout__skip {
     display: none;
   }
 

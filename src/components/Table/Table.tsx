@@ -2,6 +2,8 @@ import * as React from 'react';
 import { cx } from '../../lib/cx';
 import { useLanguage } from '../../lib/language';
 import { useOverflowX } from '../../lib/useOverflowX';
+import { useElementWidth } from '../../lib/useElementWidth';
+import { rem } from '../../lib/rem';
 import './Table.css';
 
 export interface TableColumn<Row> {
@@ -46,6 +48,10 @@ export function Table<Row>({
   // focusable, named region so the keyboard can scroll it too.
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const overflowing = useOverflowX(scrollRef);
+  // an empty table can still be wider than its frame, by its headers: what it
+  // says then is as wide as the frame and stays in it while the frame scrolls.
+  const frameWidth = useElementWidth(scrollRef);
+  const said = empty === undefined ? words.table.empty : empty;
   const region = overflowing
     ? {
         tabIndex: 0,
@@ -75,7 +81,14 @@ export function Table<Row>({
           {rows.length === 0 ? (
             <tr>
               <td className="nc-table__empty" colSpan={columns.length}>
-                {empty === undefined ? words.table.empty : empty}
+                {said == null || said === false || said === '' ? null : (
+                  <div
+                    className="nc-table__empty-in"
+                    style={overflowing && frameWidth != null ? { inlineSize: rem(frameWidth) } : undefined}
+                  >
+                    {said}
+                  </div>
+                )}
               </td>
             </tr>
           ) : (

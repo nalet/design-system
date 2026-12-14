@@ -102,7 +102,9 @@ export interface TopBarProps extends React.HTMLAttributes<HTMLElement> {
    * The page's content: a ref to its element, or its id. The bar then starts
    * with "skip to content", the page's first tab stop, seen only while it has
    * the focus; a press moves the focus to the content. Give it wherever the
-   * bar is the first thing on the screen.
+   * bar is the first thing on the screen. Inside an `AppLayout`, which has
+   * such a link of its own, give the layout `skipLink={false}` or leave this
+   * out: one link is enough.
    */
   skipTo?: SkipTarget;
 }
@@ -196,7 +198,7 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
   const typed = !!search && search.value.trim() !== '';
   // a search that could not be run says so in a sentence: it has no results to show, and none to count.
   const message = search?.message;
-  const hasMessage = typed && message != null && message !== false && message !== '';
+  const hasMessage = typed && message != null && message !== false && !(typeof message === 'string' && message.trim() === '');
   const rows = hasMessage ? [] : (groups?.flatMap((g) => g.results) ?? []);
   const panelOpen = focused && !dismissed && (hasMessage || (!!groups && (rows.length > 0 || typed)));
   // a list only when there is something to pick; with nothing found, the place says so in a line.

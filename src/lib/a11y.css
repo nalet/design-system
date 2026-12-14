@@ -15,11 +15,14 @@
 }
 
 /* "skip to content": the first tab stop of a frame. out of sight until it has
-   the focus; then it lies over the frame's start corner, and moves nothing. */
+   the focus; then it lies over the frame's start corner, and moves nothing.
+   the corner is written with left and right: the build turns a logical inset
+   into a side picked by the page's language, which a page that only says
+   dir="rtl" would not get. */
 .nc-skiplink {
   position: absolute;
-  inset-block-start: var(--s-2);
-  inset-inline-start: var(--s-2);
+  top: var(--s-2);
+  left: var(--s-2);
   z-index: 200;
   display: inline-flex;
   align-items: center;
@@ -35,6 +38,11 @@
   text-decoration: none;
   text-transform: lowercase;
   white-space: nowrap;
+}
+
+[dir='rtl'] .nc-skiplink {
+  left: auto;
+  right: var(--s-2);
 }
 
 .nc-skiplink:not(:focus, :active) {

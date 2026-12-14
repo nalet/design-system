@@ -32,9 +32,11 @@ export function SkipLink({ to, className, onClick, children, ...rest }: SkipLink
       onClick={(e) => {
         onClick?.(e);
         if (e.defaultPrevented) return;
+        // the focus is moved from here, so the address stays as it is: also where the
+        // target is not there, or a router reads the address.
+        e.preventDefault();
         const target = find(to);
         if (!target) return;
-        e.preventDefault();
         // an element that takes no focus by itself takes it from here, and stays out of the tab order.
         if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus();

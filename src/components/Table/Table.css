@@ -62,9 +62,16 @@
   padding: 0;
 }
 
+/* an empty table that says nothing keeps its row's height. */
+.nc-table__empty:empty {
+  padding: var(--s-5) var(--s-3);
+}
+
+/* the start is written with left and right: the build turns a logical inset
+   into a side picked by the page's language, not by its dir. */
 .nc-table__empty-in {
   position: sticky;
-  inset-inline-start: 0;
+  left: 0;
   box-sizing: border-box;
   max-inline-size: 100%;
   padding: var(--s-5) var(--s-3);
@@ -72,4 +79,9 @@
   font-family: var(--ff-mono);
   font-size: 0.75rem;
   color: var(--fg-dim);
+}
+
+[dir='rtl'] .nc-table__empty-in {
+  left: auto;
+  right: 0;
 }

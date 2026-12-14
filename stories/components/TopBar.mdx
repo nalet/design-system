@@ -39,9 +39,11 @@ Under `data-nc-screen="touch"`, the field and the buttons are large and answer i
 - Without `search.results`, the field has `role="searchbox"`. With it, even as an empty array, the field is a `role="combobox"` with `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`.
 - The list is a `role="listbox"` named “results”. A group with a `title` is a `role="group"` named by it; a group without one puts its rows straight into the list. Each row is a `role="option"`: an `<a>` when it has an `href`, a `<div>` otherwise.
 - The list shows while the search has the focus and `search.results` holds rows. With no rows and a typed word, a line says “no results” in its place, and the field's `aria-expanded` stays `false`.
+- With `search.message` and a typed word, a line with that sentence stands in place of the list and of “no results”. The field's `aria-expanded` is `false`, it has no `aria-activedescendant`, and the line describes it (`aria-describedby`). `false`, `null`, an empty text and a text of spaces only are no message.
 - Focus never leaves the field: the picked row is `aria-activedescendant`, and a press on a row keeps the focus where it is.
 - Choosing a row calls its `onSelect` and closes the list. A wide bar doesn't change `search.value`; empty it in `onSelect` if the word should go. A narrow bar closes its field as well, which empties it.
-- A `role="status"` region inside the search says how many there are, “3 results”, while `search.value` isn't empty. The number is `search.resultCount`, or the rows in `search.results`.
+- A `role="status"` region inside the search says how many there are, “3 results”, while `search.value` isn't empty. The number is `search.resultCount`, or the rows in `search.results`. With `search.message`, the region gives the sentence instead of a count.
+- With `skipTo`, a ref to the page's content or its id, the bar's first element is a link named “skip to content”. It is seen only while it has the focus. A press moves the focus to that element and leaves the page's address as it is; an element that takes no focus by itself gets `tabindex="-1"`. Inside an `AppLayout`, which has such a link of its own, give the layout `skipLink={false}` or leave `skipTo` out.
 - `search.onSubmit(value)` is called on `enter` when no row is picked.
 - The bar measures its own content box with a `ResizeObserver`, in px at the usual text size. Below `narrowBelow` (600 by default) it is narrow: the search is a button named “search”, and the bar starts with the product's name whatever `searchPlacement` says. `app` isn't shown.
 - In a narrow bar, the field shows once the button is pressed, while it has the focus, and for as long as `search.value` isn't empty. While it shows, the bar holds only the search and a button named “close search”.
@@ -62,7 +64,8 @@ Under `data-nc-screen="touch"`, the field and the buttons are large and answer i
 | `↓` / `↑` in the search | Picks the next / previous result, wrapping at the ends. Opens the list again after `esc`. |
 | `enter` in the search | Chooses the picked result. With none picked, calls `search.onSubmit`. |
 | `esc` in the search | Closes the list. With the list closed: empties the field; in a narrow bar, closes the field and puts focus back on the search button. |
-| `tab` / `shift+tab` | Moves through the product's name, the search, the bell and the avatar. The results take no tab stop. |
+| `tab` / `shift+tab` | With `skipTo`, the link “skip to content” comes first. Then the product's name, the search, the bell and the avatar. The results take no tab stop. |
+| `enter` on “skip to content” | Moves the focus to the page's content. |
 | `←` / `→` on a TV | Moves between the bar's parts. |
 
 ## props
@@ -79,6 +82,7 @@ Under `data-nc-screen="touch"`, the field and the buttons are large and answer i
 | `placeholder` | The field's placeholder; by default the label with an ellipsis |
 | `results` | The groups of the list under the field. Leave it out where the page answers the search itself |
 | `resultCount` | The number a screen reader hears; by default the rows in `results` |
+| `message` | One sentence for a search that could not be run: “Can’t reach the server.” Shown under the field while a word is typed, in place of the results and of “no results” |
 | `onSubmit` | Called with the word on `enter` when no result is picked |
 
 Each group in `results` has a `title` (optional) and its `results`. Each result has these fields:

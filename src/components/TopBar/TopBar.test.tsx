@@ -632,6 +632,21 @@ describe('TopBar: a search that could not be run', () => {
     expect(field).toHaveValue('har');
   });
 
+  it.each([
+    ['false', false],
+    ['a text of no letters', ''],
+    ['spaces only', '   '],
+  ] as const)('takes %s as no message: the results stay', async (_name, message) => {
+    const user = userEvent.setup();
+    render(<Unreachable results={RESULTS} message={message} />);
+    const field = screen.getByRole('combobox');
+    await user.type(field, 'har');
+    expect(document.querySelector('.nc-topbar__message')).toBeNull();
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+    expect(screen.getByRole('status')).toHaveTextContent('3 results');
+    expect(field).not.toHaveAttribute('aria-describedby');
+  });
+
   it('axe finds nothing with the sentence shown', async () => {
     const user = userEvent.setup();
     const { container } = render(<Unreachable results={RESULTS} message={SENTENCE} />);

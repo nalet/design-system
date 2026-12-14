@@ -42,12 +42,16 @@ a plain table's empty row stays in sight.
 - **Top bar: a search that could not be run.** `search.message` is one sentence
   under the field, in place of the results and of "no results": "Can't reach
   the server." A screen reader hears it in place of a count, and the field is
-  described by it.
+  described by it. `false`, an empty text and a text of spaces only are no
+  message.
 - **Skip to content.** A frame gives a way past its own navigation. A top bar
   given the page's content (`skipTo`, a ref or an id) starts with the link
   "skip to content", the page's first tab stop, seen only while it has the
   focus. An app layout with its views down the side starts with the same link
-  and moves the focus to its content. Words in English and German.
+  and moves the focus to its content. The link moves the focus itself and
+  leaves the page's address as it is, also where its target is not on the
+  page. Words in English and German. New type: `SkipTarget`, what `skipTo`
+  takes.
 
 ### changed — visible
 
@@ -69,6 +73,10 @@ a plain table's empty row stays in sight.
   (`.nc-dt__primary-own`). A wide table's row header is unchanged.
 - **Data table.** A `shift` range that changes nothing, over rows that are
   all ticked already, no longer calls `onSelectionChange`.
+- **App layout, top bar: keyboard tests.** A test that counts `tab` presses
+  from the page's start meets the link "skip to content" first: in every app
+  layout that lists its views, and in a top bar given `skipTo`.
+  `skipLink={false}` on the layout keeps the old order.
 
 ### fixed
 
@@ -80,8 +88,10 @@ a plain table's empty row stays in sight.
 - **Table: the empty row stays in the frame.** In a table wider than its
   frame, what an empty table says stood centred across the whole table, half
   or fully out of sight. It now stands in a block as wide as the frame that
-  keeps its place while the table scrolls. The data table has no sideways
-  scroll, so its empty slot was never affected.
+  keeps its place while the table scrolls, in a right-to-left page too. A
+  table given nothing to say (`empty={null}`) keeps its empty row's height.
+  The data table has no sideways scroll, so its empty slot was never
+  affected.
 
 ## 0.7.0 — 2026-12-14
 

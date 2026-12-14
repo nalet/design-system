@@ -77,6 +77,11 @@ describe('Table', () => {
     expect(container.querySelector('.nc-table__empty')).toBeEmptyDOMElement();
   });
 
+  it('says a 0 it is given: a number is something to say', () => {
+    render(<Table aria-label="volumes" columns={COLUMNS} rows={[]} empty={0} />);
+    expect(screen.getByRole('cell', { name: '0' })).toBeInTheDocument();
+  });
+
   it('has no axe violations, with rows and without', async () => {
     const { container, rerender } = render(<Table aria-label="volumes" columns={COLUMNS} rows={ROWS} />);
     await expectNoAxeViolations(container);

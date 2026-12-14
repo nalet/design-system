@@ -80,6 +80,7 @@ Inside `data-nc-screen="touch"`, the views are rows 48px high. In a frame 768px 
 - Whether the content scrolls is looked at when it or one of the parts it holds changes its size, when anything inside it is added, removed or rewritten, and when a picture inside it has loaded. A part that is `block-size: 100%` doesn't change its size as what it holds grows: the second of the three finds that.
 - Until the layout has measured itself, it has the class `nc-applayout--unmeasured`, and renders both the `SideNav` and the button's `<nav>`, the second with the `hidden` attribute. The stylesheet shows the one that fits, with a container query on the layout's own width at the same two widths, in `rem`: the server's HTML and the first frame are drawn as the measured layout will be, with one landmark in either. The layout is a size container (`container-type: inline-size`) only while it has that class. A browser without container queries shows the wide layout until the measurement arrives; so does a place without `ResizeObserver`, for good.
 - With no view in any group, it renders the content alone: no list and no button.
+- While the views are listed down the side, the layout's first element is a link named “skip to content”, seen only while it has the focus. A press moves the focus to the content and leaves the page's address as it is; content that takes no focus by itself gets `tabindex="-1"`. A narrow layout has no such link, and neither has a layout without views. `skipLink={false}` leaves it out: for a page whose frame, such as a `TopBar` with `skipTo`, already skips to this content.
 - `data-nc-screen="touch"` on any ancestor makes the views rows of 48px. The button is 48px high on every screen.
 - Other `<div>` attributes and the `ref` reach the layout's root.
 - axe-core finds no violations in the layout: wide, medium-sized, narrow with the views closed and open, with no current view, while the content scrolls around a `<main>` in each of the three frames, before it has measured itself, without views, and on a touch screen.
@@ -87,7 +88,8 @@ Inside `data-nc-screen="touch"`, the views are rows 48px high. In a frame 768px 
 
 | key | does |
 | --- | --- |
-| `tab` | Wide and medium-sized: onto the list's current view, then on to the content. Narrow: onto the button, then on to the content. While the content scrolls, it is the next stop itself; then come the controls it holds. |
+| `tab` | Wide and medium-sized: onto the link “skip to content”, unless `skipLink={false}`, then onto the list's current view, then on to the content. Narrow: onto the button, then on to the content. While the content scrolls, it is the next stop itself; then come the controls it holds. |
+| `enter` on “skip to content” | Moves the focus to the content, past the views. |
 | `enter`, `space`, `↓` | On the button: opens the views and moves the focus to the current one. |
 | `↓` / `↑`, `home` / `end` | In the list: move between the views, as in `SideNav`. |
 | `enter` | Opens the focused view. In the narrow layout's menu, it also closes the menu. |

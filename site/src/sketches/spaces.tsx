@@ -851,7 +851,7 @@ export function HomeAndApp() {
         return (
           <g key={i}>
             {i === 0 ? <rect className="sk-current" x={ax + 1} y={iy - 3} width={60} height={11} /> : null}
-            {i === 0 ? <Marker x={ax + 1} y={iy - 3} h={11} /> : null}
+            {i === 0 ? <Marker x={ax + 60} y={iy - 3} h={11} /> : null}
             <rect className="sk-icon" x={ax + 8} y={iy} width={5} height={5} />
             <Line x={ax + 17} y={iy + 0.5} w={[32, 26, 30, 24, 28][i]} strong={i === 0} />
           </g>

@@ -297,6 +297,18 @@
   color: var(--state-warning);
 }
 
+/* ---- forced colours ------------------------------------------------------------- */
+
+/* the bar and the list's rule get one colour there, and a shrunk list has no
+   tint and no heavier name to show: the bar is wider, in the colour of what is
+   selected, so it stays a mark of its own. */
+@media (forced-colors: active) {
+  .nc-sidenav__cell--current::after {
+    border-right-width: 4px;
+    border-right-color: Highlight;
+  }
+}
+
 /* ---- a screen made for touch ---------------------------------------------------- */
 
 /* a row is its own target, 48 high: shrunk, 48 by 48. */

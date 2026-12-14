@@ -326,9 +326,20 @@
   font-size: 0.75rem;
 }
 
-/* forced colours draw no shadow: the panel's rule is a border again, and the
-   bar lies beside it. */
+/* forced colours give the bar and the rail's rule one colour, and every icon
+   another: the bar is wider there, in the colour of what is selected, so it
+   stays a mark of its own. they draw no shadow either: a tv panel's rule is a
+   border again, and the bar lies beside it. */
 @media (forced-colors: active) {
+  .nc-rail__cell--current::after {
+    border-right-width: 4px;
+    border-right-color: Highlight;
+  }
+
+  [data-nc-screen='tv'] .nc-rail__cell--current::after {
+    border-right-width: 6px;
+  }
+
   [data-nc-screen='tv'] .nc-rail__panel {
     --nc-rail-end: var(--s-4);
     border-right: 1px solid;

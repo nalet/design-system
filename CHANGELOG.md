@@ -27,14 +27,18 @@ page.
   longer moves inside the ring. The TV panel's rule is now its last pixel,
   drawn inside it (an inset shadow; a border in forced colours), so the bar
   can lie over it in a panel that scrolls. The bar is drawn by the item's
-  cell, the `<li>`, which is never moved or grown, as its right border.
+  cell, the `<li>`, which is never moved or grown, as its right border. In
+  forced colours, where the bar and the rule get one colour, the bar is 4 wide
+  (6 on a TV) in `Highlight`.
 - **Side navigation** (`SideNav`). The current view's bar lies on the list's
   rule, its right edge, toward the content, the row's height. At its full
   width the row keeps its tint and its heavier text, under the pointer too;
   shrunk to its icons, the current view is marked as the rail marks it: the
   blue icon and the bar, no tint at rest, and under the pointer the lighter
   row of any view. The bar is drawn by the view's cell, the `<li>`, so the
-  row's focus outline never takes it in. The phone menu of `AppLayout`
+  row's focus outline never takes it in; on a focused current row it takes
+  the place of the outline's right side. In forced colours it is 4 wide in
+  `Highlight`. The phone menu of `AppLayout`
   keeps its mark as it was: tint, heavier text and a bar inside the row's
   left edge, because a menu lies over the content and has no edge toward it.
 
@@ -44,11 +48,23 @@ page.
   new class on the current item's cell themselves.
 - **With HTML written by hand:** put `nc-rail__cell--current` on the `<li>`
   that holds the rail's current link, and `nc-sidenav__cell--current` on the
-  `<li>` that holds the side navigation's current link. Without it, the
-  current view shows its blue icon (and in the side navigation its tint and
-  weight) but no bar. A rail's cells now span the rail, with the item in the
-  middle; a stylesheet of a page's own that sizes `.nc-rail__cell` should
-  leave its width alone.
+  `<li>` that holds the side navigation's current link. Without it there is
+  no bar, and the current view shows only this: in the rail, on every screen,
+  its blue icon; in the side navigation at its full width, its tint, its
+  heavier name and its blue icon; in a shrunk side navigation, its blue icon
+  alone, because a shrunk list has no tint and its names are hidden. A rail's
+  cells now span the rail, with the item in the middle; a stylesheet of a
+  page's own that sizes `.nc-rail__cell` should leave its width alone.
+- **`.nc-rail` and `.nc-sidenav` set `isolation: isolate`** (the rail on a TV
+  does not). Anything of a page's own with a `z-index` inside them no longer
+  rises above the page around them.
+- **A TV rail panel's rule is a `box-shadow`** (`inset -1px 0 0`), no longer
+  a `border-right`: a page's override of its `border-right-color` no longer
+  applies.
+- **`.nc-rail__item--current::before` and `.nc-sidenav__view--current::before`
+  are gone** (the phone menu of `AppLayout` keeps the second, inside
+  `.nc-applayout__menu`). A page's own rules over them do nothing any more:
+  look for them.
 
 ### documentation
 

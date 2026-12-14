@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cssRules } from './css';
@@ -14,6 +15,15 @@ const body = (selector: string) =>
     .filter((r) => r.selector.split(',').some((s) => s.trim() === selector))
     .map((r) => r.body)
     .join('\n');
+/** the rules inside the stylesheet's forced-colours block, by selector. */
+function forcedColours(file: string): Map<string, string> {
+  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = new Map<string, string>();
+  for (const [, inside] of css.matchAll(/@media\s*\(forced-colors:\s*active\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)) {
+    for (const [, selector, body] of inside.matchAll(/([^{}]*)\{([^{}]*)\}/g)) out.set(selector.trim(), body.replace(/\s+/g, ' ').trim());
+  }
+  return out;
+}
 const TOUCH = "[data-nc-screen='touch']";
 const TV = "[data-nc-screen='tv']";
 
@@ -108,6 +118,16 @@ describe('Rail.css', () => {
     expect(current).toMatch(/background:\s*transparent/);
   });
 
+  it('keeps the bar a mark of its own in forced colours, where it and the rule get one colour: wider, in the selection’s colour', () => {
+    const forced = forcedColours(FILE);
+    // every screen: 4 wide, in Highlight, which forced colours keep.
+    expect(forced.get('.nc-rail__cell--current::after')).toBe('border-right-width: 4px; border-right-color: Highlight;');
+    // a tv: 6 wide, beside the panel's border.
+    expect(forced.get(`${TV} .nc-rail__cell--current::after`)).toBe('border-right-width: 6px;');
+    // wider than the rule and than the bar outside forced colours, on every screen.
+    expect(body('.nc-rail::after')).toMatch(/border-right:\s*1px/);
+  });
+
   it('keeps the panel’s rule in forced colours, which draw no shadow', () => {
     const css = rules.map((r) => `${r.selector}{${r.body}}`).join('\n');
     // the rule is a border there: forced colours drop a shadow.
@@ -118,8 +138,9 @@ describe('Rail.css', () => {
     expect(rules.filter((r) => r.selector.includes(':has(')).map((r) => r.selector)).toEqual([]);
   });
 
-  it('writes its sizes in rem: px only for lines of 4px or less', () => {
-    const sizes = rules.flatMap((r) => r.body.match(/\b\d+(\.\d+)?px\b/g) ?? []);
+  it('writes its sizes in rem: px only for lines of 4px or less, and the tv’s bar in forced colours', () => {
+    const forcedBar = `${TV} .nc-rail__cell--current::after`;
+    const sizes = rules.flatMap((r) => (r.selector === forcedBar && /6px/.test(r.body) ? [] : (r.body.match(/\b\d+(\.\d+)?px\b/g) ?? [])));
     expect(sizes.filter((px) => parseFloat(px) > 4)).toEqual([]);
   });
 });

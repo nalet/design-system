@@ -133,7 +133,7 @@ The full keyboard map is on the rail's [React page](/design-system/react/?path=/
 
 | part | spec |
 | --- | --- |
-| Rail | A `<nav>` named by `label` (default “views”). `--bg-2`, with a 1px `--border` rule on its right edge: its last pixel, and on a TV the panel's last pixel, drawn inside it. It fills the height of what holds it, and scrolls when it is too low for its items |
+| Rail | A `<nav>` named by `label` (default “views”). `--bg-2`, with a 1px `--border` rule on its right edge: its last pixel, and on a TV the panel's last pixel, drawn inside it. It fills the height of what holds it, and scrolls when it is too low for its items. Where its scrollbar takes room, the current view's bar lies just beside the scrollbar, on the item's side, rather than on the rule |
 | View | `views`: each an `href`, a `name` and an `icon`. A link in a 48px square, its icon drawn at 24px in `--fg-muted`. The name is visually hidden text and the link's `title` |
 | Under the pointer | `--surface-2` square, `--fg` icon |
 | Current | `current`, the item's `href`. `--cloud-blue` icon, no square at rest, and under the pointer the `--surface-2` square of any view. A 2px `--cloud-blue` bar as high as the item over the rail's rule, its last 2px; on a TV a 4px bar over the panel's rule, closed and open. `aria-current="page"`, or `"true"` with `inside`. The item's cell, the list item around its link, has `nc-rail__cell--current` and draws the bar as its right border |
@@ -147,4 +147,4 @@ The full keyboard map is on the rail's [React page](/design-system/react/?path=/
 - **A TV's keys.** <Kbd>→</Kbd>, <Kbd>esc</Kbd> and a remote's back key put the focus back on what had it before it entered the rail, and call `onClose`. The rail doesn't move the focus to the page a view opens: the product does, and the rail closes as the focus leaves it.
 - **The phone's own bars.** The rail adds `env(safe-area-inset-left)` and `env(safe-area-inset-bottom)` to its padding; the page needs `viewport-fit=cover`.
 - **Motion.** None, except the focus on a TV.
-- **Forced colours.** The bar is a border, so a screen in forced colours keeps it. A TV's panel draws its rule as a border there too, and the bar lies just inside it.
+- **Forced colours.** The bar is a border, so a screen in forced colours keeps it. There the bar and the rule get the same colour, so the bar is wider, 4px (6px on a TV), in `Highlight`, the colour of what is selected. A TV's panel draws its rule as a border there too, and the bar lies just inside it.

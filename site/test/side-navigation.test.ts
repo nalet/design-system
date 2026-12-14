@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cssRules } from './css';
@@ -13,6 +14,16 @@ const body = (selector: string) =>
     .filter((r) => r.selector.split(',').some((s) => s.trim() === selector))
     .map((r) => r.body)
     .join('\n');
+
+/** the rules inside the stylesheet's forced-colours block, by selector. */
+function forcedColours(file: string): Map<string, string> {
+  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = new Map<string, string>();
+  for (const [, inside] of css.matchAll(/@media\s*\(forced-colors:\s*active\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)) {
+    for (const [, selector, body] of inside.matchAll(/([^{}]*)\{([^{}]*)\}/g)) out.set(selector.trim(), body.replace(/\s+/g, ' ').trim());
+  }
+  return out;
+}
 
 describe('SideNav.css', () => {
   it('marks the current view with a blue bar on the list’s rule, the edge toward the content, a tinted row and heavier text', () => {
@@ -55,6 +66,13 @@ describe('SideNav.css', () => {
     expect(body('.nc-sidenav__view:hover')).toMatch(/background:\s*var\(--surface-2\)/);
     // the bar is the full list's: nothing shrunk moves it.
     expect(rules.filter((r) => r.selector.includes('--shrunk') && r.selector.includes('__cell')).map((r) => r.selector)).toEqual([]);
+  });
+
+  it('keeps the bar a mark of its own in forced colours, where it and the rule get one colour: 4 wide, in the selection’s colour', () => {
+    expect(Array.from(forcedColours(FILE))).toEqual([['.nc-sidenav__cell--current::after', 'border-right-width: 4px; border-right-color: Highlight;']]);
+    // the phone's menu keeps its own bar: no bar of the list's there, in forced colours too.
+    const layout = cssRules().filter((r) => r.file === join('src', 'components', 'AppLayout', 'AppLayout.css'));
+    expect(layout.filter((r) => r.selector === '.nc-applayout__menu .nc-sidenav__cell--current::after').map((r) => r.body.trim())).toEqual(['content: none;']);
   });
 
   it('keeps the current row as it is at rest when a finger has pressed it', () => {
@@ -182,8 +200,8 @@ describe('SideNav.css', () => {
     expect(rules.filter((r) => r.selector.includes("data-nc-screen='tv'")).map((r) => r.selector)).toEqual([]);
   });
 
-  it('writes its sizes in rem: px only for lines of 3px or less', () => {
-    const sizes = rules.flatMap((r) => r.body.match(/\b\d+(\.\d+)?px\b/g) ?? []);
+  it('writes its sizes in rem: px only for lines of 3px or less, and the bar in forced colours', () => {
+    const sizes = rules.flatMap((r) => (/Highlight/.test(r.body) ? [] : (r.body.match(/\b\d+(\.\d+)?px\b/g) ?? [])));
     expect(sizes.filter((px) => parseFloat(px) > 3)).toEqual([]);
   });
 

@@ -167,7 +167,7 @@ Today:
 
 | part | spec |
 | --- | --- |
-| List | A `<nav>` named by `label` (default “views”). 240px wide, `--bg-2`, with a 1px `--border` rule on its right edge. It fills the height of what holds it, and scrolls when it is too low for its views. 8px above the first group and under the last |
+| List | A `<nav>` named by `label` (default “views”). 240px wide, `--bg-2`, with a 1px `--border` rule on its right edge. It fills the height of what holds it, and scrolls when it is too low for its views. Where its scrollbar takes room, the current view's bar lies just beside the scrollbar, on the row's side, rather than on the rule. 8px above the first group and under the last |
 | Group | `groups`: each a `name` and its `views`. The name: JetBrains Mono 500, 12px, lowercase, `--fg-dim`, 16px from the left edge, in 28px of height. 8px between two groups. A group without views isn't drawn |
 | View | `views`: each an `href`, a `name` and an `icon`. A link from edge to edge, 36px high, with 8px 16px of padding: the icon, 12px, the name. JetBrains Mono 400, 13px on a 20px line, lowercase, `--fg-2` |
 | Icon | Drawn at 16px, in `--fg-muted` |
@@ -175,7 +175,7 @@ Today:
 | Attention, in words | A view with `attention` that draws its number or its mark, and has no `label`: the words “needs attention” after its name and number, as text only a screen reader gets |
 | Under the pointer | The row `--surface-2`, the name and the icon `--fg`. No change inside `data-nc-screen="touch"` |
 | Current | `current`, the view's `href`. The row `--surface-selected`, under the pointer too, the name `--fg` at weight 600, the icon `--cloud-blue`, and a 2px `--cloud-blue` bar as high as the row over the list's rule, its last 2px. Shrunk: no tint at rest, `--surface-2` under the pointer. `aria-current="page"`, or `"true"` with `inside`. The view's cell, the list item around its link, has `nc-sidenav__cell--current` and draws the bar as its right border, so the row's focus outline never takes it in. In the phone's menu of the <C slug="app-layout" />, the bar is inside the row's left edge |
-| Focus | The 2px `--focus-ring` outline inside the row (`outline-offset: -2px`), on keyboard focus only |
+| Focus | The 2px `--focus-ring` outline inside the row (`outline-offset: -2px`), on keyboard focus only. On the current view the bar takes the place of the outline's right side: the outline still reads as a closed frame, and drawn over the bar it would hide the bar while the row has the focus |
 | Shrunk | `shrunk`. 48px wide: 16px, the icon's 16px, 16px. The names, the groups' names and the numbers are clipped to a pixel and stay in the page. A 1px `--border` rule between two groups, 8px above and under it. A list too low for its views scrolls up and down only (`overflow-x: hidden`), behind the thin scrollbar (`scrollbar-width: thin`) |
 | Number, shrunk | A 6px square, the badge's dot, off the icon's upper right corner: 30px from the row's left edge, so it ends 2px past the icon, and 14px above the row's middle, so it stands on the icon's top. In the number's colour. 12px are left beside it for a scrollbar |
 | Name, shrunk | Beside the row, 6px from the list's right edge, the tooltip's distance, on the row's middle: the tooltip's look, JetBrains Mono 12px, `--fg` on `--surface-2` with a 1px `--border-2` frame, the number after it in its own colour. At most 240px wide, and never wider than the room to the window's edge less 8px: a longer name wraps. It keeps 8px from the window's top and foot |
@@ -189,4 +189,5 @@ Today:
 - **Nothing to list.** With no view in any group, the component renders nothing.
 - **The shrunk name.** Drawn at the end of `<body>`, `position: fixed`, `aria-hidden`: it is never cut off by the list, which scrolls. It shows for a mouse or a pen, and for keyboard focus.
 - **The phone's own bars.** The list adds `env(safe-area-inset-left)` to its width and its padding, and `env(safe-area-inset-bottom)` at its foot; the page needs `viewport-fit=cover`.
+- **Forced colours.** The bar is a border, so a screen in forced colours keeps it. There the bar and the rule get the same colour, so the bar is wider, 4px, in `Highlight`, the colour of what is selected. The phone's menu keeps its own bar.
 - **Words.** The landmark's name is the `navigation` block of the page's language, which the rail and the tab bar read too. The words for attention are the `sideNav` block's.

@@ -10,7 +10,7 @@ import {
   type DataTableSort,
 } from '../../src';
 import { makeBacklog, code, type BacklogItem } from '../_data/backlog';
-import { BACKLOG_COLUMNS, backlogGroup, backlogGroupLabel, onItsWay } from '../_data/status';
+import { BACKLOG_COLUMNS, BACKLOG_STATES, backlogDetail, backlogGroup, backlogGroupLabel, onItsWay } from '../_data/status';
 
 const ALL = makeBacklog();
 const SERIES_40 = ALL.filter((b) => b.kind === 'series').slice(0, 40);
@@ -44,6 +44,12 @@ const meta: Meta<DataTableProps<BacklogItem>> = {
     onCollapsedGroupsChange: { control: false },
     defaultCollapsedGroups: { control: false },
     formatGrowing: { control: false },
+    rowDetails: { control: false },
+    hasRowDetails: { control: false },
+    openRows: { control: false },
+    onOpenRowsChange: { control: false },
+    defaultOpenRows: { control: false },
+    popinBelow: { control: false },
     onRowPress: { control: false },
     rowHighlight: { control: false },
     empty: { control: false },
@@ -188,6 +194,76 @@ export const PopIn: Story = {
           rowKey={(b) => b.id}
           rowLabel={code}
           selectable
+          {...t}
+        />
+      </div>
+    );
+  },
+};
+
+/** What a row's columns do not hold, under the row: here the state in full and why. */
+const backlogDetails = (b: BacklogItem) => (
+  <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '2px var(--s-3)', margin: 0 }}>
+    <dt style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>state</dt>
+    <dd style={{ margin: 0 }}>{BACKLOG_STATES[b.state].text}</dd>
+    <dt style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--fg-muted)' }}>why</dt>
+    <dd style={{ margin: 0 }}>{backlogDetail(b) || 'nothing more to say'}</dd>
+  </dl>
+);
+
+export const RowDetails: Story = {
+  name: 'a row’s details',
+  render: function RowDetails() {
+    const t = useTable(SERIES_40.slice(0, 8));
+    return (
+      <DataTable<BacklogItem>
+        aria-label="missing episodes"
+        columns={BACKLOG_COLUMNS}
+        rowKey={(b) => b.id}
+        rowLabel={code}
+        selectable
+        rowDetails={backlogDetails}
+        hasRowDetails={(b) => backlogDetail(b) !== ''}
+        defaultOpenRows={[SERIES_40[1].id]}
+        {...t}
+      />
+    );
+  },
+};
+
+export const RowDetailsNarrow: Story = {
+  name: 'a row’s details (narrow)',
+  render: function RowDetailsNarrow() {
+    const t = useTable(SERIES_40.slice(0, 6));
+    return (
+      <div style={{ width: 380 }}>
+        <DataTable<BacklogItem>
+          aria-label="missing episodes"
+          columns={BACKLOG_COLUMNS}
+          rowKey={(b) => b.id}
+          rowLabel={code}
+          selectable
+          rowDetails={backlogDetails}
+          defaultOpenRows={[SERIES_40[0].id]}
+          {...t}
+        />
+      </div>
+    );
+  },
+};
+
+export const PopInEarlier: Story = {
+  name: 'pop-in at the table’s own widths',
+  render: function PopInEarlier() {
+    const t = useTable(SERIES_40.slice(0, 6));
+    return (
+      <div style={{ width: 640 }}>
+        <DataTable<BacklogItem>
+          aria-label="missing episodes"
+          columns={BACKLOG_COLUMNS}
+          rowKey={(b) => b.id}
+          rowLabel={code}
+          popinBelow={{ low: 800 }}
           {...t}
         />
       </div>

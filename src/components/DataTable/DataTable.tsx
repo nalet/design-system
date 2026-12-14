@@ -29,15 +29,22 @@ export interface DataTableColumn<Row> {
   compare?: (a: Row, b: Row) => number;
   /** The direction a first click sorts in. Default ascending; dates usually want descending. */
   firstSortDirection?: SortDirection;
+  /**
+   * `false` takes the column's sort button away. Default: a column sorts when
+   * it has `sortValue` or `compare`, and every column does under `manualSort`.
+   */
+  sortable?: boolean;
   align?: 'left' | 'right' | 'center';
   width?: number | string;
   /**
    * Responsive priority, by the table's own width. High always shows; low
    * pops in under the row's first column at 720px and below, medium at 480px
-   * and below. A popped-in column is not rendered as a column at all.
+   * and below (`popinBelow` moves both). A popped-in column is not rendered
+   * as a column at all, and a row for which its cell renders nothing leaves
+   * it out.
    */
   importance?: 'high' | 'medium' | 'low';
-  /** The label a popped-in value carries. Default: the header, when it is a string. */
+  /** The label a popped-in value carries. Default: the header, when it is a string. An empty one shows the value alone. */
   popinLabel?: string;
   /** The cell names the row (th scope=row). Default: the first column. */
   rowHeader?: boolean;
@@ -46,6 +53,20 @@ export interface DataTableColumn<Row> {
 export interface DataTableGroup<Row> {
   key: string;
   rows: Row[];
+}
+
+/** What was pressed when the selection changed. */
+export interface DataTableSelectionChange {
+  /**
+   * `row`: one row, by its checkbox, a click on it or space. `range`: rows
+   * from the last one toggled to this one, with shift. `all`: every visible
+   * row, by the header's checkbox or ctrl+a.
+   */
+  source: 'row' | 'range' | 'all';
+  /** The visible rows the press ticked or unticked, in the table's order. */
+  keys: string[];
+  /** Whether it ticked them (true) or unticked them. */
+  selected: boolean;
 }
 
 export interface DataTableProps<Row> {
@@ -66,7 +87,12 @@ export interface DataTableProps<Row> {
   /** Adds the checkbox column. Selection is controlled. */
   selectable?: boolean;
   selected?: ReadonlySet<string>;
-  onSelectionChange?: (next: Set<string>) => void;
+  /**
+   * The next set, and what was pressed. The header's checkbox, unticked,
+   * empties the set; `change.keys` are the visible rows it unticked, for a
+   * view that keeps rows a filter hides.
+   */
+  onSelectionChange?: (next: Set<string>, change: DataTableSelectionChange) => void;
   /** Rows that cannot be selected get a disabled checkbox. */
   isRowSelectable?: (row: Row) => boolean;
   /** Names a row for its checkbox: "S04E07" gives "select S04E07", in the page's language. */
@@ -89,6 +115,26 @@ export interface DataTableProps<Row> {
   growingResetKey?: unknown;
   /** How the growing count reads. Default "100 of 2,500", in the page's language. */
   formatGrowing?: (shown: number, total: number) => string;
+
+  /**
+   * More about a row than its columns hold, shown under the row while it is
+   * open, in a row of its own as wide as the table. Adds a column with the
+   * toggle before the first column.
+   */
+  rowDetails?: (row: Row) => React.ReactNode;
+  /** Rows with nothing more to say get no toggle. Default: every row has details. */
+  hasRowDetails?: (row: Row) => boolean;
+  /** Controlled open rows, by `rowKey`; omit to let the table keep them. */
+  openRows?: ReadonlySet<string>;
+  onOpenRowsChange?: (next: Set<string>) => void;
+  defaultOpenRows?: Iterable<string>;
+
+  /**
+   * The table widths (px) at and below which low and medium columns pop in.
+   * Default 720 and 480. A table with many columns moves them earlier
+   * instead of scrolling sideways.
+   */
+  popinBelow?: { low?: number; medium?: number };
 
   /** Enter on a row, or a click outside its controls. Without it a click toggles selection. */
   onRowPress?: (row: Row) => void;
@@ -127,6 +173,8 @@ type Item<Row> =
       posinset: number;
       setsize: number;
       rowIndex: number;
+      /** Its details are shown, in a row of their own right under it. */
+      detailsOpen: boolean;
     };
 
 // natural order ("E2" before "E10"), case-insensitive. one collator: building
@@ -203,26 +251,53 @@ const INTERACTIVE = 'button, a[href], input, label, select, textarea, summary, [
 // controls inside rows that the roving tab stop has not taken over yet. one
 // scan per commit: about 6 ms over 3,000 rendered rows (77,000 nodes).
 const UNMANAGED = ['button', 'a[href]', 'input', 'select', 'textarea', 'summary', '[tabindex]']
-  .map((s) => `tr[data-nc-item] ${s}:not([data-nc-tab])`)
+  .flatMap((s) => [`tr[data-nc-item] ${s}:not([data-nc-tab])`, `tr[data-nc-details] ${s}:not([data-nc-tab])`])
   .join(', ');
+
+/** A row and, while they are open, the row of its details under it. */
+function rowParts(tr: HTMLTableRowElement): Element[] {
+  const next = tr.nextElementSibling;
+  return next && next.hasAttribute('data-nc-details') ? [tr, next] : [tr];
+}
+
+/** The data row an element belongs to: its own, or the one its details hang under. */
+function owningRow(el: HTMLElement): HTMLTableRowElement | null {
+  const tr = el.closest<HTMLTableRowElement>('tr[data-nc-item]');
+  if (tr) return tr;
+  const prev = el.closest('tr[data-nc-details]')?.previousElementSibling;
+  return prev instanceof HTMLTableRowElement && prev.hasAttribute('data-nc-item') ? prev : null;
+}
+
+/** A cell that renders nothing: a moved column leaves it out. */
+function isEmptyNode(node: React.ReactNode): boolean {
+  return node == null || typeof node === 'boolean' || node === '';
+}
 
 function setAttr(el: Element, name: string, value: string) {
   if (el.getAttribute(name) !== value) el.setAttribute(name, value);
 }
 
-/** Put a row (and its own controls) in or out of the tab order. */
+/** Put a row (its own controls, and those in its open details) in or out of the tab order. */
 function setRowTabbable(tr: HTMLTableRowElement, on: boolean) {
   tr.tabIndex = on ? 0 : -1;
-  for (const el of Array.from(tr.querySelectorAll<HTMLElement>('[data-nc-tab]'))) {
-    if (!on) {
-      el.tabIndex = -1;
-      continue;
+  for (const part of rowParts(tr)) {
+    for (const el of Array.from(part.querySelectorAll<HTMLElement>('[data-nc-tab]'))) {
+      if (!on) {
+        el.tabIndex = -1;
+        continue;
+      }
+      const orig = el.getAttribute('data-nc-tab');
+      if (orig) el.setAttribute('tabindex', orig);
+      else el.removeAttribute('tabindex');
     }
-    const orig = el.getAttribute('data-nc-tab');
-    if (orig) el.setAttribute('tabindex', orig);
-    else el.removeAttribute('tabindex');
   }
 }
+
+const Caret = () => (
+  <svg viewBox="0 0 12 12" width="0.75rem" height="0.75rem" fill="none" aria-hidden="true" className="nc-dt__caret">
+    <path d="M4 2.5 L7.5 6 L4 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+  </svg>
+);
 
 const SortGlyph = ({ direction }: { direction?: SortDirection }) => (
   <svg viewBox="0 0 10 12" width="0.625rem" height="0.75rem" fill="none" aria-hidden="true" className="nc-dt__sortglyph">
@@ -248,6 +323,8 @@ interface CellsProps<Row> {
   columns: DataTableColumn<Row>[];
   primaryId: string;
   popins: DataTableColumn<Row>[];
+  /** The start of the ids of the row's own parts. */
+  partId: string;
 }
 
 function popinLabel<Row>(c: DataTableColumn<Row>) {
@@ -256,26 +333,49 @@ function popinLabel<Row>(c: DataTableColumn<Row>) {
 
 // a row's cells, memoised on the row and the columns alone: selecting a row,
 // moving focus, sorting or collapsing a group never re-renders them.
-const RowCells = React.memo(function RowCells<Row>({ row, columns, primaryId, popins }: CellsProps<Row>) {
+const RowCells = React.memo(function RowCells<Row>({ row, columns, primaryId, popins, partId }: CellsProps<Row>) {
   return (
     <>
       {columns.map((c) => {
         const content = c.cell(row);
         const style = { textAlign: c.align ?? 'left' } as const;
         if (c.id === primaryId) {
+          const moved = popins
+            .map((p) => ({ p, value: p.cell(row) }))
+            .filter((m) => !isEmptyNode(m.value));
+          if (!moved.length) {
+            return (
+              <th key={c.id} scope="row" className="nc-dt__cell nc-dt__primary" style={style}>
+                {content}
+              </th>
+            );
+          }
+          // the cell's own content names the row; the moved values describe it.
           return (
-            <th key={c.id} scope="row" className="nc-dt__cell nc-dt__primary" style={style}>
-              {content}
-              {popins.length ? (
-                <div className="nc-dt__popins">
-                  {popins.map((p) => (
+            <th
+              key={c.id}
+              scope="row"
+              className="nc-dt__cell nc-dt__primary"
+              style={style}
+              aria-labelledby={`${partId}-n`}
+              aria-describedby={`${partId}-v`}
+            >
+              <div id={`${partId}-n`} className="nc-dt__primary-own">
+                {content}
+              </div>
+              <div id={`${partId}-v`} className="nc-dt__popins">
+                {moved.map(({ p, value }) => {
+                  const label = popinLabel(p);
+                  return (
                     <div key={p.id} className="nc-dt__popin">
-                      <span className="nc-dt__popin-label">{popinLabel(p)}</span>
-                      <span className="nc-dt__popin-value">{p.cell(row)}</span>
+                      {label ? <span className="nc-dt__popin-label">{label}</span> : null}
+                      {/* a space for a screen reader; between the two parts of a flex row it takes no room. */}
+                      {label ? ' ' : null}
+                      <span className="nc-dt__popin-value">{value}</span>
                     </div>
-                  ))}
-                </div>
-              ) : null}
+                  );
+                })}
+              </div>
             </th>
           );
         }
@@ -299,6 +399,13 @@ interface RowProps<Row> extends CellsProps<Row> {
   grouped: boolean;
   highlight?: State;
   onToggle: (key: string, shift: boolean) => void;
+  /** The table has the details column. */
+  detailsColumn: boolean;
+  hasDetails: boolean;
+  detailsOpen: boolean;
+  /** The toggle's name, whole: "details: S04E07". */
+  detailsLabel: string;
+  onToggleDetails: (key: string) => void;
 }
 
 // one data row. its position (aria-rowindex, -posinset, -setsize) is written
@@ -316,6 +423,12 @@ const DataRow = React.memo(function DataRow<Row>({
   grouped,
   highlight,
   onToggle,
+  partId,
+  detailsColumn,
+  hasDetails,
+  detailsOpen,
+  detailsLabel,
+  onToggleDetails,
 }: RowProps<Row>) {
   return (
     <tr
@@ -328,6 +441,7 @@ const DataRow = React.memo(function DataRow<Row>({
       className={cx(
         'nc-dt__row',
         isSelected && 'nc-dt__row--selected',
+        detailsOpen && 'nc-dt__row--open',
         highlight && `nc-dt__row--hl nc-dt__row--hl-${highlight}`,
       )}
     >
@@ -342,7 +456,23 @@ const DataRow = React.memo(function DataRow<Row>({
           />
         </td>
       ) : null}
-      <RowCells<Row> row={row} columns={columns} primaryId={primaryId} popins={popins} />
+      {detailsColumn ? (
+        <td className="nc-dt__cell nc-dt__toggle">
+          {hasDetails ? (
+            <button
+              type="button"
+              className={cx('nc-dt__disclosure', detailsOpen && 'nc-dt__disclosure--open')}
+              aria-expanded={detailsOpen}
+              aria-controls={detailsOpen ? `${partId}-d` : undefined}
+              aria-label={detailsLabel}
+              onClick={() => onToggleDetails(itemKey)}
+            >
+              <Caret />
+            </button>
+          ) : null}
+        </td>
+      ) : null}
+      <RowCells<Row> row={row} columns={columns} primaryId={primaryId} popins={popins} partId={partId} />
     </tr>
   );
 }) as <Row>(props: RowProps<Row>) => React.ReactElement;
@@ -380,6 +510,12 @@ export function DataTable<Row>({
   growing,
   growingResetKey,
   formatGrowing,
+  rowDetails,
+  hasRowDetails,
+  openRows,
+  onOpenRowsChange,
+  defaultOpenRows,
+  popinBelow,
   onRowPress,
   rowHighlight,
   stickyHeader = true,
@@ -390,6 +526,7 @@ export function DataTable<Row>({
   ...aria
 }: DataTableProps<Row>) {
   const { lang, words } = useLanguage();
+  const baseId = React.useId();
   const tbodyRef = React.useRef<HTMLTableSectionElement>(null);
   const activeKey = React.useRef<string | null>(null);
   const anchorKey = React.useRef<string | null>(null);
@@ -424,6 +561,27 @@ export function DataTable<Row>({
     setCollapsed(next);
   };
 
+  // ---- a row's details ---------------------------------------------------
+  const detailsColumn = !!rowDetails;
+  const [innerOpen, setInnerOpen] = React.useState<ReadonlySet<string>>(() => new Set(defaultOpenRows ?? []));
+  const open = detailsColumn ? (openRows ?? innerOpen) : EMPTY_SET;
+  const hasDetails = React.useCallback(
+    (row: Row) => detailsColumn && (hasRowDetails ? hasRowDetails(row) : true),
+    [detailsColumn, hasRowDetails],
+  );
+  const latestOpen = useLatest({ open, controlled: !!openRows, onOpenRowsChange });
+  const onToggleDetails = React.useCallback(
+    (key: string) => {
+      const { open: now, controlled, onOpenRowsChange: emit } = latestOpen.current;
+      const next = new Set(now);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      if (!controlled) setInnerOpen(next);
+      emit?.(next);
+    },
+    [latestOpen],
+  );
+
   // ---- growing ------------------------------------------------------------
   const pageSize = growing && growing > 0 ? growing : Infinity;
   const [limit, setLimit] = React.useState(pageSize);
@@ -439,15 +597,21 @@ export function DataTable<Row>({
     let shown = 0;
     let available = 0;
     let rowIndex = 2; // aria-rowindex: the header row is 1
+    // a shown row's open details are a row of the grid, right under it.
+    const isOpen = (row: Row, key: string) => open.size > 0 && open.has(key) && hasDetails(row);
     if (!groups) {
       available = sortedRows.length;
       const n = Math.min(sortedRows.length, limit);
+      let detailRows = 0;
       for (let i = 0; i < n; i++) {
         const row = sortedRows[i];
-        items.push({ kind: 'row', key: rowKey(row), row, posinset: i + 1, setsize: available, rowIndex: i + 2 });
+        const key = rowKey(row);
+        const detailsOpen = isOpen(row, key);
+        items.push({ kind: 'row', key, row, posinset: i + 1, setsize: available, rowIndex: i + 2 + detailRows, detailsOpen });
+        if (detailsOpen) detailRows++;
       }
       shown = n;
-      return { items, shown, available, rowCount: available + 1 };
+      return { items, shown, available, rowCount: available + 1 + detailRows };
     }
     groups.forEach((group, gi) => {
       const isCollapsed = collapsed.has(group.key);
@@ -459,14 +623,17 @@ export function DataTable<Row>({
       available += group.rows.length;
       group.rows.forEach((row, ri) => {
         if (shown < limit) {
-          items.push({ kind: 'row', key: rowKey(row), row, posinset: ri + 1, setsize: group.rows.length, rowIndex });
+          const key = rowKey(row);
+          const detailsOpen = isOpen(row, key);
+          items.push({ kind: 'row', key, row, posinset: ri + 1, setsize: group.rows.length, rowIndex, detailsOpen });
           shown++;
+          if (detailsOpen) rowIndex++;
         }
         rowIndex++;
       });
     });
     return { items, shown, available, rowCount: rowIndex - 1 };
-  }, [groups, sortedRows, collapsed, limit, rowKey]);
+  }, [groups, sortedRows, collapsed, limit, rowKey, open, hasDetails]);
 
   const { items } = model;
   const grouped = !!groups;
@@ -490,12 +657,14 @@ export function DataTable<Row>({
     const b = keys.indexOf(toKey);
     if (a < 0 || b < 0) return false;
     const next = new Set(sel);
+    const changed: string[] = [];
     for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
       if (!can(list[i].row)) continue;
+      if (next.has(list[i].key) !== on) changed.push(list[i].key);
       if (on) next.add(list[i].key);
       else next.delete(list[i].key);
     }
-    emit?.(next);
+    emit?.(next, { source: 'range', keys: changed, selected: on });
     return true;
   }, [latest]);
 
@@ -513,20 +682,29 @@ export function DataTable<Row>({
       if (on) next.add(key);
       else next.delete(key);
       anchorKey.current = key;
-      emit?.(next);
+      emit?.(next, { source: 'row', keys: [key], selected: on });
     },
     [latest, setRange],
   );
 
+  // every visible row that can be selected: the header's checkbox and ctrl+a.
+  const selectAllVisible = () => {
+    if (!onSelectionChange) return;
+    const next = new Set(selected);
+    const added: string[] = [];
+    for (const i of visibleSelectable) {
+      if (!next.has(i.key)) added.push(i.key);
+      next.add(i.key);
+    }
+    onSelectionChange(next, { source: 'all', keys: added, selected: true });
+  };
   const toggleAllVisible = () => {
     if (!onSelectionChange) return;
     if (allVisibleSelected) {
-      onSelectionChange(new Set());
+      onSelectionChange(new Set(), { source: 'all', keys: visibleSelectable.map((i) => i.key), selected: false });
       return;
     }
-    const next = new Set(selected);
-    for (const i of visibleSelectable) next.add(i.key);
-    onSelectionChange(next);
+    selectAllVisible();
   };
 
   // ---- roving focus: one row in the tab order; controls of other rows out --
@@ -571,9 +749,14 @@ export function DataTable<Row>({
       const item = items[i++];
       if (!item) break;
       setAttr(tr, 'aria-rowindex', String(item.rowIndex));
-      if (grouped && item.kind === 'row') {
+      if (item.kind !== 'row') continue;
+      if (grouped) {
         setAttr(tr, 'aria-posinset', String(item.posinset));
         setAttr(tr, 'aria-setsize', String(item.setsize));
+      } else if (tr.hasAttribute('aria-posinset')) {
+        // the table was grouped before: a row of a grid has no place in a set.
+        tr.removeAttribute('aria-posinset');
+        tr.removeAttribute('aria-setsize');
       }
     }
   });
@@ -608,7 +791,7 @@ export function DataTable<Row>({
   };
 
   const onFocusIn = (e: React.FocusEvent<HTMLTableSectionElement>) => {
-    const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>('tr[data-nc-item]');
+    const tr = owningRow(e.target as HTMLElement);
     if (!tr || tr === lastActive.current) return;
     // move the tab stop without a re-render.
     if (lastActive.current) setRowTabbable(lastActive.current, false);
@@ -690,11 +873,7 @@ export function DataTable<Row>({
       }
     } else if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey) && selectable) {
       e.preventDefault();
-      if (onSelectionChange) {
-        const next = new Set(selected);
-        for (const i of visibleSelectable) next.add(i.key);
-        onSelectionChange(next);
-      }
+      selectAllVisible();
     }
   };
 
@@ -721,19 +900,23 @@ export function DataTable<Row>({
   // screen). until it is measured, every column shows.
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const width = useElementWidth(wrapRef);
-  const hideLow = width != null && width <= LOW_BELOW;
-  const hideMedium = width != null && width <= MEDIUM_BELOW;
+  const hideLow = width != null && width <= (popinBelow?.low ?? LOW_BELOW);
+  const hideMedium = width != null && width <= (popinBelow?.medium ?? MEDIUM_BELOW);
+  const narrow = width != null && width <= MEDIUM_BELOW;
   const primary = columns.find((c) => c.rowHeader) ?? columns[0];
   const { shownColumns, popins } = React.useMemo(() => {
     const popped = (c: DataTableColumn<Row>) =>
       c !== primary && ((c.importance === 'low' && hideLow) || (c.importance === 'medium' && hideMedium));
     return { shownColumns: columns.filter((c) => !popped(c)), popins: columns.filter(popped) };
   }, [columns, primary, hideLow, hideMedium]);
-  const colCount = shownColumns.length + (selectable ? 1 : 0);
+  const colCount = shownColumns.length + (selectable ? 1 : 0) + (detailsColumn ? 1 : 0);
+  const partId = (key: string) => `${baseId}-${encodeURIComponent(key)}`;
+  const detailsLabel = (row: Row) =>
+    rowLabel ? fill(words.dataTable.rowDetails, { name: rowLabel(row) }) : words.dataTable.unnamedRowDetails;
   const role = grouped ? 'treegrid' : 'grid';
 
   const header = (c: DataTableColumn<Row>) => {
-    const sortable = !!(onSortChange && (c.sortValue || c.compare || manualSort));
+    const sortable = !!(onSortChange && c.sortable !== false && (c.sortValue || c.compare || manualSort));
     const isSorted = sort?.columnId === c.id;
     const nextSort = (): DataTableSort => ({
       columnId: c.id,
@@ -776,7 +959,7 @@ export function DataTable<Row>({
       {...trackFocus}
       className={cx(
         'nc-dt',
-        hideMedium && 'nc-dt--narrow',
+        narrow && 'nc-dt--narrow',
         dense && 'nc-dt--dense',
         stickyHeader && 'nc-dt--sticky',
         loading && 'nc-dt--loading',
@@ -806,6 +989,11 @@ export function DataTable<Row>({
                 />
               </th>
             ) : null}
+            {detailsColumn ? (
+              <th scope="col" className="nc-dt__th nc-dt__toggle">
+                <span className="nc-sr-only">{words.dataTable.details}</span>
+              </th>
+            ) : null}
             {shownColumns.map(header)}
           </tr>
         </thead>
@@ -817,7 +1005,8 @@ export function DataTable<Row>({
           onFocus={onFocusIn}
           onMouseDown={(e) => {
             // shift+click selects a range of rows; keep the browser from selecting text instead.
-            if (e.shiftKey && !(e.target as HTMLElement).closest(INTERACTIVE)) e.preventDefault();
+            const target = e.target as HTMLElement;
+            if (e.shiftKey && !target.closest(INTERACTIVE) && !target.closest('tr[data-nc-details]')) e.preventDefault();
           }}
         >
           {items.length === 0 && empty != null ? (
@@ -860,27 +1049,48 @@ export function DataTable<Row>({
                 </td>
               </tr>
             ) : (
-              <DataRow<Row>
-                key={item.key}
-                row={item.row}
-                itemKey={item.key}
-                columns={shownColumns}
-                primaryId={primary?.id ?? ''}
-                popins={popins}
-                selectable={selectable}
-                isSelected={selected.has(item.key)}
-                canSelect={canSelect(item.row)}
-                selectLabel={
-                  !selectable
-                    ? ''
-                    : rowLabel
-                      ? fill(words.dataTable.selectRow, { name: rowLabel(item.row) })
-                      : words.dataTable.selectUnnamedRow
-                }
-                grouped={grouped}
-                highlight={rowHighlight?.(item.row)}
-                onToggle={onToggle}
-              />
+              <React.Fragment key={item.key}>
+                <DataRow<Row>
+                  row={item.row}
+                  itemKey={item.key}
+                  columns={shownColumns}
+                  primaryId={primary?.id ?? ''}
+                  popins={popins}
+                  partId={partId(item.key)}
+                  detailsColumn={detailsColumn}
+                  hasDetails={hasDetails(item.row)}
+                  detailsOpen={item.detailsOpen}
+                  detailsLabel={detailsColumn ? detailsLabel(item.row) : ''}
+                  onToggleDetails={onToggleDetails}
+                  selectable={selectable}
+                  isSelected={selected.has(item.key)}
+                  canSelect={canSelect(item.row)}
+                  selectLabel={
+                    !selectable
+                      ? ''
+                      : rowLabel
+                        ? fill(words.dataTable.selectRow, { name: rowLabel(item.row) })
+                        : words.dataTable.selectUnnamedRow
+                  }
+                  grouped={grouped}
+                  highlight={rowHighlight?.(item.row)}
+                  onToggle={onToggle}
+                />
+                {item.detailsOpen ? (
+                  <tr data-nc-details="" aria-rowindex={item.rowIndex + 1} className="nc-dt__detailsrow">
+                    <td className="nc-dt__detailscell" colSpan={colCount}>
+                      <div
+                        id={`${partId(item.key)}-d`}
+                        role="group"
+                        aria-label={detailsLabel(item.row)}
+                        className="nc-dt__details"
+                      >
+                        {rowDetails!(item.row)}
+                      </div>
+                    </td>
+                  </tr>
+                ) : null}
+              </React.Fragment>
             ),
           )}
         </tbody>

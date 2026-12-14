@@ -5,6 +5,56 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+The data table gets what a page with a long list of findings had to build
+around it: a row's details under the row, what was pressed when the selection
+changes, columns that do not sort, and its own widths for moving columns
+under the row header.
+
+### added
+
+- **Data table: a row's details** (`rowDetails`, `hasRowDetails`, `openRows`,
+  `onOpenRowsChange`, `defaultOpenRows`). What a row has to say beyond its
+  columns opens under it, in a row of its own as wide as the table. A narrow
+  column before the first column holds the toggle, a button named after the
+  row ("details: S04E07") that says whether the details are open. Opening
+  them changes no column's width, a click inside them neither selects nor
+  presses the row, and their controls go in and out of the tab order with
+  their row. An open row's details count as a row of the grid. New words:
+  `dataTable.details`, `rowDetails`, `unnamedRowDetails`.
+- **Data table: what was pressed** (`onSelectionChange(next, change)`). The
+  second argument says whether it was a row, a range or every visible row,
+  which visible rows the press ticked or unticked, and which of the two. A
+  view that keeps rows a filter hides can now tell the one row on the screen
+  from the header's checkbox. New type: `DataTableSelectionChange`.
+- **Data table: a column that does not sort** (`sortable: false` on a column),
+  also where the rows arrive sorted (`manualSort`), which made every column
+  a sort button.
+- **Data table: its own pop-in widths** (`popinBelow`). A table with many
+  columns moves its low and medium columns under the row header earlier than
+  at 720 and 480. The table still never scrolls sideways.
+
+### changed — visible
+
+- **Data table.** A column moved under the row header is left out of a row
+  that has nothing to say in it, and a moved column with an empty
+  `popinLabel` shows its value alone: no label stands by itself.
+- **Data table.** The header's checkbox stands over the rows' checkboxes: it
+  was centred in its cell, 8 to the right of them.
+
+### changed — for developers
+
+- **Data table.** While a row has moved values, its row header names the row
+  by its own content (`aria-labelledby`) and the moved values describe it
+  (`aria-describedby`); the content is then wrapped in a `div`
+  (`.nc-dt__primary-own`). A wide table's row header is unchanged.
+
+### fixed
+
+- **Data table.** A table that stops being grouped no longer leaves
+  `aria-posinset` and `aria-setsize` on its rows.
+
 ## 0.7.0 — 2026-12-14
 
 One rule marks the current view in every navigation: its bar lies on the edge

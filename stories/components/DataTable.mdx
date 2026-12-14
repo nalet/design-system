@@ -60,6 +60,14 @@ Sorting with `sort` and `onSortChange`, over columns that have a `sortValue`. Th
 
 <Canvas of={DataTableStories.PopIn} />
 
+`popinBelow={{ low: 800 }}` in a frame 640px wide: a table with its own widths moves its low columns earlier than at 720px.
+
+<Canvas of={DataTableStories.PopInEarlier} />
+
+`rowDetails` adds the toggle column and shows what it returns under an open row. `hasRowDetails` leaves the toggle off rows with nothing more to say, and `defaultOpenRows` opens one at the start.
+
+<Canvas of={DataTableStories.RowDetails} />
+
 A table that is `loading`.
 
 <Canvas of={DataTableStories.Loading} />
@@ -102,10 +110,11 @@ Each column is an object with these fields:
 | `sortValue` | `(row) => value`: a string, number, date, boolean or nothing. It makes the column sortable by that value. |
 | `compare` | `(a, b) => number`: the other way to make the column sortable, with a full comparator. It wins over `sortValue`. |
 | `firstSortDirection` | The direction of the first click: `ascending` (default) or `descending`. Dates usually want `descending`. |
+| `sortable` | `false` takes the column's sort button away. Default: a column sorts when it has `sortValue` or `compare`, and every column does under `manualSort`. |
 | `align` | `left` (default), `right` or `center`, for the header and the cells. |
 | `width` | A width for the column, a number of px or a CSS length, set on its header. |
 | `importance` | `high` (the default), `medium` or `low`. See pop-in. |
-| `popinLabel` | The label a popped-in value carries. Default: the header when it is a string, otherwise the `id`. |
+| `popinLabel` | The label a popped-in value carries. Default: the header when it is a string, otherwise the `id`. An empty string shows the value alone. |
 | `rowHeader` | This column's cell names the row (`th scope="row"`). Default: the first column. |
 
 ### sorting
@@ -115,7 +124,7 @@ Each column is an object with these fields:
 - The table sorts `rows` itself.
 - Empty values are `null`, `undefined` and `''`. A `compare` function decides everything itself, empty values included.
 - With `manualSort`, `rows` arrive already sorted, by a server for instance, and the table only shows the state.
-- Today: under `manualSort`, every column's header becomes a sort button, an actions column included. There is no way to leave one out.
+- Under `manualSort`, every column's header becomes a sort button. Give the columns the server can't sort by, an actions column for one, `sortable: false`.
 - `aria-sort` sits only on the sorted column's header, as `ascending` or `descending`. The other headers carry none.
 - `sort` without `onSortChange` is a fixed order: the rows are sorted and `aria-sort` says so, but the header has no button.
 - Today: a fixed order has no glyph in the header either, so the order is not shown on screen.
@@ -124,6 +133,8 @@ Each column is an object with these fields:
 
 - `selectable` adds the checkbox column.
 - Selection is controlled: `selected` is a set of `rowKey` values, and `onSelectionChange` receives the next set. Without `onSelectionChange`, nothing can change it.
+- `onSelectionChange(next, change)` also says what was pressed. `change.source` is `'row'` (a checkbox, a click on the row, `space`), `'range'` (with `shift`) or `'all'` (the header's checkbox, `ctrl+a`); `change.keys` are the visible rows the press ticked or unticked, in the table's order; `change.selected` says which of the two.
+- The header's checkbox, unticked, gives an empty `next`. A view that keeps rows a filter hides applies the change instead: it removes `change.keys` from its own set, and the hidden rows stay.
 - When `isRowSelectable` returns `false`, the row's checkbox is disabled, and the row stays out of every way of selecting.
 - `rowLabel` names each checkbox, so people can tell which row they select: `rowLabel={(r) => r.code}` gives “select S04E07”. Without it, every checkbox is named “select row”.
 - The checkboxes' names are in the page's language: `dataTable.selectAllVisible`, `selectRow` and `selectUnnamedRow` in the words (see [language](?path=/docs/react-language--docs)).
@@ -153,6 +164,20 @@ Each column is an object with these fields:
 
 - `importance` goes by the table's own width, not the window's. A `ResizeObserver` on the frame measures it.
 - Until the table has been measured, and wherever there is no `ResizeObserver`, every column shows.
+- `popinBelow={{ low, medium }}` sets the two widths, 720 and 480 by default. The `nc-dt--narrow` class, with its tighter side padding, stays with 480.
+- A popped-in column whose `cell` returns `null`, `undefined`, a boolean or `''` for a row is left out of that row. Where the cell is a component that renders nothing, CSS hides the pair (`:has`).
+- While a row has popped-in values, its row header carries `aria-labelledby`, its own content, and `aria-describedby`, the values with their labels. Without any, it is a plain `th scope="row"` as before.
+
+### a row's details
+
+- `rowDetails(row)` returns what is shown under an open row. It adds a column with the toggles before the first column, and counts in `aria-colcount`.
+- `hasRowDetails(row)` says which rows have details. The others get an empty cell in the toggle column and never open.
+- The table can keep the open rows itself, with `defaultOpenRows` setting the start. Or you keep them: pass `openRows`, a set of `rowKey` values, with `onOpenRowsChange`. `onOpenRowsChange` fires either way.
+- The toggle is a `button` with `aria-expanded`, named in the page's language after the row: `dataTable.rowDetails`, “details: S04E07”, or `unnamedRowDetails` without a `rowLabel`. The column's header is `dataTable.details`, visually hidden.
+- The details are a `tr` right after their row with one cell across every column, holding a `group` with the toggle's name, which the toggle points to with `aria-controls` while it is open.
+- An open row's details are a row of the grid: they carry `aria-rowindex` and count in `aria-rowcount`. Details of rows beyond the growing limit don't.
+- The details row is no stop for the arrow keys, and a click in it neither selects nor presses its row.
+- The details' block has no width of its own (`width: 0; min-width: 100%`), so nothing in it widens a column.
 
 ### row press and highlight
 
@@ -184,7 +209,7 @@ Each column is an object with these fields:
 ### focus and keys
 
 - One row is in the tab order, so `tab` reaches the table in one stop instead of stopping at every row.
-- The controls inside every other row (buttons, links, inputs, selects, textareas, summaries and anything with a `tabindex`) are taken out of the tab order with `tabindex="-1"`. They get their own back when their row becomes the tab stop.
+- The controls inside every other row (buttons, links, inputs, selects, textareas, summaries and anything with a `tabindex`) are taken out of the tab order with `tabindex="-1"`. They get their own back when their row becomes the tab stop. The controls inside a row's open details go with their row.
 - The focus ring is drawn inside the cells, on `:focus-visible` only, because outlines on table rows are unreliable.
 
 On any focused row, a data row or a group row:
@@ -194,7 +219,7 @@ On any focused row, a data row or a group row:
 | `↓` / `↑` | Moves to the next / previous row, group rows included. Stops at the first and the last. |
 | `home` / `end` | Moves to the first / last row on screen. |
 | `page down` / `page up` | Moves 10 rows down / up. |
-| `tab` | Enters the focused row's own controls, then leaves the table. |
+| `tab` | Enters the focused row's own controls, the toggle of its details and what its open details hold included, then leaves the table. |
 
 On a data row:
 

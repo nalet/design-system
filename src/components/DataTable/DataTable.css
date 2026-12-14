@@ -97,6 +97,12 @@
   vertical-align: middle;
 }
 
+/* the header's checkbox stands over the rows' checkboxes: a header cell
+   centres what it holds unless told otherwise. */
+.nc-dt__th.nc-dt__select {
+  text-align: left;
+}
+
 /* rows */
 .nc-dt__row {
   outline: none;
@@ -307,5 +313,102 @@
   .nc-dt--loading::before {
     animation: none;
     width: 100%;
+  }
+}
+
+/* a column moved under the row header with nothing to say is left out, also
+   where its cell is a component that renders nothing. */
+.nc-dt__popin:has(> .nc-dt__popin-value:empty) {
+  display: none;
+}
+
+/* a row's details: the toggle in a column of its own before the first
+   column, and the details in a row of their own, as wide as the table. */
+.nc-dt__th.nc-dt__toggle,
+.nc-dt__cell.nc-dt__toggle {
+  width: 1.5rem;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* without a selection column before it, the toggle keeps the table's edge. */
+.nc-dt__th.nc-dt__toggle:first-child,
+.nc-dt__cell.nc-dt__toggle:first-child {
+  padding-left: var(--s-2);
+}
+
+.nc-dt__disclosure {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.nc-dt__disclosure:hover,
+.nc-dt__disclosure--open {
+  color: var(--fg);
+}
+
+.nc-dt__disclosure:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.nc-dt__disclosure:not(.nc-dt__disclosure--open) > .nc-dt__caret {
+  transform: none;
+}
+
+/* the row and its details read as one: no rule between them. */
+.nc-dt__row--open > .nc-dt__cell {
+  border-bottom-color: transparent;
+}
+
+.nc-dt__detailscell {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.nc-dt__details {
+  box-sizing: border-box;
+  /* no width of its own: what the details hold never widens a column. */
+  width: 0;
+  min-width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--border-2);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+
+.nc-dt--dense .nc-dt__details {
+  padding: var(--s-2);
+}
+
+@media (pointer: coarse) {
+  .nc-dt__disclosure {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.5rem 0 -0.5rem -0.5rem;
+  }
+  .nc-dt__th.nc-dt__toggle,
+  .nc-dt__cell.nc-dt__toggle {
+    width: 2.25rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .nc-dt__details {
+    border-left-color: CanvasText;
   }
 }

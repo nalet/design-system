@@ -147,6 +147,7 @@ export type {
   DataTableProps,
   DataTableColumn,
   DataTableGroup,
+  DataTableSelectionChange,
   DataTableSort,
   SortDirection,
   SortValue,

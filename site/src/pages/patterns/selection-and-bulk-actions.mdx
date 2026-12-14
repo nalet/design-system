@@ -163,7 +163,7 @@ Today the header checkbox selects every row on the screen, but not the rows past
 - **Filtering keeps it too.** Rows hidden by a filter stay selected, and the toolbar says so: “8 selected · 3 hidden by filters”.
 - **Leaving the view clears it**, and so does a finished bulk action, which says its result in a toast.
 
-Today the data table keeps whatever selection the app gives it; keeping or clearing it is up to the app. Nothing counts the rows a filter hides yet; the toolbar can show that count when the app keeps it. The [worklist](/design-system/patterns/worklist/)'s live example is older than this rule: it unselects a row as soon as a filter hides it.
+The data table keeps whatever selection the app gives it; keeping or clearing it is up to the app. With every change it says what was pressed: one row, a range, or the header's checkbox, and which visible rows that ticked or unticked. A view that keeps hidden rows applies that change to its own selection, so unticking the one row on the screen leaves the hidden rows ticked, and only the header's checkbox clears. Nothing counts the rows a filter hides yet; the toolbar can show that count when the app keeps it. The [worklist](/design-system/patterns/worklist/)'s live example is older than this rule: it unselects a row as soon as a filter hides it.
 
 ## keyboard
 

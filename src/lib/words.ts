@@ -43,6 +43,12 @@ export interface Words {
     selectRow: string;
     /** The same for a table that gives its rows no names. */
     selectUnnamedRow: string;
+    /** The header of the column with the toggles of the rows' details, for a screen reader. */
+    details: string;
+    /** The toggle of a row's details, and the details themselves: "details: {name}". */
+    rowDetails: string;
+    /** The same for a table that gives its rows no names. */
+    unnamedRowDetails: string;
     /** A group row that is given no label of its own, its name and how many rows it holds: "{name} · {n}". */
     group: string;
     /** Under a table that grows: "{shown} of {total}". */
@@ -245,6 +251,9 @@ export const english: Words = {
     selectAllVisible: 'select every visible row',
     selectRow: 'select {name}',
     selectUnnamedRow: 'select row',
+    details: 'details',
+    rowDetails: 'details: {name}',
+    unnamedRowDetails: 'details',
     group: '{name} · {n}',
     shownOfTotal: '{shown} of {total}',
     showMore: { one: 'show {n} more', other: 'show {n} more' },
@@ -383,6 +392,9 @@ export const german: Words = {
     selectAllVisible: 'alle sichtbaren zeilen auswählen',
     selectRow: '{name} auswählen',
     selectUnnamedRow: 'zeile auswählen',
+    details: 'details',
+    rowDetails: 'details: {name}',
+    unnamedRowDetails: 'details',
     group: '{name} · {n}',
     shownOfTotal: '{shown} von {total}',
     showMore: { one: '{n} weitere anzeigen', other: '{n} weitere anzeigen' },

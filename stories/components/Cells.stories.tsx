@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DataTable, DateCell, IdentifierCell, Language, NumberCell, StatusCell, type DateCellProps } from '../../src';
+import { DataTable, type DataTableColumn, DateCell, IdentifierCell, Language, NumberCell, StatusCell, type DateCellProps } from '../../src';
 
 const NOW = new Date('2026-10-17T12:00:00Z');
 
@@ -133,6 +133,70 @@ export const NumbersMovedUnderTheRowHeader: Story = {
         { id: 'missing', header: 'missing', align: 'right', importance: 'low', cell: (r) => <NumberCell value={r.missing} /> },
       ]}
     />
+  ),
+};
+
+interface Year {
+  id: string;
+  year: string;
+  total: number | null;
+  missing: number | null;
+}
+const YEARS: Year[] = [
+  { id: 'a', year: '2024', total: 2500, missing: 0 },
+  { id: 'b', year: '2025', total: 18, missing: 3 },
+  { id: 'c', year: '2026', total: 111, missing: null },
+];
+const YEAR_COLUMNS: DataTableColumn<Year>[] = [
+  { id: 'name', header: 'volume', cell: (r) => <IdentifierCell title={`volume-${r.id}`} /> },
+  { id: 'year', header: 'year', cell: (r) => r.year },
+  { id: 'total', header: 'items', align: 'right', cell: (r) => <NumberCell value={r.total} /> },
+  { id: 'missing', header: 'missing', align: 'right', cell: (r) => <NumberCell value={r.missing} /> },
+];
+
+/** A number takes the text style of its cell: a plain year and the counts beside it are one family, one size and one colour. Only the dash is dim. */
+export const NumbersBesideText: Story = {
+  name: 'numbers beside text',
+  parameters: { layout: 'padded' },
+  render: () => (
+    <DataTable<Year> aria-label="years" stickyHeader={false} rows={YEARS} rowKey={(r) => r.id} columns={YEAR_COLUMNS} />
+  ),
+};
+
+/** The same in the dense table. */
+export const NumbersBesideTextDense: Story = {
+  name: 'numbers beside text, dense',
+  parameters: { layout: 'padded' },
+  render: () => (
+    <DataTable<Year> aria-label="years" dense stickyHeader={false} rows={YEARS} rowKey={(r) => r.id} columns={YEAR_COLUMNS} />
+  ),
+};
+
+/** In a table 480px wide or less, a year and the counts move under the row header together: a plain value and a number stand in one style. */
+export const NumbersBesideTextMoved: Story = {
+  name: 'numbers beside text, moved under the row header',
+  parameters: { layout: 'padded' },
+  render: () => (
+    <DataTable<Year>
+      aria-label="years"
+      stickyHeader={false}
+      rows={YEARS}
+      rowKey={(r) => r.id}
+      columns={YEAR_COLUMNS.map((c, i) => (i === 0 ? c : { ...c, importance: 'low' as const }))}
+    />
+  ),
+};
+
+/** Figures of one width: 111 and 000 take the same room in the cell's font. */
+export const NumbersEqualWidth: Story = {
+  name: 'numbers of equal width',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--s-2)', width: 120 }}>
+      <NumberCell value={111} />
+      <NumberCell value={0} />
+      <NumberCell value={1000} />
+      <NumberCell value={999} />
+    </div>
   ),
 };
 

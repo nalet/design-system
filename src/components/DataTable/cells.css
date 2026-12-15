@@ -47,13 +47,11 @@
   color: var(--fg-dim);
 }
 
-/* a number sits at the end of its cell, in figures of one width. the column's
+/* a number sits at the end of its cell, in figures of one width. it takes the
+   family, size and colour of the cell it stands in, as text does. the column's
    own `align: 'right'` puts the header over it. */
 .nc-cell-number {
   display: block;
-  font-family: var(--ff-mono);
-  font-size: 0.75rem;
-  color: var(--fg-2);
   text-align: end;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

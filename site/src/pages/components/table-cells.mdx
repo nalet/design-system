@@ -236,8 +236,8 @@ Today:
 | Date | Date | A `<time>` with the ISO `datetime`, in `--fg-2`, lowercased with `text-transform`. Its `title` holds the full weekday, date and time (`dateStyle: 'full'`, `timeStyle: 'short'`). |
 | Date | How long ago | `relative` (default `true`), in `--fg-dim`, lowercased with `text-transform`. The short form is `aria-hidden`; the long form is visually hidden. |
 | Date | Empty | `emptyText`, by default an em dash (—), `aria-hidden`, in `--fg-dim`, and a visually hidden “no date”, in the page's language. |
-| Number (`NumberCell`) | Number | `value`, written with the page's language's number format. JetBrains Mono 12px, `--fg-2`, `font-variant-numeric: tabular-nums`, `display: block`, `text-align: end`, on one line. No unit, sign or colour. |
-| Number | Empty | `null`, `undefined` or `NaN`: an em dash (—), `aria-hidden`, in `--fg-dim`, and a visually hidden “no value”, in the page's language (`facts.noValue`). Zero is not empty: it shows 0. |
+| Number (`NumberCell`) | Number | `value`, written with the page's language's number format. Takes the text style of the cell it stands in: family, size and colour. `font-variant-numeric: tabular-nums`, `display: block`, `text-align: end`, on one line. No unit, sign or colour of its own. |
+| Number | Empty | `null`, `undefined` or `NaN`: an em dash (—), `aria-hidden`, in `--fg-dim` (the one part with a colour of its own), and a visually hidden “no value”, in the page's language (`facts.noValue`). Zero is not empty: it shows 0. |
 | Identifier (`IdentifierCell`) | Wrapper | An `inline-flex` column with 2px between its lines, `min-width: 0`. |
 | Identifier | Title | `title`, any node, a link included. JetBrains Mono 13px, `--fg`. |
 | Identifier | Text | `text`. Inter 12px, `--fg-muted`, on one line (`white-space: nowrap`), with `text-overflow: ellipsis` and no tooltip. |

@@ -39,6 +39,18 @@ attached to its GitHub release.
 
 ### changed — visible
 
+- **Number cell: it takes the text style of the cell it stands in** (#40).
+  `NumberCell` set its own family (monospace), size (`0.75rem`) and colour
+  (`--fg-2`), so a count stood smaller than the text beside it, in another
+  family, and a page that replaced its own number by the cell saw its numbers
+  change. The three declarations are gone: a number takes the family, size
+  and colour of its cell, in a table, a dense table and a value moved under the
+  row header. It keeps tabular figures, the end of its cell and one line. The
+  dash for no value stays dim. A `className` of the page still wins. Measured:
+  a year and two count columns are the same family, size and colour; digits stay
+  equal in width (`000`, `111`, `999`). A page that wants the old look sets it on
+  its own class. New stories, "numbers beside text" (also dense, and moved) and
+  "numbers of equal width".
 - **Table: a plain link in a cell takes the system's link look** (#38). An
   anchor in a cell of the plain table (`Table`, or `nc-table__td`) that carries no
   class that starts with `nc-` was drawn in the browser's own blue and purple; it

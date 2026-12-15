@@ -50,6 +50,18 @@ describe('NumberCell', () => {
     expect(body).toMatch(/text-align:\s*end/);
   });
 
+  it('takes the cell’s family, size and colour: the number rule sets none of them', () => {
+    const body = /\.nc-cell-number\s*\{([^}]*)\}/.exec(cellsCss)?.[1] ?? '';
+    expect(body).not.toMatch(/font-family|font-size|color/);
+    expect(body).toMatch(/display:\s*block/);
+    expect(body).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it('keeps the dash dim', () => {
+    const body = /\.nc-cell-number--empty\s*\{([^}]*)\}/.exec(cellsCss)?.[1] ?? '';
+    expect(body).toMatch(/color:\s*var\(--fg-dim\)/);
+  });
+
   it('has no axe violations, with a number and without', async () => {
     const { container } = render(
       <div>

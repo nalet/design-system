@@ -8,7 +8,7 @@ import { Kbd, ProgressBar } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, States, Stopping, Waiting, Live, Failed, OnTouch, OnTv } from '@site/examples/progress-bar';
+import { Playground, States, Stopping, Waiting, Live, Failed, InATable, OnTouch, OnTv } from '@site/examples/progress-bar';
 
 # progress bar
 
@@ -71,6 +71,18 @@ When the work stalls, the line under the bar says so before the percentage, with
 <Example label="a copy that waits, and says what for" column>
   <Waiting />
 </Example>
+
+### where the state is already named
+
+A row in a table often has a status column, and a page may have a heading that says what state the work is in. The state is then said once, there. In such a place the bar can leave its own words out: the percentage is its only text, seen and read out, whether the work runs, is paused or has failed. The colour still follows the work, so a glance down the column shows blue, grey and red.
+
+Use this form where the row or the page already names the state. Leave it out where the bar is the only place that says it: a bar on its own, in a panel, still says that it is paused, and where it failed, what happened and what to do next. In the quiet form a failure has no sentence and no “try again”, so the row or the page has to carry both.
+
+<Example label="three jobs in a table: the status column names the state, the bar shows the percentage" column>
+  <InATable />
+</Example>
+
+The bar keeps a least width of 48px, so its filled part can be read in a narrow cell, also where the cell has moved under its row.
 
 ### from start to end
 
@@ -181,6 +193,8 @@ Today:
 | Failed | The error glyph, 12px in `--state-error`, 6px before `message`: Inter 13px, line height 1.5, `--fg`. Without `message`: `stopped at {percent}`. |
 | Try again | Shown for `onRetry` while failed, after the message, under it when there is no room. A framed small button: `--surface`, a 1px `--border-2` frame, `--fg`, 28px high, padding 0 12px; on hover `--surface-2` and a `--cloud-blue` frame. |
 | Done | The success glyph, 12px in `--state-success`, and `message` in JetBrains Mono 12px, lowercase, `--fg`. |
+| Quiet | `quiet`. Running, paused and failed draw the percentage alone, JetBrains Mono 12px, `--fg`, and `aria-valuetext` is the percentage alone. No state word, glyph, amount, `message` or “try again”; `valueText` is not used. The bar's colour follows `state` as before. |
+| Least width | The box is at least 48px (`--s-7`) wide, with or without `quiet`. It changes nothing at wider places. |
 | Focus | The buttons: the 2px `--focus-ring` outline, 1px outside, on keyboard focus only. |
 
 | screen | in code | what changes |

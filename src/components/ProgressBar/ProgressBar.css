@@ -8,7 +8,9 @@
   gap: var(--s-2);
   box-sizing: border-box;
   width: 100%;
-  min-width: 0;
+  /* the least width at which the fill can still be read, also in a narrow cell:
+     48px (--s-7) leaves 12px per quarter of the track, and holds "100%" under it */
+  min-width: var(--s-7);
 }
 
 .nc-progress--paused {

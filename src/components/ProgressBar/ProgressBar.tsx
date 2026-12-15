@@ -39,6 +39,14 @@ export interface ProgressBarProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onRetry?: () => void;
   /** Draws the bar as failed where no `state` is given. A field's `error` sets it. */
   invalid?: boolean;
+  /**
+   * For a place that already names the state, a table row with a status
+   * column or a page whose heading says it. The bar's only text is the
+   * percentage, shown and spoken, in every state: no "paused", no "stopped
+   * at", no `valueText`, `amount` or `message`. The colour still follows the
+   * state. Name the bar with `aria-label` where the place has no first line.
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -63,6 +71,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
     onResume,
     onRetry,
     invalid,
+    quiet,
     className,
     id,
     'aria-label': ariaLabel,
@@ -91,14 +100,18 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
   // (a bar that failed draws no such line and speaks its own sentence.)
   // an empty or blank `valueText` counts as not given: a paused bar then still says "paused".
   const given = valueText != null && valueText.trim() !== '' ? valueText : null;
-  const stateWord = given ?? (shown === 'paused' ? w.paused : null);
+  // a quiet bar names no state and gives no amount: its one text is the percentage.
+  const stateWord = quiet ? null : given ?? (shown === 'paused' ? w.paused : null);
   const stopped = fill(w.failed, { percent });
-  const spoken =
-    shown === 'failed'
+  const spoken = quiet
+    ? percent
+    : shown === 'failed'
       ? stopped
       : [stateWord, percent, amount].filter((part) => part != null && part !== '').join(', ');
 
   const moving = shown === 'running' || shown === 'paused';
+  // a quiet bar draws its percentage also where it failed
+  const valued = moving || (quiet && shown === 'failed');
   const stops = moving && (onCancel || (shown === 'running' ? onPause : onResume));
   const named = ariaLabel == null && ariaLabelledby == null && label != null;
 
@@ -150,22 +163,22 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
       ) : null}
 
       <div className="nc-progress__foot">
-        {moving ? (
+        {valued ? (
           // the bar says these words itself, so a screen reader meets them once
           <span className="nc-progress__value" aria-hidden="true">
-            {shown === 'paused' ? (
+            {shown === 'paused' && !quiet ? (
               <span className="nc-progress__icon">
                 <StateGlyph state="neutral" />
               </span>
             ) : null}
             {stateWord != null && stateWord !== '' ? <span className="nc-progress__words">{stateWord}</span> : null}
             <span className="nc-progress__words nc-progress__percent">{percent}</span>
-            {amount != null && amount !== '' ? <span className="nc-progress__words nc-progress__amount">{amount}</span> : null}
+            {!quiet && amount != null && amount !== '' ? <span className="nc-progress__words nc-progress__amount">{amount}</span> : null}
           </span>
         ) : null}
         {/* the end: on the page from the start and empty until the work ends, so that its text is said once, when it comes */}
         <div className="nc-progress__end" role="status">
-          {shown === 'failed' ? (
+          {shown === 'failed' && !quiet ? (
             <>
               <span className="nc-progress__icon" aria-hidden="true">
                 <StateGlyph state="error" />
@@ -182,7 +195,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
             </>
           ) : null}
         </div>
-        {shown === 'failed' && onRetry ? (
+        {shown === 'failed' && onRetry && !quiet ? (
           <button type="button" className="nc-progress__action nc-progress__action--framed" onClick={onRetry}>
             {w.tryAgain}
           </button>

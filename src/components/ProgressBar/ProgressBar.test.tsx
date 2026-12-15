@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProgressBar, type ProgressState } from './ProgressBar';
+import css from './ProgressBar.css?raw';
 import { Field } from '../Field/Field';
 import { Language } from '../../lib/language';
 import { expectNoAxeViolations } from '../../test/axe';
@@ -118,6 +119,66 @@ describe('ProgressBar', () => {
     expect(screen.queryByRole('button', { name: 'cancel' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  describe('quiet: the percentage is the only text, in every state', () => {
+    const noted = {
+      ...copy,
+      valueText: 'Waiting for the disk',
+      message: 'Couldn’t finish: the disk is full.',
+      onRetry: () => undefined,
+    };
+
+    it.each([
+      ['running', '62%'],
+      ['paused', '62%'],
+      ['failed', '62%'],
+    ] as [ProgressState, string][])('%s: shows and speaks the percentage and nothing else', (state, text) => {
+      const { container } = render(<ProgressBar {...noted} state={state} quiet />);
+      expect(container.firstElementChild).toHaveAttribute('data-state', state);
+      expect(container.firstElementChild).toHaveClass(`nc-progress--${state}`);
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', text);
+      expect(valuesOf(container)).toEqual([text]);
+      expect(wordsOf(container)).toHaveAttribute('aria-hidden', 'true');
+      // no state word, no amount, no sentence, no glyph, no way forward
+      expect(container).not.toHaveTextContent(/paused|stopped|waiting|1\.4 of 2\.2|disk is full/i);
+      expect(container.querySelector('.nc-progress__icon')).toBeNull();
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      expect(fillOf(container).style.width).toBe('62%');
+    });
+
+    it('does not change the bar’s name or its value', () => {
+      render(<ProgressBar {...copy} state="failed" quiet />);
+      const bar = screen.getByRole('progressbar', { name: 'Copying 3 files' });
+      expect(bar).toHaveAttribute('value', '1364');
+    });
+
+    it('without it, the same three states keep their words', () => {
+      const { container, rerender } = render(<ProgressBar {...copy} />);
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '62%, 1.4 of 2.2 GB');
+      expect(valuesOf(container)).toEqual(['62%', '1.4 of 2.2 GB']);
+      rerender(<ProgressBar {...copy} state="paused" />);
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'paused, 62%, 1.4 of 2.2 GB');
+      expect(valuesOf(container)).toEqual(['paused', '62%', '1.4 of 2.2 GB']);
+      rerender(<ProgressBar {...copy} state="failed" quiet={false} />);
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'stopped at 62%');
+      expect(screen.getByRole('status')).toHaveTextContent(/^stopped at 62%$/);
+      expect(wordsOf(container)).toBeNull();
+    });
+
+    it('has no axe violations in the three states', async () => {
+      for (const state of ['running', 'paused', 'failed'] as ProgressState[]) {
+        const { container, unmount } = render(<ProgressBar {...copy} state={state} quiet />);
+        await expectNoAxeViolations(container);
+        unmount();
+      }
+    });
+  });
+
+  it('keeps a least width of 48px (--s-7), so the fill can be read in a narrow cell', () => {
+    const rule = /\.nc-progress\s*\{[^}]*\}/.exec(css)![0];
+    expect(rule).toMatch(/min-width:\s*var\(--s-7\)/);
   });
 
   it('done: the bar goes, and the result takes its place', () => {

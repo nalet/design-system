@@ -23,6 +23,10 @@ When to use a progress bar, its four states, what goes in its words and when it 
 
 <Canvas of={ProgressBarStories.Waiting} />
 
+`quiet` is for a place that already names the state, such as a table row with a status column. The bar's only text is then the percentage, shown and spoken, in every state; `valueText`, `amount`, `message` and `onRetry` are not drawn. The colour still follows `state`. Name the bar with `aria-label`.
+
+<Canvas of={ProgressBarStories.InATable} />
+
 This copy holds its own state. It starts paused; `onResume`, `onPause` and `onCancel` change the state, and at the end the story sets `state="done"`.
 
 <Canvas of={ProgressBarStories.Live} />
@@ -47,6 +51,8 @@ Inside `data-nc-screen="tv"`, the first line is 14px and the buttons are large.
 - `value` is clamped to 0…`max`. The percentage is rounded, and stays at 99 until `value` reaches `max`.
 - Under the bar, each value is an element of its own: the state's word where there is one (`paused`, or `valueText`), the percentage (`.nc-progress__percent`), and `amount` at the line's end (`.nc-progress__amount`). They are set in lowercase by CSS and are `aria-hidden`: the `<progress>` carries them in `aria-valuetext` as a list with commas, the amount as you wrote it, “62%, 1.4 of 2.2 GB”.
 - `valueText` is the state in the work's own words while the state is `running` or `paused`, in place of “paused”: “waiting for the other disk”. The bar still writes the percentage after it, under the bar and in `aria-valuetext`.
+- With `quiet`, `aria-valuetext` is the percentage alone (“62%”) in all three states, and so is the visible text. The bar draws no state word, no neutral glyph, no amount and no sentence under a failure, and the `role="status"` element stays empty. `label`, `onPause`, `onResume` and `onCancel` still work; a table cell usually sets none of them.
+- The root is at least 48px wide (`--s-7`), also in a cell that has moved under its row, so the filled part can still be read.
 - The bar has no state for work of unknown size: `value` is required. Until the total is known, render a [spinner](?path=/docs/components-feedback-status-spinner--docs).
 - `state="paused"` draws the bar in `--state-neutral`, `failed` in `--state-error`. In both, the `<progress>` keeps its value.
 - `state="done"` removes the `<progress>`; `message` shows with the success glyph.

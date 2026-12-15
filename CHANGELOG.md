@@ -5,6 +5,24 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### added
+
+- **Progress bar: a form for a place that names the state** (`quiet`, #27). In
+  a table row with a status column, or on a page whose heading says it, the
+  state is said once, there. With `quiet` the bar's only text is the
+  percentage, shown and spoken (`aria-valuetext`), whether the work runs, is
+  paused or has failed: no "paused", no "stopped at n%", and no `valueText`,
+  `amount`, `message` or "try again". The colour still follows the state.
+  Without it nothing changes.
+
+### changed — visible
+
+- **Progress bar: a least width.** The bar is at least 48px wide (`--s-7`),
+  also in a cell that has moved under its row, where it could shrink to about
+  20px. At any wider place it looks as before.
+
 ## 0.8.0 — 2026-12-15
 
 A screen that shows data shows facts, and a fact is a name and its value,

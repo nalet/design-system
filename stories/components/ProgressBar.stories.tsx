@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
-import { Button, ProgressBar, type ProgressBarProps, type ProgressState } from '../../src';
+import { Button, ProgressBar, Status, Table, type ProgressBarProps, type ProgressState } from '../../src';
 
 // one copy of 3 files, 2,200 MB in all. 1,364 MB of it is 62%, and 1.4 GB to one place.
 const TOTAL = 2200;
@@ -30,6 +30,7 @@ const meta: Meta<ProgressBarProps> = {
     onResume: { control: false },
     onRetry: { control: false },
     invalid: { control: false },
+    quiet: { control: 'boolean' },
   },
   decorators: [
     (Story) => (
@@ -178,6 +179,45 @@ export const Failed: Story = {
       />
     );
   },
+};
+
+interface JobRow {
+  name: string;
+  state: 'information' | 'neutral' | 'error';
+  status: string;
+  progress: ProgressState;
+  value: number;
+}
+
+const jobRows: JobRow[] = [
+  { name: 'nightly copy', state: 'information', status: 'running', progress: 'running', value: 62 },
+  { name: 'weekly export', state: 'neutral', status: 'paused', progress: 'paused', value: 40 },
+  { name: 'csv import', state: 'error', status: 'failed', progress: 'failed', value: 85 },
+];
+
+/**
+ * A row that already names its state in a status column. `quiet` leaves the bar
+ * with the percentage alone, in every state; the colour still follows the state.
+ */
+export const InATable: Story = {
+  name: 'in a table, beside a status',
+  render: () => (
+    <Table<JobRow>
+      aria-label="jobs"
+      rowKey={(job) => job.name}
+      rows={jobRows}
+      columns={[
+        { key: 'name', header: 'job' },
+        { key: 'status', header: 'status', render: (job) => <Status state={job.state} text={job.status} /> },
+        {
+          key: 'value',
+          header: 'progress',
+          width: '12rem',
+          render: (job) => <ProgressBar quiet aria-label={job.name} value={job.value} state={job.progress} />,
+        },
+      ]}
+    />
+  ),
 };
 
 export const OnTouch: Story = {

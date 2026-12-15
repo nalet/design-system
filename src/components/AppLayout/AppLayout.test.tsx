@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AppLayout, type AppLayoutProps } from './AppLayout';
 import type { SideNavGroup, SideNavView } from '../SideNav/SideNav';
 import { KeepCase } from '../../lib/KeepCase';
+import { SkipLink } from '../../lib/SkipLink';
 import { Language } from '../../lib/language';
 import type { NavigateHandler } from '../../lib/navigation';
 import { expectNoAxeViolations } from '../../test/axe';
@@ -1014,5 +1015,32 @@ describe('AppLayout: skip to content', () => {
       </Language>,
     );
     expect(screen.getByRole('link', { name: 'zum inhalt springen' })).toBeInTheDocument();
+  });
+});
+
+describe('AppLayout: skip to content, with a skip link of the page’s own', () => {
+  it('has exactly one of its own, drawn by the skip link component', () => {
+    app({}, 1200);
+    expect(document.querySelectorAll('.nc-applayout__skip')).toHaveLength(1);
+    expect(document.querySelectorAll('.nc-skiplink')).toHaveLength(1);
+    expect(skip()).toHaveClass('nc-skiplink', 'nc-applayout__skip');
+  });
+
+  it('keeps its own when the page places one in the content: two links, each to its own target', async () => {
+    const user = userEvent.setup();
+    layoutWidth = 1200;
+    render(
+      <AppLayout app="downloads" groups={GROUPS} current="/needs-attention">
+        <SkipLink to="results">skip to results</SkipLink>
+        <button>refresh</button>
+        <div id="results">results</div>
+      </AppLayout>,
+    );
+    expect(document.querySelectorAll('.nc-applayout__skip')).toHaveLength(1);
+    expect(document.querySelectorAll('.nc-skiplink')).toHaveLength(2);
+    await user.tab();
+    expect(skip()).toHaveFocus();
+    await user.click(screen.getByRole('link', { name: 'skip to results' }));
+    expect(document.getElementById('results')).toHaveFocus();
   });
 });

@@ -1,0 +1,79 @@
+---
+layout: ../../layouts/Doc.astro
+title: skip link
+description: A skip link is a link a page places before a long run of controls, to go straight to the content that follows. It is seen only while it has the focus, and it is not drawn while its target is not on the page.
+component: skip-link
+---
+import { Kbd } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import Term from '@site/components/Term.astro';
+import { Example } from '@site/blocks';
+import { AboveATable, WithoutTarget } from '@site/examples/skip-link';
+
+# skip link
+
+A person who uses the keyboard reaches every control by pressing <Kbd>tab</Kbd>, one <Term id="tab-stop">tab stop</Term> after the other. A skip link is the first stop in front of a long run of them. It leads past the run, to the content the person came for.
+
+<Example label="a page with a filter bar and a toolbar above a table, live: press tab once, then enter" flush>
+  <AboveATable client:load />
+</Example>
+
+## when to use
+
+- A page has a long run of controls before its main content, such as filters, a toolbar, or facts above a table. If a person must press <Kbd>tab</Kbd> many times to reach the content, the page needs one.
+- Place it just before the run, and point it at the element that holds the content the run leads to.
+- A page has at most one of its own. A second run is rarely a reason for a second link: shorten the run, or point the one link at the content that matters most.
+
+## when to use something else
+
+- **To get past the navigation of the frame.** The <C slug="app-layout" /> and the <C slug="top-bar" /> draw their own skip link, “skip to content”. Do not add another one for the same target.
+- **To move within the page by what it says.** Use headings, which a <Term id="screen-reader">screen reader</Term> lists and jumps by.
+- **To open another page.** A link in the text, or a button, says where it leads and what it does. A skip link only moves the focus.
+
+## anatomy
+
+1. **Link.** One line of lowercase <Term id="monospace">monospace</Term> in a small frame on the canvas, with the usual focus outline. It is out of sight until it has the focus. Then it lies over the start corner of the place it sits in, and moves nothing.
+2. **Target.** The element the focus moves to. It is not part of the link: the page draws it and gives it an id.
+
+## behaviour
+
+- The link is out of sight until it has the focus, which it gets with <Kbd>tab</Kbd>. The next <Kbd>tab</Kbd> leaves it again.
+- <Kbd>enter</Kbd>, or a click, moves the focus to the target. The next <Kbd>tab</Kbd> goes on from the target, to the first control after it.
+- A target that takes no focus by itself, such as a plain container, takes it from the link, and stays out of the tab order. The page's address stays as it is.
+- The link is not drawn while its target is not on the page, so a person never meets a link that leads nowhere. It appears when the target does, and goes when the target goes.
+
+<Example label="no element has the id the link leads to: no link is drawn">
+  <WithoutTarget client:only="react" />
+</Example>
+
+The keyboard map is on the skip link's [React page](/design-system/react/?path=/docs/components-navigation-skip-link--docs).
+
+## accessibility
+
+- The link is a real link, the first <Term id="tab-stop">tab stop</Term> in front of the run it skips, so a person who uses a screen reader or a switch meets it where it helps.
+- It is hidden by clipping, not by removing it, so it keeps its place in the tab order and is announced as a link.
+- The focus outline is the same as on every control, and it stays visible in forced colours.
+
+## content
+
+- The text is lowercase and short: “skip to” and the name of the target, such as “skip to results” or “skip to table”.
+- The name is the one the page uses for the target, in the reader's language.
+- No sentences, and no punctuation.
+
+## related
+
+- <C slug="app-layout">App layout</C>: the frame draws its own skip link, which uses this one.
+- <C slug="top-bar">Top bar</C>: the same link, in front of the bar, for a page's content.
+- <C slug="filter-bar">Filter bar</C> and <C slug="toolbar">toolbar</C>: the usual runs of controls a page's own link skips.
+
+## specs
+
+| part | in code | spec |
+| --- | --- | --- |
+| Link | `SkipLink`, with the id of the target, or a ref to it | An `<a>` with `href="#id"`. Out of sight until it has the focus: clipped to 1px, no frame. With the focus: at the start corner of its place, 8px in (`--s-2`), `--bg-2`, a 1px `--border-2` frame, JetBrains Mono 13px, lowercase, at least 32px high (48 on a touch screen), 2px `--focus-ring` outline. |
+| Text | children | Given by the page, “skip to” and the target's name. Without text the link says “skip to content”, in the page's language. |
+| Target | `to`: an id, or a ref | With an id, the link is drawn only while an element with that id is on the page. A ref names an element its owner always draws, so the link is always drawn. |
+
+- **Keyboard:** <Kbd>enter</Kbd> and a click move the focus to the target. An element that takes no focus by itself gets `tabindex="-1"` from then on.
+- **Watching the target:** with an id, one `MutationObserver` on the document, no timer. It wakes when nodes are added or removed anywhere, or an id changes, and then does one lookup by id. It is let go when the link goes away.
+- **Right to left:** the corner follows the page's direction.

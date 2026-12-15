@@ -9,6 +9,16 @@ attached to its GitHub release.
 
 ### added
 
+- **Skip link: a component a page can place before its own long run of
+  controls** (`SkipLink`, #28). A page with a filter bar and a toolbar above its
+  table can offer a second way past them, in the layout's look: seen only while
+  it has the focus, with the same tokens, size and focus ring. `to` is the id of
+  the target, or a ref; the children are its text. Enter or a click moves the
+  focus to the target and the next Tab goes on from there. With an id, the link
+  is not drawn while no element has it, and appears when one does (one
+  `MutationObserver`, no timer). The layout's own link and the top bar's
+  `skipTo` use the component; their output is unchanged. New guidance page and
+  React page.
 - **Progress bar: a form for a place that names the state** (`quiet`, #27). In
   a table row with a status column, or on a page whose heading says it, the
   state is said once, there. With `quiet` the bar's only text is the

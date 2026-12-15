@@ -7,7 +7,11 @@ import './a11y.css';
 export type SkipTarget = React.RefObject<HTMLElement | null> | string;
 
 export interface SkipLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
-  /** The element the focus moves to: a ref to it, or its id. */
+  /**
+   * The element the focus moves to: its id, or a ref to it. With an id the link
+   * is drawn only while an element with that id is on the page; a ref names an
+   * element its owner always draws, so the link is always drawn.
+   */
   to: SkipTarget;
 }
 
@@ -15,14 +19,46 @@ function find(to: SkipTarget): HTMLElement | null {
   return typeof to === 'string' ? document.getElementById(to) : to.current;
 }
 
+const useBeforePaint = typeof document === 'undefined' ? React.useEffect : React.useLayoutEffect;
+
 /**
- * SkipLink — "skip to content": the first tab stop of a frame, seen only
- * while it has the focus. A press moves the focus past the frame's
- * navigation, to the content. The frames draw it themselves (TopBar,
- * AppLayout); it is not a component of its own.
+ * Whether the element with this id is on the page, kept up to date. One
+ * MutationObserver on the document, no timer: it wakes when nodes are added or
+ * removed anywhere, or an id changes, and each wake is one `getElementById`.
+ * A state that stays the same renders nothing. A ref is not watched.
+ */
+function useTargetOnPage(to: SkipTarget): boolean {
+  const id = typeof to === 'string' ? to : null;
+  // true at first: a page drawn on a server has the link, which then works before its script
+  // has run; the check below takes it away before the first paint where the target is absent.
+  const [onPage, setOnPage] = React.useState(true);
+  useBeforePaint(() => {
+    if (id === null) return;
+    const check = () => setOnPage(document.getElementById(id) !== null);
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['id'],
+    });
+    return () => observer.disconnect();
+  }, [id]);
+  return id === null || onPage;
+}
+
+/**
+ * SkipLink — "skip to …": a tab stop seen only while it has the focus. A press
+ * moves the focus to its target, so the next Tab goes on from there. The frames
+ * draw their own (TopBar, AppLayout); a page with a long run of controls before
+ * its main content places one of its own.
  */
 export function SkipLink({ to, className, onClick, children, ...rest }: SkipLinkProps) {
   const { words } = useLanguage();
+  const onPage = useTargetOnPage(to);
+  // no dead link: with no target there is nothing to skip to.
+  if (!onPage) return null;
   return (
     <a
       {...rest}

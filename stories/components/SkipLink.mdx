@@ -1,0 +1,41 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as SkipLinkStories from './SkipLink.stories';
+
+<Meta of={SkipLinkStories} />
+
+# skip link
+
+When a page needs one, what its text says and why it is not drawn without its target is on the guidelines site: **[skip link guidance →](https://nalet.github.io/design-system/components/skip-link/)**
+
+<Canvas of={SkipLinkStories.Playground} />
+
+## examples
+
+A page with a filter bar and a toolbar above a table, and a link of its own to the table. Press `tab` once to see it, then `enter`.
+
+<Canvas of={SkipLinkStories.AboveATable} />
+
+A link whose target is not on the page is not drawn.
+
+<Canvas of={SkipLinkStories.WithoutTarget} />
+
+## implementation notes
+
+- It renders an `a` with the class `nc-skiplink` and `href="#<id>"`, so with an id it is also a plain address on a page whose script has not run yet.
+- `to` is the id of the target, or a ref to it. `children` is the text; without it the link says “skip to content”, in the page's language.
+- With an id, the link is drawn only while an element with that id is on the page. It is watched by one `MutationObserver` on the document (nodes added or removed, or an `id` changed), with no timer. Each wake is one `getElementById`; the observer is let go when the link unmounts. A ref is not watched: it names an element its owner always draws.
+- A server draws the link, since it cannot know the page; the first check in the browser takes it away, before the first paint, where the target is absent.
+- A press prevents the browser's own jump, so the address stays as it is, also where the target is gone or a router reads the address. It moves the focus itself.
+- A target that takes no focus by itself gets `tabindex="-1"` when the link is pressed, and keeps it: it stays out of the tab order and the next `tab` goes on from it. The layout's own link does the same.
+- Pass an `onClick` and call `preventDefault()` to take the press over: the focus then stays where it is.
+- `AppLayout` and `TopBar` (`skipTo`) draw their own link with this component.
+- Every native `a` attribute passes through, except `href`; the `className` joins the link's own.
+
+| key | does |
+| --- | --- |
+| `tab` | Onto the link, which is seen while it has the focus. The next `tab` leaves it. |
+| `enter` | Moves the focus to the target. The next `tab` goes on from the target. |
+
+## props
+
+<ArgTypes of={SkipLinkStories} />

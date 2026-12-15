@@ -184,7 +184,8 @@ export type { RovingGrid } from './lib/useRovingGrid';
 // patterns — the top bar of every screen, and its user menu
 export { TopBar } from './components/TopBar/TopBar';
 export type { TopBarProps, TopBarSearch, TopBarResult, TopBarResultGroup } from './components/TopBar/TopBar';
-export type { SkipTarget } from './lib/SkipLink';
+export { SkipLink } from './lib/SkipLink';
+export type { SkipLinkProps, SkipTarget } from './lib/SkipLink';
 export { UserMenu } from './components/UserMenu/UserMenu';
 export type { UserMenuProps, UserMenuItem } from './components/UserMenu/UserMenu';
 

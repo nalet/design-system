@@ -202,6 +202,50 @@ describe('DataTable', () => {
     expect(bodyRows()).toHaveLength(2);
   });
 
+  it('shows the first page and "show more" when growing is given after the first draw', () => {
+    const { rerender } = render(<Harness />);
+    expect(bodyRows()).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: /show \d+ more/ })).toBeNull();
+    rerender(<Harness growing={2} />);
+    expect(bodyRows()).toHaveLength(2);
+    expect(screen.getByText('2 of 5')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'show 2 more' })).toBeInTheDocument();
+  });
+
+  it('shows every row when growing is taken away after the first draw', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Harness growing={2} />);
+    await user.click(screen.getByRole('button', { name: 'show 2 more' }));
+    expect(bodyRows()).toHaveLength(4);
+    rerender(<Harness />);
+    expect(bodyRows()).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: /show \d+ more/ })).toBeNull();
+  });
+
+  it('keeps what was grown while growing stays the same', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Harness growing={2} />);
+    await user.click(screen.getByRole('button', { name: 'show 2 more' }));
+    rerender(<Harness growing={2} />);
+    expect(bodyRows()).toHaveLength(4);
+  });
+
+  it('honours growing given after the first draw in strict mode', () => {
+    const { rerender } = render(
+      <React.StrictMode>
+        <Harness />
+      </React.StrictMode>,
+    );
+    expect(bodyRows()).toHaveLength(5);
+    rerender(
+      <React.StrictMode>
+        <Harness growing={2} />
+      </React.StrictMode>,
+    );
+    expect(bodyRows()).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'show 2 more' })).toBeInTheDocument();
+  });
+
   it('shows its empty content without rows', () => {
     render(<Harness rows={[]} empty={<p>Nothing missing.</p>} />);
     expect(screen.getByText('Nothing missing.')).toBeInTheDocument();

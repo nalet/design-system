@@ -601,8 +601,12 @@ export function DataTable<Row>({
   const pageSize = growing && growing > 0 ? growing : Infinity;
   const [limit, setLimit] = React.useState(pageSize);
   const resetRef = React.useRef(growingResetKey);
-  if (resetRef.current !== growingResetKey) {
+  const pageSizeRef = React.useRef(pageSize);
+  if (resetRef.current !== growingResetKey || pageSizeRef.current !== pageSize) {
+    // a changed key, or `growing` given, changed or taken away after the first
+    // draw, starts over at the first page (every row, without `growing`).
     resetRef.current = growingResetKey;
+    pageSizeRef.current = pageSize;
     if (limit !== pageSize) setLimit(pageSize);
   }
 

@@ -5,6 +5,16 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Data table: `growing` given after the first draw is honoured** (#19). A
+  table drawn without `growing` (while its rows load) and then given it shows
+  the first page and "show more", as one first drawn with it; a table that loses
+  `growing` shows every row. A table whose `growing` does not change, and
+  `growingResetKey`, work as before.
+
 ## 0.9.0 — 2026-12-15
 
 ### added

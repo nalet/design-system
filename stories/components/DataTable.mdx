@@ -165,6 +165,7 @@ Each column is an object with these fields:
 - The count, “100 of 2,500”, and the button, “show 100 more”, are in the page's language, with its thousands separator: `dataTable.shownOfTotal` and `showMore` in the words.
 - `formatGrowing(shown, total)` changes the count's words, and only the count: “show n more” comes from the words.
 - The limit only grows, and `growingResetKey` starts it over: a change of its value goes back to one page.
+- `growing` may be given, changed or taken away after the first draw: a table that gets it shows its first page, and one that loses it shows every row. A table does not need `growing` while its rows load.
 - Pass a string or a number that changes with the filters, such as ``growingResetKey={`${tab}|${query}`}``. An object made on every render would reset it on every render.
 
 ### pop-in

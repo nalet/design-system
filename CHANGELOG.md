@@ -37,6 +37,10 @@ attached to its GitHub release.
 
 ### changed — visible
 
+- **Data table: space on a row that cannot be selected is answered** (#24,
+  `rowNotSelectableLabel`). The table says "item b, cannot be selected" through
+  a live region, once per press, and nothing is selected. The row carries
+  `aria-disabled="true"` and stays focusable. Selectable rows are unchanged.
 - **Progress bar: a least width.** The bar is at least 48px wide (`--s-7`),
   also in a cell that has moved under its row, where it could shrink to about
   20px. At any wider place it looks as before.

@@ -209,7 +209,7 @@ A dense table has less space around each cell, so more rows fit on the screen: u
 
 - **The table is one <Term id="tab-stop">tab stop</Term>.** One row at a time is in the tab order: the row that last had focus, or the first row to begin with. The controls inside the other rows are left out, so <Kbd>tab</Kbd> crosses the table in one step instead of stopping at every checkbox and menu.
 - <Kbd>tab</Kbd> from the focused row goes into that row's own controls, its checkbox, the arrow of its details, its action menu and anything inside its open details, and then out of the table to the “show more” button or beyond. The controls in the header, the select-all checkbox and the sort buttons, come before the rows; <Kbd>shift</Kbd> + <Kbd>tab</Kbd> reaches them.
-- The up and down arrow keys move from row to row, group rows included. <Kbd>space</Kbd> selects or clears the focused row, and <Kbd>enter</Kbd> opens it, when rows open. On a group row, the left and right arrow keys close and open the group.
+- The up and down arrow keys move from row to row, group rows included. <Kbd>space</Kbd> selects or clears the focused row, or says that the row cannot be selected, and <Kbd>enter</Kbd> opens it, when rows open. On a group row, the left and right arrow keys close and open the group.
 - A click on a row moves focus to it, so it becomes the table's tab stop.
 - The focused row is outlined, for keyboard focus only.
 - When the row that has focus leaves the list (an action removed it, a filter hid it), or the last “show more” press removes the button, focus goes back to the table's tab stop: the row that last had focus, or the first row. It doesn't drop back to the top of the page.

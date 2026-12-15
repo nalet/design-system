@@ -141,6 +141,7 @@ Each column is an object with these fields:
 - `onSelectionChange(next, change)` also says what was pressed. `change.source` is `'row'` (a checkbox, a click on the row, `space`), `'range'` (with `shift`) or `'all'` (the header's checkbox, `ctrl+a`); `change.keys` are the visible rows the press ticked or unticked, in the table's order; `change.selected` says which of the two. A press that changes nothing, such as a range over rows that are all ticked already, does not call it.
 - The header's checkbox, unticked, gives an empty `next`. A view that keeps rows a filter hides applies the change instead: it removes `change.keys` from its own set, and the hidden rows stay.
 - When `isRowSelectable` returns `false`, the row's checkbox is disabled, and the row stays out of every way of selecting.
+- A row that cannot be selected carries `aria-disabled="true"` and stays focusable. `space` on it is answered through a live region of the table, as many times as it is pressed: `dataTable.notSelectableRow`, “S04E08, cannot be selected”, or `notSelectableUnnamedRow` without a `rowLabel`. `rowNotSelectableLabel={(r) => …}` gives the whole text for a row instead.
 - `rowLabel` names each checkbox, so people can tell which row they select: `rowLabel={(r) => r.code}` gives “select S04E07”. Without it, every checkbox is named “select row”.
 - The checkboxes' names are in the page's language: `dataTable.selectAllVisible`, `selectRow` and `selectUnnamedRow` in the words (see [language](?path=/docs/react-language--docs)).
 - The header checkbox's mixed state counts every key in `selected`, including keys of rows that are no longer in `rows`.
@@ -234,6 +235,7 @@ On a data row:
 | key | does |
 | --- | --- |
 | `space` | Toggles the row's selection (with `selectable`). |
+| `space`, `shift+space` on a row that cannot be selected | Selects nothing, keeps the focus and says so once per press: “S04E08, cannot be selected”. |
 | `shift+space` | Toggles the row, and sets every row from the last one toggled to this one the same way. |
 | `shift+↓` / `shift+↑` | Moves, and selects every row from the last one toggled (or this one) to the row focus lands on. It only adds rows: going back up doesn't clear them. |
 | `ctrl+a` / `cmd+a` | Selects every visible row that can be selected. It only adds, and never clears. |

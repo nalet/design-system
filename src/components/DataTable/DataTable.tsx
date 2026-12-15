@@ -97,6 +97,12 @@ export interface DataTableProps<Row> {
   isRowSelectable?: (row: Row) => boolean;
   /** Names a row for its checkbox: "S04E07" gives "select S04E07", in the page's language. */
   rowLabel?: (row: Row) => string;
+  /**
+   * What is said when space is pressed on a row that cannot be selected, whole,
+   * in the page's language. Default: "cannot be selected", after the row's
+   * `rowLabel` when there is one ("S04E08, cannot be selected").
+   */
+  rowNotSelectableLabel?: (row: Row) => string;
 
   /** Groups rows under header rows, in order of first appearance after sorting. */
   groupBy?: (row: Row) => string;
@@ -443,6 +449,7 @@ const DataRow = React.memo(function DataRow<Row>({
       data-key={itemKey}
       tabIndex={-1}
       aria-selected={selectable && canSelect ? isSelected : undefined}
+      aria-disabled={selectable && !canSelect ? true : undefined}
       aria-level={grouped ? 2 : undefined}
       className={cx(
         'nc-dt__row',
@@ -507,6 +514,7 @@ export function DataTable<Row>({
   onSelectionChange,
   isRowSelectable,
   rowLabel,
+  rowNotSelectableLabel,
   groupBy,
   groupHeader,
   groupCount,
@@ -537,6 +545,7 @@ export function DataTable<Row>({
   const tbodyRef = React.useRef<HTMLTableSectionElement>(null);
   const activeKey = React.useRef<string | null>(null);
   const anchorKey = React.useRef<string | null>(null);
+  const [refusal, setRefusal] = React.useState({ n: 0, text: '' });
 
   // ---- sort ---------------------------------------------------------------
   const sortColumn = sort ? columns.find((c) => c.id === sort.columnId) : undefined;
@@ -867,6 +876,16 @@ export function DataTable<Row>({
     }
     if (e.key === ' ' && selectable) {
       e.preventDefault();
+      if (!canSelect(item.row)) {
+        // a refused key is answered; a new node each press, so the same words are said again.
+        const text = rowNotSelectableLabel
+          ? rowNotSelectableLabel(item.row)
+          : rowLabel
+            ? fill(words.dataTable.notSelectableRow, { name: rowLabel(item.row) })
+            : words.dataTable.notSelectableUnnamedRow;
+        setRefusal((r) => ({ n: r.n + 1, text }));
+        return;
+      }
       onToggle(item.key, e.shiftKey);
     } else if (e.key === 'Enter' && onRowPress) {
       e.preventDefault();
@@ -1117,6 +1136,11 @@ export function DataTable<Row>({
           )}
         </tbody>
       </table>
+      {selectable ? (
+        <span className="nc-sr-only" aria-live="polite" aria-atomic="true" data-nc-announce="">
+          {refusal.n > 0 ? <span key={refusal.n}>{refusal.text}</span> : null}
+        </span>
+      ) : null}
       {growing && model.available > 0 ? (
         <div className="nc-dt__growing">
           <span className="nc-dt__growing-count" aria-live="polite">

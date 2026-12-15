@@ -43,6 +43,10 @@ export interface Words {
     selectRow: string;
     /** The same for a table that gives its rows no names. */
     selectUnnamedRow: string;
+    /** What a screen reader hears when space is pressed on a row that cannot be selected: "{name}, cannot be selected". */
+    notSelectableRow: string;
+    /** The same for a table that gives its rows no names. */
+    notSelectableUnnamedRow: string;
     /** The header of the column with the toggles of the rows' details, for a screen reader. */
     details: string;
     /** The toggle of a row's details, and the details themselves: "details: {name}". */
@@ -251,6 +255,8 @@ export const english: Words = {
     selectAllVisible: 'select every visible row',
     selectRow: 'select {name}',
     selectUnnamedRow: 'select row',
+    notSelectableRow: '{name}, cannot be selected',
+    notSelectableUnnamedRow: 'cannot be selected',
     details: 'details',
     rowDetails: 'details: {name}',
     unnamedRowDetails: 'details',
@@ -393,6 +399,8 @@ export const german: Words = {
     selectAllVisible: 'alle sichtbaren zeilen auswählen',
     selectRow: '{name} auswählen',
     selectUnnamedRow: 'zeile auswählen',
+    notSelectableRow: '{name}, nicht auswählbar',
+    notSelectableUnnamedRow: 'nicht auswählbar',
     details: 'details',
     rowDetails: 'details: {name}',
     unnamedRowDetails: 'details',

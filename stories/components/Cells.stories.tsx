@@ -117,6 +117,25 @@ export const NumbersInATable: Story = {
   ),
 };
 
+/** In a table 480px wide or less, the columns of lower importance move under the row's first cell as a label and a value; a number stands right after its label. */
+export const NumbersMovedUnderTheRowHeader: Story = {
+  name: 'numbers moved under the row header',
+  parameters: { layout: 'padded' },
+  render: () => (
+    <DataTable<Count>
+      aria-label="counts"
+      stickyHeader={false}
+      rows={COUNTS}
+      rowKey={(r) => r.id}
+      columns={[
+        { id: 'name', header: 'volume', cell: (r) => <IdentifierCell title={r.name} /> },
+        { id: 'total', header: 'items', align: 'right', importance: 'low', cell: (r) => <NumberCell value={r.total} /> },
+        { id: 'missing', header: 'missing', align: 'right', importance: 'low', cell: (r) => <NumberCell value={r.missing} /> },
+      ]}
+    />
+  ),
+};
+
 export const Statuses: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--s-3)', width: 320 }}>

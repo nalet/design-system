@@ -15,7 +15,9 @@ attached to its GitHub release.
   read as "no value" in the page's language (the word the facts list already
   has). It has no unit, sign or colour: a unit goes in the column's header, and
   the column sets `align: 'right'` so the header sits over the figures. New
-  stories, "numbers", "numbers in german" and "numbers in a table".
+  stories, "numbers", "numbers in german", "numbers in a table" and "numbers moved under the row
+  header" (the same table in a width where the columns move under the row's
+  first cell: a number stands right after its label).
 
 - **Data table: `wrapHeader` on a column** (#18). A column opts in to a header
   that wraps between its words, so a label of two or three words ("items
@@ -37,7 +39,8 @@ attached to its GitHub release.
 ### changed — visible
 
 - **Data table: a plain link in a cell takes the system's link colours** (#18).
-  An anchor in a cell that carries no class of the system (a plain `<a href>`
+  An anchor in a cell that carries no class of the system (a class that starts
+  with `nc-`; a page's own `sync-link` is not one) (a plain `<a href>`
   in the row's first cell or in any other) was drawn in the browser's own blue
   and purple; it now takes the system's link blue, an underline and the system's
   focus ring, and the text colour on hover, visited or not. The rule has

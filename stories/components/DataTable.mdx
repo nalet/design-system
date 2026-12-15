@@ -209,9 +209,9 @@ Each column is an object with these fields:
 
 ### links in a cell
 
-- A plain link in a cell (`.nc-dt__cell a[href]` with no class that contains `nc-`) takes `--cloud-blue`, an underline (`text-underline-offset: 0.2em`), `--fg` on hover and a 2px `--focus-ring` outline on keyboard focus. Visited or not, it has the same colour.
+- A plain link in a cell (`.nc-dt__cell a[href]` with no class that starts with `nc-`) takes `--cloud-blue`, an underline (`text-underline-offset: 0.2em`), `--fg` on hover and a 2px `--focus-ring` outline on keyboard focus. Visited or not, it has the same colour.
 - The three rules are wrapped in `:where()`, so they weigh nothing: any rule of the page for its links wins, a class of its own included.
-- An anchor with a class of the system (`nc-skiplink`, `nc-tile`, a menu item) is not touched. An anchor with a class of the page's own, such as `mine`, counts as plain.
+- An anchor with a class of the system (a class that starts with `nc-`: `nc-skiplink`, `nc-tile`, a menu item) is not touched. An anchor with a class of the page's own, such as `mine`, `sync-link` or `func-name`, counts as plain.
 
 ### a row's details
 

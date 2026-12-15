@@ -227,13 +227,17 @@
      name never forces the table wider than its container. */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  /* the first line: the caret, the count and the action stay on it when the
+     label wraps onto more lines. */
+  align-items: start;
   gap: var(--s-2);
   min-height: 1.75rem;
 }
 
 .nc-dt__caret {
   flex: none;
+  /* centred on the first line, which is 1.75rem high. */
+  margin-block-start: 0.5rem;
   color: var(--fg-muted);
   transform: rotate(90deg);
   transition: transform 0.12s ease;
@@ -256,6 +260,8 @@
   align-items: baseline;
   gap: var(--s-2);
   min-width: 0;
+  /* the first line sits in the middle of the bar's least height. */
+  padding-block: 0.375rem;
 }
 
 .nc-dt__grouplabel {
@@ -266,9 +272,9 @@
   font-weight: 600;
   color: var(--fg);
   /* no text-transform: a group label is content (a series' name), written as it is. */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* it wraps, whole: a screen that cannot hover could not read a cut label. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* how many rows the group holds: a value of its own after the name. */
@@ -283,6 +289,7 @@
 .nc-dt__groupaction {
   display: inline-flex;
   flex: none;
+  align-self: start;
   cursor: auto;
 }
 
@@ -313,11 +320,6 @@
 .nc-dt--narrow .nc-dt__cell {
   padding-left: var(--s-2);
   padding-right: var(--s-2);
-}
-
-/* on a narrow table a group's name wraps rather than losing its end. */
-.nc-dt--narrow .nc-dt__grouplabel {
-  white-space: normal;
 }
 
 /* empty, growing, busy */
@@ -446,6 +448,9 @@
   border-inline-start: 2px solid var(--border-2);
   background: var(--bg-2);
   color: var(--fg-2);
+  /* text wraps, whatever the page around the table sets: a long value is read
+     in full at a narrow width. a page's own rule for this box still wins. */
+  white-space: normal;
   overflow-wrap: anywhere;
   /* what has a width of its own (a line of a log, a table) scrolls in here:
      it never widens the table or the page. Positioned, so that text hidden

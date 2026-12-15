@@ -15,6 +15,18 @@ attached to its GitHub release.
   `growing` shows every row. A table whose `growing` does not change, and
   `growingResetKey`, work as before.
 
+### changed — visible
+
+- **Data table: a long group label wraps, a row's details wrap** (#23). The
+  label of a group row wraps onto more lines instead of being cut with an
+  ellipsis; its caret, count and action stay on the first line, at their size.
+  Text in a row's details wraps (`white-space: normal`) whatever the page around
+  the table sets. A group row with a short label keeps its height.
+- **Data table: a long word in a column is documented** (#23). A word with no
+  space is not broken: the table is as wide as it needs, and the frame does not
+  scroll. The guidance names how a page lets it break (`overflow-wrap: anywhere`
+  on what the cell draws), with a new story.
+
 ## 0.9.0 — 2026-12-15
 
 ### added

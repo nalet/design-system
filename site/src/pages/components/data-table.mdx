@@ -9,7 +9,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import MotionFrame from '@site/components/MotionFrame.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, RowDetails, Loading, Empty } from '@site/examples/data-table';
+import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, RowDetails, LongFirstWordBreaking, Loading, Empty } from '@site/examples/data-table';
 import { RowPress, DenseTable, MenuPerRow, ButtonsPerRow, StatesInWords, ColourOnly, NothingMissing, NoEmptyState } from '@site/demos/components/data-table';
 
 # data table
@@ -84,6 +84,8 @@ When rows can be selected, the table gets a column of checkboxes. When to offer 
 
 Rows that belong together can sit under a group row. Its label says what the group is, such as “The Quiet Harbour S04”, and keeps the name's own capitals. How many rows the group holds stands after the label, as a value of its own.
 
+A long label wraps onto more lines and is never cut: a touch screen has no hover to show what was cut. The count and the action stay on the first line.
+
 A group row can carry one action at its end, a small quiet button that acts on the whole group, such as “grab all 8”. Pressing that button doesn't open or close the group.
 
 A group opens and closes with a click on its row, with <Kbd>enter</Kbd> or <Kbd>space</Kbd>, or with the left and right arrow keys.
@@ -116,6 +118,11 @@ When a table gets narrow, there isn't room for every column. Instead of scrollin
 - A row that has nothing to say in a column that popped in leaves it out: no label stands alone.
 - A table with many columns runs out of room long before it is narrow. Give it its own widths: the widths at which its low and its medium columns pop in. What does not fit as a column and is not needed to compare rows belongs in the row's [details](#a-rows-details) instead.
 - Because the table never scrolls sideways, keep the high columns few enough to fit the narrowest screen you support.
+- A long word with no space in a column that stays, such as a name of 40 letters in the first column, is not broken: the table is as wide as that word needs, and in a box narrower than that it runs past the frame. To let such a word break, wrap what the cell draws in an element with `overflow-wrap: anywhere`.
+
+<Example column scroll label="a long word allowed to break, live">
+  <LongFirstWordBreaking client:visible />
+</Example>
 
 Today: when the column the rows are sorted by pops in, its sort button goes with it. The rows stay in order, but nothing on the screen, and nothing a screen reader can find, says what they are sorted by.
 
@@ -133,6 +140,7 @@ A row often has more to say than its columns hold: the findings behind a state, 
 
 - Each row that has details gets a small arrow in a narrow column before the first column. A press opens the details and turns the arrow down; another press closes them. Several rows can be open at once.
 - The details are as wide as the table. Opening or closing them changes no column's width, whatever they hold.
+- Text in the details wraps, a long value too, without a rule from the page. A page that wants other wrapping sets its own rule for the details' box.
 - What is wider than the details, such as a line of output that must not wrap, scrolls sideways inside them. The table and the page stay as wide as they were.
 - Inside a box of the page's own that scrolls sideways, the details are as wide as the table, not as wide as the box. A table for comparing many columns that is wider than its box is outside what the data table does; it gives its low and medium columns up instead.
 - A row with nothing more to say has no arrow.
@@ -298,7 +306,7 @@ Today:
 | Header row | On `--bg-2`. JetBrains Mono 600, 11px, letter-spacing 0.04em, `--fg-muted`, lowercase, one line. Padding 8px 12px, a 1px `--border-2` rule below. Sticky by default (`stickyHeader`). |
 | Sort button | The label and a 10 × 12px glyph of two chevrons: the sorted direction drawn full, the other at 35% opacity. On hover, and on the sorted column, the label turns `--fg`. Keyboard focus: a 2px `--focus-ring` outline. |
 | Selection column | `selectable`. 32px wide, holding the 16px checkbox. |
-| Group row | One cell across every column on `--bg-2`, padding 6px 12px, at least 28px tall. Three tracks 8px apart: a 12px caret in `--fg-muted` (down while open, right while closed), the label, the group action. The label is mono 600 12px in `--fg`, as written (not lowercased), on one line with an ellipsis; on a table 480px wide or less it wraps. Its track can shrink, so a long name never widens the table. The action is a small ghost button. |
+| Group row | One cell across every column on `--bg-2`, padding 6px 12px, at least 28px tall. Three tracks 8px apart: a 12px caret in `--fg-muted` (down while open, right while closed), the label, the group action. The label is mono 600 12px in `--fg`, as written (not lowercased), and it wraps onto more lines, whole, never cut and with no ellipsis; a long word breaks anywhere. The caret, the count and the action stay on its first line. Its track can shrink, so a long name never widens the table. The action is a small ghost button. |
 | Data row | Cells padded 8px 12px, a 1px `--border` rule below, 13px in `--fg-2`, vertically centred. Cells take the page's font; the table cells set their own. Hover: `--surface-2`. Selected: `--surface-selected` and a 2px `--cloud-blue` rule on the leading edge. |
 | Row header | The first column, or the one marked `rowHeader`, in `--fg`. Pop-ins sit under its content. |
 | Highlight | `rowHighlight`: a 3px rule in the state's colour (`--state-error`, `--state-warning`, …) on the leading edge, in place of the blue selection rule on a selected row. |

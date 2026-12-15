@@ -154,6 +154,7 @@ Each column is an object with these fields:
 - `groupHeader(group)` is the group row's label, the group's name, where `group` is `{ key, rows }`. The default is the `key`, so pass one when the keys are not words.
 - How many rows the group holds is the table's to write: after the label, in an element of its own (`.nc-dt__groupcount`), in the page's language, and as “8 rows” for a screen reader (`dataTable.groupRows`). `groupCount(group)` gives another number, for a table that holds only a part of the group, or `null` for no count.
 - `groupAction(group)` adds one action at the end of the group row.
+- The label wraps (`white-space: normal`, `overflow-wrap: anywhere`) and is never cut, no ellipsis and no `title`. The caret, the count and the action stay on its first line.
 - The rows of a collapsed group leave the DOM.
 - The table can keep the collapsed groups itself, with `defaultCollapsedGroups` setting the start. Or you keep them: pass `collapsedGroups` with `onCollapsedGroupsChange`, for instance to keep them in the URL.
 - `onCollapsedGroupsChange` fires either way.
@@ -173,6 +174,7 @@ Each column is an object with these fields:
 - `importance` goes by the table's own width, not the window's. A `ResizeObserver` on the frame measures it.
 - Until the table has been measured, and wherever there is no `ResizeObserver`, every column shows.
 - `popinBelow={{ low, medium }}` sets the two widths, 720 and 480 by default. The `nc-dt--narrow` class, with its tighter side padding, stays with 480.
+- A long word with no space in a column that stays is not broken: the table is as wide as the word needs, and the frame does not scroll, so in a box narrower than that the table runs past the frame. To let it break, wrap what the cell draws in an element with `overflow-wrap: anywhere`; the columns have no option for it. See the story “a long word in the first column, allowed to break”.
 - A popped-in column whose `cell` returns `null`, `undefined`, a boolean or `''` for a row is left out of that row. Where the cell is a component that renders nothing, CSS hides the pair (`:has`).
 - While a row has popped-in values, its row header carries `aria-labelledby`, its own content, and `aria-describedby`, the values with their labels. Without any, it is a plain `th scope="row"` as before.
 
@@ -186,6 +188,7 @@ Each column is an object with these fields:
 - An open row's details are a row of the grid: they carry `aria-rowindex` and count in `aria-rowcount`. Details of rows beyond the growing limit don't.
 - The details row is no stop for the arrow keys, and a click in it neither selects nor presses its row.
 - The details' block has no width of its own (`width: 0; min-width: 100%`), so nothing in it widens a column. Content with a width of its own, a `pre` or a fixed-width block, scrolls sideways inside the block.
+- The details' box sets `white-space: normal` and `overflow-wrap: anywhere`: text in it wraps, whatever `white-space` the page sets around the table. A page's own rule for `.nc-dt__details` still applies.
 - The details' row carries `aria-level="2"` in a grouped table, like the data rows.
 - Inside a box of the page's own that scrolls sideways, the block is as wide as the table, not as wide as the box.
 

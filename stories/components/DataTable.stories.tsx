@@ -6,6 +6,7 @@ import {
   DataTable,
   EmptyState,
   Facts,
+  IdentifierCell,
   Text,
   type DataTableColumn,
   type DataTableProps,
@@ -365,5 +366,142 @@ export const ThreeThousandRows: Story = {
       />
     );
   },
+};
+
+interface TextRow {
+  id: string;
+  name: string;
+  group: string;
+  note: string;
+}
+
+const LONG_TEXT_ROWS: TextRow[] = [
+  { id: 't1', name: 'unit-01', group: 'a', note: 'short' },
+  { id: 't2', name: 'unit-02', group: 'a', note: 'short' },
+  { id: 't3', name: 'unit-03', group: 'b', note: 'short' },
+  { id: 't4', name: 'unit-04', group: 'b', note: 'short' },
+];
+
+const LONG_TEXT_COLUMNS: DataTableColumn<TextRow>[] = [
+  { id: 'name', header: 'unit', cell: (r) => r.name, sortValue: (r) => r.name },
+  { id: 'note', header: 'note', cell: (r) => r.note, importance: 'medium' },
+];
+
+const LONG_WORD_COLUMNS: DataTableColumn<TextRow>[] = [
+  { id: 'name', header: 'unit', cell: (r) => <IdentifierCell title={r.name} />, sortValue: (r) => r.name },
+  ...LONG_TEXT_COLUMNS.slice(1),
+];
+
+const LABEL_60 = 'scheduled inspection of the brake system in the north depots';
+const VALUE_80 = 'an attribute value that is written out in full and has no short form at all here';
+const WORD_40 = 'extraordinarilylongidentifierwithoutspac';
+
+export const LongGroupLabel: Story = {
+  name: 'a group with a long label',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A group row’s label wraps onto more lines. The count and the action stay on its first line, at the row’s end.',
+      },
+    },
+  },
+  render: function LongGroupLabel() {
+    return (
+      <DataTable<TextRow>
+        aria-label="units"
+        columns={LONG_TEXT_COLUMNS}
+        rows={LONG_TEXT_ROWS}
+        rowKey={(r) => r.id}
+        groupBy={(r) => r.group}
+        groupHeader={(g) => (g.key === 'a' ? LABEL_60 : 'short label')}
+        groupAction={(g) => (
+          <Button size="sm" variant="ghost">
+            select all {g.rows.length}
+          </Button>
+        )}
+      />
+    );
+  },
+};
+
+export const RowDetailsLongValue: Story = {
+  name: 'a row’s details with a long value',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Text in a row’s details wraps; the page needs no rule of its own.',
+      },
+    },
+  },
+  render: function RowDetailsLongValue() {
+    // a page that sets `white-space: nowrap` around its table: the details do not inherit it.
+    return (
+      <div style={{ whiteSpace: 'nowrap' }}>
+        <DataTable<TextRow>
+          aria-label="units"
+          columns={LONG_TEXT_COLUMNS}
+          rows={LONG_TEXT_ROWS}
+          rowKey={(r) => r.id}
+          rowDetails={() => <span>{VALUE_80}</span>}
+          defaultOpenRows={['t1']}
+        />
+      </div>
+    );
+  },
+};
+
+const BREAKING_WORD_COLUMNS: DataTableColumn<TextRow>[] = [
+  {
+    id: 'name',
+    header: 'unit',
+    cell: (r) => (
+      <span style={{ overflowWrap: 'anywhere' }}>
+        <IdentifierCell title={r.name} />
+      </span>
+    ),
+    sortValue: (r) => r.name,
+  },
+  ...LONG_TEXT_COLUMNS.slice(1),
+];
+
+function LongWordTable({ breaks }: { breaks: boolean }) {
+  const rows = LONG_TEXT_ROWS.map((r, i) => (i === 0 ? { ...r, name: WORD_40 } : r));
+  return (
+    <DataTable<TextRow>
+      aria-label="units"
+      columns={breaks ? BREAKING_WORD_COLUMNS : LONG_WORD_COLUMNS}
+      rows={rows}
+      rowKey={(r) => r.id}
+      rowLabel={(r) => r.id}
+      selectable
+      popinBelow={{ medium: 600 }}
+    />
+  );
+}
+
+export const LongFirstWord: Story = {
+  name: 'a long word in the first column',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A word without a space does not break: the table is as wide as the word needs, and is not narrower than that in a narrow box.',
+      },
+    },
+  },
+  render: () => <LongWordTable breaks={false} />,
+};
+
+export const LongFirstWordBreaking: Story = {
+  name: 'a long word in the first column, allowed to break',
+  parameters: {
+    docs: {
+      description: {
+        story: 'The page wraps the cell’s content in an element with `overflow-wrap: anywhere`: the word breaks and the table keeps its box.',
+      },
+    },
+  },
+  render: () => <LongWordTable breaks />,
 };
 

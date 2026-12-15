@@ -7,9 +7,8 @@
    - under 600 (.nc-applayout--narrow): no list down the side. a button across
      the top names the app and the current view, and opens the views as a menu
      over the content.
-   - the width alone decides the frame, 840 and 600 on the wider side: the
-     script (AppLayout.tsx) compares with `<` as the queries at the end do, so
-     a layout is the same at a width however it came there.
+   - once drawn, a frame is kept for 24 under the width it starts at: the
+     script holds it (AppLayout.tsx), the stylesheet draws what it says.
    - before it has measured itself (.nc-applayout--unmeasured): the stylesheet
      reads the layout's own width and draws the same three; see the end. */
 

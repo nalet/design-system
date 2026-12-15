@@ -253,6 +253,7 @@ const List = React.forwardRef<HTMLElement, SideNavProps & { bare?: boolean }>(fu
                 const count = view.count != null && view.count > 0 ? view.count : null;
                 // a view marked for attention without a number carries the mark alone; a count of zero carries nothing.
                 const marked = count != null || (view.count == null && view.attention === true);
+                const attended = viewNeedsAttention(view);
                 return (
                   // the cell of the current view carries its bar, on the list's edge.
                   <li key={view.href} className={cx('nc-sidenav__cell', on && 'nc-sidenav__cell--current')}>
@@ -260,7 +261,7 @@ const List = React.forwardRef<HTMLElement, SideNavProps & { bare?: boolean }>(fu
                       className={cx(
                         'nc-sidenav__view',
                         on && 'nc-sidenav__view--current',
-                        marked && view.attention && 'nc-sidenav__view--attention',
+                        attended && 'nc-sidenav__view--attention',
                       )}
                       href={view.href}
                       aria-label={view.label}
@@ -292,8 +293,8 @@ const List = React.forwardRef<HTMLElement, SideNavProps & { bare?: boolean }>(fu
                         </span>
                       ) : null}
                       {/* the colour says attention to the eye; these words say it to a screen reader, where the app gave no name of its own. */}
-                      {marked && view.attention && view.label == null ? ' ' : null}
-                      {marked && view.attention && view.label == null ? <span className="nc-sr-only">{words.sideNav.attention}</span> : null}
+                      {attended && view.label == null ? ' ' : null}
+                      {attended && view.label == null ? <span className="nc-sr-only">{words.sideNav.attention}</span> : null}
                     </a>
                   </li>
                 );

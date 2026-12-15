@@ -6,8 +6,12 @@ import {
   DataTable,
   EmptyState,
   Facts,
+  DateCell,
   IdentifierCell,
+  NumberCell,
+  StatusCell,
   Text,
+  type State,
   type DataTableColumn,
   type DataTableProps,
   type DataTableSort,
@@ -518,12 +522,89 @@ export const LinksInCells: Story = {
       rows={LINKED}
       rowKey={(r) => r.id}
       columns={[
-        { id: 'name', header: 'volume', cell: (r) => <a href={`#${r.id}`}>{r.name}</a> },
+        { id: 'name', header: 'volume', cell: (r) => <a href={`https://example.org/${r.id}`}>{r.name}</a> },
         { id: 'owner', header: 'owner', cell: (r) => r.owner },
-        { id: 'page', header: 'page', cell: (r) => <a href={`#${r.id}-page`}>open</a> },
+        { id: 'page', header: 'page', cell: (r) => <a href={`https://example.org/${r.id}/page`}>open</a> },
       ]}
     />
   ),
+};
+
+interface Volume {
+  id: string;
+  name: string;
+  note: string;
+  state: State;
+  stateText: string;
+  owner: string;
+  region: string;
+  items: number;
+  missing: number | null;
+  next: string | null;
+  check: string;
+  size: number;
+  created: string;
+  changed: string;
+}
+const VOLUME_NOW = new Date('2026-10-17T12:00:00Z');
+const VOLUMES: Volume[] = [
+  { id: 'v1', name: 'volume-1', note: 'the first volume of the set', state: 'success', stateText: 'held', owner: 'team a', region: 'zone north', items: 2500, missing: 0, next: '2026-10-21T09:00:00Z', check: 'all found', size: 812, created: '2025-03-02T08:00:00Z', changed: '2026-10-16T08:00:00Z' },
+  { id: 'v2', name: 'volume-2', note: 'the second volume of the set', state: 'error', stateText: 'needs attention', owner: 'team b', region: 'zone south', items: 18, missing: 3, next: '2026-10-19T09:00:00Z', check: 'two not found', size: 64, created: '2025-06-11T08:00:00Z', changed: '2026-10-12T08:00:00Z' },
+  { id: 'v3', name: 'volume-3', note: 'the third volume of the set', state: 'neutral', stateText: 'missing', owner: 'team a', region: 'zone north', items: 0, missing: null, next: null, check: 'not checked', size: 0, created: '2026-01-20T08:00:00Z', changed: '2026-08-30T08:00:00Z' },
+];
+
+function VolumeTable({ wrap }: { wrap: boolean }) {
+  const [sort, setSort] = useState<DataTableSort | null>({ columnId: 'missing', direction: 'descending' });
+  const columns: DataTableColumn<Volume>[] = [
+    { id: 'name', header: 'volume', cell: (r) => <IdentifierCell title={r.name} text={r.note} />, sortValue: (r) => r.name },
+    { id: 'state', header: 'state', cell: (r) => <StatusCell state={r.state} text={r.stateText} />, sortValue: (r) => r.stateText },
+    { id: 'owner', header: 'owner', cell: (r) => r.owner, sortValue: (r) => r.owner },
+    { id: 'region', header: 'region', cell: (r) => r.region, sortValue: (r) => r.region },
+    { id: 'items', header: 'items', align: 'right', cell: (r) => <NumberCell value={r.items} />, sortValue: (r) => r.items },
+    { id: 'missing', header: 'items missing', align: 'right', wrapHeader: wrap, cell: (r) => <NumberCell value={r.missing} />, sortValue: (r) => r.missing },
+    { id: 'next', header: 'next check date', wrapHeader: wrap, cell: (r) => <DateCell value={r.next} now={VOLUME_NOW} />, sortValue: (r) => r.next },
+    { id: 'check', header: 'last check result', wrapHeader: wrap, cell: (r) => r.check, sortValue: (r) => r.check },
+    { id: 'size', header: 'size (gb)', align: 'right', cell: (r) => <NumberCell value={r.size} />, sortValue: (r) => r.size },
+    { id: 'created', header: 'created', cell: (r) => <DateCell value={r.created} now={VOLUME_NOW} />, sortValue: (r) => r.created },
+    { id: 'changed', header: 'changed', cell: (r) => <DateCell value={r.changed} now={VOLUME_NOW} />, sortValue: (r) => r.changed },
+  ];
+  return (
+    <DataTable<Volume>
+      aria-label="volumes"
+      stickyHeader={false}
+      rows={VOLUMES}
+      rowKey={(r) => r.id}
+      columns={columns}
+      sort={sort}
+      onSortChange={setSort}
+    />
+  );
+}
+
+export const LongHeadersOnOneLine: Story = {
+  name: 'eleven columns, long headers on one line',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Without `wrapHeader` a header never wraps: “items missing”, “next check date” and “last check result” each set the width of their column.',
+      },
+    },
+  },
+  render: () => <VolumeTable wrap={false} />,
+};
+
+export const LongHeadersWrapping: Story = {
+  name: 'eleven columns, long headers that wrap',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`wrapHeader: true` on the three columns with a long header: the label wraps between its words, the sort arrow stays on the first line, and no line break element or CSS of the page is needed.',
+      },
+    },
+  },
+  render: () => <VolumeTable wrap />,
 };
 
 export const LongFirstWord: Story = {

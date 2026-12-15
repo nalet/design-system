@@ -17,6 +17,15 @@ attached to its GitHub release.
   the column sets `align: 'right'` so the header sits over the figures. New
   stories, "numbers", "numbers in german" and "numbers in a table".
 
+- **Data table: `wrapHeader` on a column** (#18). A column opts in to a header
+  that wraps between its words, so a label of two or three words ("items
+  missing") no longer sets the column's width. A word is never broken, the sort
+  arrow stays on the first line at the end of the cell, and the header's name for
+  a screen reader is the whole label. In a header row where one header wraps,
+  every header sits on the row's bottom edge. A table whose columns do not set
+  the option is unchanged. New stories, "eleven columns, long headers on one
+  line" and "eleven columns, long headers that wrap".
+
 ### fixed
 
 - **Data table: `growing` given after the first draw is honoured** (#19). A

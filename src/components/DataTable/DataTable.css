@@ -70,6 +70,35 @@
   flex: none;
 }
 
+/* a column that opts in (`wrapHeader`): its label wraps between words, never
+   inside one, so it no longer sets the column's width. the sort arrow stays on
+   the first line, at the end of the label as before. */
+.nc-dt__th--wrap {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.nc-dt__th--wrap .nc-dt__sort {
+  align-items: flex-start;
+  white-space: normal;
+  line-height: 1rem;
+  text-align: inherit;
+}
+
+.nc-dt__th--wrap .nc-dt__sortglyph {
+  margin-top: 0.125rem;
+}
+
+/* in a header row where one label wraps, every header sits on the row's
+   bottom edge, so a one-line label stands on the same line as the last line of
+   a wrapped one, next to the data it names. a row with no wrapping header keeps
+   its labels centred, as before. */
+.nc-dt__head tr:has(> .nc-dt__th--wrap) > .nc-dt__th {
+  vertical-align: bottom;
+}
+
 .nc-dt__cell {
   padding: var(--s-2) var(--s-3);
   border-bottom: 1px solid var(--border);

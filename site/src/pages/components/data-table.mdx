@@ -9,7 +9,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import MotionFrame from '@site/components/MotionFrame.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, TwoWordStatus, RowDetails, LinksInCells, LongFirstWord, Loading, Empty } from '@site/examples/data-table';
+import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, TwoWordStatus, RowDetails, LinksInCells, LongHeadersOnOneLine, LongHeadersWrapping, LongFirstWord, Loading, Empty } from '@site/examples/data-table';
 import { RowPress, DenseTable, MenuPerRow, ButtonsPerRow, StatesInWords, ColourOnly, NothingMissing, NoEmptyState } from '@site/demos/components/data-table';
 
 # data table
@@ -139,6 +139,25 @@ Today: when the column the rows are sorted by pops in, its sort button goes with
 
 <Example column label="a table 640px wide that moves its low columns at 800px, live">
   <PopInEarlier client:visible />
+</Example>
+
+### long headers
+
+A header stays on one line, so a label of two or three words, such as “items missing”, sets the width of its column. A column can let its header wrap instead.
+
+- The option is made per column, so no table changes until a column asks. A table keeps one line for every header it does not ask about.
+- The label wraps between its words and never inside a word, so the least width of the column is its longest word.
+- The sort arrow stays on the first line, at the end of the cell as before. A header that is aligned to the right wraps at the right.
+- Every header of a row in which one wraps sits on the row's bottom edge, so a one-line label stands on the same line as the last line of a wrapped one, next to the data it names. A header row in which nothing wraps keeps its labels centred.
+- A screen reader reads the whole label, as for a header on one line.
+- Keep a label to two or three words. A header that needs more is a sentence: shorten it, or say the rest in the table's heading.
+
+<Example column label="eleven columns, three long headers on one line, live">
+  <LongHeadersOnOneLine client:visible />
+</Example>
+
+<Example column label="the same table with the three headers wrapping, live">
+  <LongHeadersWrapping client:visible />
 </Example>
 
 ### links in a cell
@@ -328,6 +347,7 @@ Today:
 | Selection column | `selectable`. 32px wide, holding the 16px checkbox. |
 | Group row | One cell across every column on `--bg-2`, padding 6px 12px, at least 28px tall. Three tracks 8px apart: a 12px caret in `--fg-muted` (down while open, right while closed), the label, the group action. The label is mono 600 12px in `--fg`, as written (not lowercased), and it wraps onto more lines, whole, never cut and with no ellipsis; a long word breaks anywhere. The caret, the count and the action stay on its first line. Its track can shrink, so a long name never widens the table. The action is a small ghost button. |
 | Data row | Cells padded 8px 12px, a 1px `--border` rule below, 13px in `--fg-2`, vertically centred. Cells take the page's font; the table cells set their own. Hover: `--surface-2`. Selected: `--surface-selected` and a 2px `--cloud-blue` rule on the leading edge. |
+| Header that wraps | `wrapHeader` on a column: `white-space: normal` with `overflow-wrap: normal` and `word-break: normal`, so the label breaks at spaces only. The sort button aligns its items to the start, so the arrow stays on the first line (2px below its top, in a 16px line). Every header in a row with one wrapping header has `vertical-align: bottom`. |
 | Link in a cell | An `a[href]` in a cell with no class containing `nc-`: `--cloud-blue`, underlined, `text-underline-offset: 0.2em`; hover `--fg`; keyboard focus a 2px `--focus-ring` outline, 1px out. The rule is written with `:where()`, so its specificity is zero. |
 | Row header | The first column, or the one marked `rowHeader`, in `--fg`. Pop-ins sit under its content. |
 | Highlight | `rowHighlight`: a 3px rule in the state's colour (`--state-error`, `--state-warning`, …) on the leading edge, in place of the blue selection rule on a selected row. |

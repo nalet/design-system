@@ -35,6 +35,14 @@ export interface DataTableColumn<Row> {
    */
   sortable?: boolean;
   align?: 'left' | 'right' | 'center';
+  /**
+   * Lets this column's header wrap between its words onto a second or third
+   * line, so a label of two or three words does not set the column's width.
+   * A word is never broken, the sort arrow stays on the first line, and the
+   * header's name for a screen reader is the whole label. Default: the header
+   * is on one line.
+   */
+  wrapHeader?: boolean;
   width?: number | string;
   /**
    * Responsive priority, by the table's own width. High always shows; low
@@ -973,7 +981,7 @@ export function DataTable<Row>({
         key={c.id}
         scope="col"
         aria-sort={isSorted ? sort!.direction : undefined}
-        className="nc-dt__th"
+        className={cx('nc-dt__th', c.wrapHeader && 'nc-dt__th--wrap')}
         style={{ textAlign: c.align ?? 'left', width: c.width }}
       >
         {sortable ? (

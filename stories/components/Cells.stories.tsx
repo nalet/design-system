@@ -101,6 +101,7 @@ const COUNTS: Count[] = [
 /** A number column sets `align: 'right'`, so the header sits over the figures; the unit, if any, goes in the header. */
 export const NumbersInATable: Story = {
   name: 'numbers in a table',
+  parameters: { layout: 'padded' },
   render: () => (
     <DataTable<Count>
       aria-label="counts"

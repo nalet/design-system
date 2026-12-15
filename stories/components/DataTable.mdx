@@ -73,6 +73,14 @@ A status of two words in a table that follows its box: in the narrow layout the 
 
 <Canvas of={DataTableStories.TwoWordStatus} />
 
+Eleven columns with three long headers (“items missing”, “next check date”, “last check result”), first on one line, as every header is by default:
+
+<Canvas of={DataTableStories.LongHeadersOnOneLine} />
+
+The same table with `wrapHeader: true` on those three columns. It needs no line break element and no CSS of the page.
+
+<Canvas of={DataTableStories.LongHeadersWrapping} />
+
 A plain link in a cell, in the first cell and in another one: the system's link blue, an underline and its focus ring.
 
 <Canvas of={DataTableStories.LinksInCells} />
@@ -125,6 +133,7 @@ Each column is an object with these fields:
 | `firstSortDirection` | The direction of the first click: `ascending` (default) or `descending`. Dates usually want `descending`. |
 | `sortable` | `false` takes the column's sort button away. Default: a column sorts when it has `sortValue` or `compare`, and every column does under `manualSort`. |
 | `align` | `left` (default), `right` or `center`, for the header and the cells. A column of `NumberCell`s sets `right`: the header then sits over the figures. A count that was counted shows 0; one that is not known or cannot apply is `null`, which the cell shows as a dash read as “no value” (see [table cells](?path=/docs/components-data-display-table-cells--docs)). |
+| `wrapHeader` | `true` lets the column's header wrap between its words, so a label of two or three words does not set the column's width. Default: one line. See long headers. |
 | `width` | A width for the column, a number of px or a CSS length, set on its header. |
 | `importance` | `high` (the default), `medium` or `low`. See pop-in. |
 | `popinLabel` | The label a popped-in value carries. Default: the header when it is a string, otherwise the `id`. An empty string shows the value alone. |
@@ -189,6 +198,14 @@ Each column is an object with these fields:
 - Which columns move is decided from the frame's width alone, measured when the table is drawn and whenever the frame changes (`useElementWidth`). The decision has no margin and no hold: the same width gives the same layout. A frame whose width changes after the first draw (a scrollbar that comes when the rows arrive, a late style) can cross a width and move the columns; where a page is just tall enough for a scrollbar once the columns have moved, it can settle either way, since the scrollbar takes its width from the frame. `scrollbar-gutter: stable` on the page keeps the frame's width independent of the table's height.
 - A popped-in column whose `cell` returns `null`, `undefined`, a boolean or `''` for a row is left out of that row. Where the cell is a component that renders nothing, CSS hides the pair (`:has`).
 - While a row has popped-in values, its row header carries `aria-labelledby`, its own content, and `aria-describedby`, the values with their labels. Without any, it is a plain `th scope="row"` as before.
+
+### long headers
+
+- A header is on one line (`.nc-dt__th` is `white-space: nowrap`). `wrapHeader: true` on a column adds `nc-dt__th--wrap` to its `th`: the label wraps at spaces only (`overflow-wrap: normal`, `word-break: normal`), so a word is never broken.
+- Without the option nothing changes: the class is not added and no rule applies.
+- The sort button stays a button with the label and the arrow in it. With the option its items align to the start, so the arrow sits on the first line, after the label's box and at the end of the cell. The button's name is the whole label.
+- In a header row where at least one `th` wraps, every `th` is `vertical-align: bottom` (`:has()`): a one-line label stands on the same line as the last line of a wrapped one. A row where none wraps stays centred.
+- The option does not narrow a column below its longest word, and it does not shrink a table that has room: columns share the table's width as before, and a label only wraps when the width is short.
 
 ### links in a cell
 

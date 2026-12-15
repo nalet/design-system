@@ -61,6 +61,10 @@ Sorting with `sort` and `onSortChange`, over columns that have a `sortValue`. Th
 
 <Canvas of={DataTableStories.Growing} />
 
+`growing={20}` with `growingStart={230}`: the first draw shows 230 rows, “show more” adds 20.
+
+<Canvas of={DataTableStories.GrowingBroughtBack} />
+
 `importance: 'low'` on `aired`, in a frame 380px wide, so the column pops in: its values move under each row's name, with their label.
 
 <Canvas of={DataTableStories.PopIn} />
@@ -188,6 +192,19 @@ Each column is an object with these fields:
 - `formatGrowing(shown, total)` changes the count's words, and only the count: “show n more” comes from the words.
 - The limit only grows, and `growingResetKey` starts it over: a change of its value goes back to one page.
 - `growing` may be given, changed or taken away after the first draw: a table that gets it shows its first page, and one that loses it shows every row. A table does not need `growing` while its rows load.
+- `growingStart` is the count of the first draw, for a list brought back as it was left. `growing` stays the step. It is read at the first draw only.
+
+| case | shows |
+| --- | --- |
+| `growingStart` above `growing` | that many rows at the first draw |
+| `growingStart` missing, not finite, zero or below, or below `growing` | one step, `growing` |
+| `growingStart` above the number of rows | every row, no “show more” |
+| “show more” | `growing` more, not the start count |
+| `growingResetKey` or `growing` changes | one page; the start count is not used again |
+| `growingStart` changes after the first draw | nothing |
+| no `growing` | every row; `growingStart` does nothing |
+
+- The table has no callback for the count it shows. A page that brings a list back keeps the count itself and gives it as `growingStart` the next time.
 - Pass a string or a number that changes with the filters, such as ``growingResetKey={`${tab}|${query}`}``. An object made on every render would reset it on every render.
 
 ### pop-in

@@ -135,6 +135,14 @@ export interface DataTableProps<Row> {
 
   /** Show this many rows, then "show more" adds as many again. Omit to show every row. */
   growing?: number;
+  /**
+   * How many rows the first draw shows, when that is more than one step: a
+   * list that comes back as it was left. "Show more" still adds `growing`. Read
+   * at the first draw only; a change of `growingResetKey` or of `growing` starts
+   * over at one page. Without `growing` it does nothing. Missing, not finite,
+   * zero or below, or below `growing`: the first draw shows one step.
+   */
+  growingStart?: number;
   /** A change of this value (e.g. the active filters) starts growing over. */
   growingResetKey?: unknown;
   /** How the growing count reads. Default "100 of 2,500", in the page's language. */
@@ -534,6 +542,7 @@ export function DataTable<Row>({
   onCollapsedGroupsChange,
   defaultCollapsedGroups,
   growing,
+  growingStart,
   growingResetKey,
   formatGrowing,
   rowDetails,
@@ -611,7 +620,13 @@ export function DataTable<Row>({
 
   // ---- growing ------------------------------------------------------------
   const pageSize = growing && growing > 0 ? growing : Infinity;
-  const [limit, setLimit] = React.useState(pageSize);
+  // the first draw may start further than one step (`growingStart`); nothing
+  // after it reads that count again.
+  const [limit, setLimit] = React.useState(() =>
+    growingStart !== undefined && Number.isFinite(growingStart) && Math.floor(growingStart) > pageSize
+      ? Math.floor(growingStart)
+      : pageSize,
+  );
   const resetRef = React.useRef(growingResetKey);
   const pageSizeRef = React.useRef(pageSize);
   if (resetRef.current !== growingResetKey || pageSizeRef.current !== pageSize) {

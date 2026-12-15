@@ -65,6 +65,7 @@ const meta: Meta<DataTableProps<BacklogItem>> = {
     loading: { control: 'boolean' },
     stickyHeader: { control: 'boolean' },
     growing: { control: 'number' },
+    growingStart: { control: 'number' },
   },
 };
 export default meta;
@@ -188,6 +189,33 @@ export const Growing: Story = {
         groupBy={backlogGroup}
         groupHeader={(g) => backlogGroupLabel(g.key)}
         growing={100}
+        {...t}
+      />
+    );
+  },
+};
+
+export const GrowingBroughtBack: Story = {
+  name: 'growing, a list brought back',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`growing={20}` is the step and `growingStart={230}` the count of the first draw: 230 rows at first, then “show more” adds 20. A new `growingResetKey` goes back to one page of 20.',
+      },
+    },
+  },
+  render: function GrowingBroughtBack() {
+    const t = useTable(ALL);
+    return (
+      <DataTable<BacklogItem>
+        aria-label="missing episodes"
+        columns={BACKLOG_COLUMNS}
+        rowKey={(b) => b.id}
+        rowLabel={code}
+        selectable
+        growing={20}
+        growingStart={230}
         {...t}
       />
     );

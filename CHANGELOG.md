@@ -9,6 +9,20 @@ attached to its GitHub release.
 
 ### added
 
+- **Data table: `growingStart`, a first count apart from the step** (#41).
+  `growing` was both the count the table starts with and the step "show more"
+  adds, and a change of it after the first draw starts over at one page, so a
+  list that comes back as it was left could not start with the rows it had
+  shown. `growingStart` is the count of the first draw; `growing` stays the
+  step. A start above the step shows that many rows (230 with a step of 20:
+  "show more" shows 250); a start that is missing, not finite, zero or below, or
+  below the step shows one step, as before; a start above the number of rows
+  shows every row with no "show more". A new `growingResetKey`, or a change of
+  `growing`, goes back to one page and the start is not used again; a change of
+  `growingStart` after the first draw does nothing; without `growing` it does
+  nothing. The table has no callback for the count it shows: the page keeps
+  the count itself. New story, "growing, a list brought back"; the data table's
+  page has a part on bringing a list back.
 - **`TextLink` and the class `nc-link`** (#38). A link anywhere outside a data
   table's cell now has the system's look: the link blue, an underline set
   0.2em away, the text colour on hover, the focus ring on keyboard focus, and no

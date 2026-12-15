@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cx } from '../../lib/cx';
-import { dateLanguage, pageLanguage, useLanguage } from '../../lib/language';
+import { dateLanguage, formatCount, pageLanguage, useLanguage } from '../../lib/language';
 import { Status, type StatusProps } from '../Status/Status';
 import '../../lib/a11y.css';
 import './cells.css';
@@ -194,6 +194,34 @@ export function DateCell({
       ) : null}
     </span>
   );
+}
+
+export interface NumberCellProps {
+  /** A count or a measure. `null`, `undefined` and `NaN` mean there is nothing to show. Zero is a number: it shows 0. */
+  value: number | null | undefined;
+  className?: string;
+}
+
+/**
+ * NumberCell — a number written the way the cell's language writes it
+ * ("2,500", "2.500" on a German page), in tabular figures, at the end of the
+ * cell. Zero is a count that was counted and shows 0. A cell with nothing to
+ * show draws the system's dash, read as "no value": the count is not known, or
+ * cannot apply. There is no unit, no sign and no colour: a unit goes in the
+ * column's header. Set `align: 'right'` on the column so the header sits over
+ * the figures.
+ */
+export function NumberCell({ value, className }: NumberCellProps) {
+  const { lang, words } = useLanguage();
+  if (value == null || typeof value !== 'number' || !Number.isFinite(value)) {
+    return (
+      <span className={cx('nc-cell-number', 'nc-cell-number--empty', className)}>
+        <span aria-hidden="true">—</span>
+        <span className="nc-sr-only">{words.facts.noValue}</span>
+      </span>
+    );
+  }
+  return <span className={cx('nc-cell-number', className)}>{formatCount(value, lang)}</span>;
 }
 
 export interface IdentifierCellProps {

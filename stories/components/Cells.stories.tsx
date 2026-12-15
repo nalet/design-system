@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DateCell, IdentifierCell, Language, StatusCell, type DateCellProps } from '../../src';
+import { DataTable, DateCell, IdentifierCell, Language, NumberCell, StatusCell, type DateCellProps } from '../../src';
 
 const NOW = new Date('2026-10-17T12:00:00Z');
 
@@ -53,6 +53,66 @@ export const DatesInGerman: Story = {
         <DateCell value={null} />
       </div>
     </Language>
+  ),
+};
+
+/** A count, a zero that was counted, a large number and a value that is not known. */
+export const Numbers: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--s-2)', width: 120 }}>
+      <NumberCell value={12} />
+      <NumberCell value={0} />
+      <NumberCell value={2500} />
+      <NumberCell value={1234567} />
+      <NumberCell value={null} />
+    </div>
+  ),
+};
+
+/** The same numbers inside German: the separators and “kein wert” are the language's own. */
+export const NumbersInGerman: Story = {
+  name: 'numbers in german',
+  render: () => (
+    <Language lang="de">
+      <div style={{ display: 'grid', gap: 'var(--s-2)', width: 120 }}>
+        <NumberCell value={12} />
+        <NumberCell value={0} />
+        <NumberCell value={2500} />
+        <NumberCell value={1234567} />
+        <NumberCell value={null} />
+      </div>
+    </Language>
+  ),
+};
+
+interface Count {
+  id: string;
+  name: string;
+  total: number | null;
+  missing: number | null;
+}
+const COUNTS: Count[] = [
+  { id: 'a', name: 'volume-1', total: 2500, missing: 0 },
+  { id: 'b', name: 'volume-2', total: 18, missing: 3 },
+  { id: 'c', name: 'volume-3', total: 0, missing: 0 },
+  { id: 'd', name: 'volume-4', total: null, missing: null },
+];
+
+/** A number column sets `align: 'right'`, so the header sits over the figures; the unit, if any, goes in the header. */
+export const NumbersInATable: Story = {
+  name: 'numbers in a table',
+  render: () => (
+    <DataTable<Count>
+      aria-label="counts"
+      stickyHeader={false}
+      rows={COUNTS}
+      rowKey={(r) => r.id}
+      columns={[
+        { id: 'name', header: 'volume', cell: (r) => <IdentifierCell title={r.name} /> },
+        { id: 'total', header: 'items', align: 'right', cell: (r) => <NumberCell value={r.total} /> },
+        { id: 'missing', header: 'missing', align: 'right', cell: (r) => <NumberCell value={r.missing} /> },
+      ]}
+    />
   ),
 };
 

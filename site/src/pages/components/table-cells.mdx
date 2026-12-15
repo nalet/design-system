@@ -1,22 +1,22 @@
 ---
 layout: ../../layouts/Doc.astro
 title: table cells
-description: Three ready-made cells for the columns of a data table. A status with its reason, a date said two ways and the name of each row then look and read the same in every table.
+description: Four ready-made cells for the columns of a data table. A status, a date said two ways, a number and the name of each row then look and read the same in every table.
 component: table-cells
 ---
-import { DateCell, IdentifierCell, Kbd, StatusCell } from '@nalet/design-system';
+import { DateCell, IdentifierCell, Kbd, NumberCell, StatusCell } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
 import { STORY_NOW } from '@stories/_data/backlog';
-import { Statuses, Dates, DatesInGerman, Identifiers } from '@site/examples/table-cells';
+import { Statuses, Dates, DatesInGerman, Numbers, NumbersInGerman, NumbersInATable, Identifiers } from '@site/examples/table-cells';
 import { CellsInATable } from '@site/demos/components/table-cells';
 
 # table cells
 
-Table cells are three ready-made cells for the columns of a <C slug="data-table" />, so every table says the same things the same way. The status cell shows a status, the date cell a date, and the identifier cell what names the row. Each cell holds one fact.
+Table cells are four ready-made cells for the columns of a <C slug="data-table" />, so every table says the same things the same way. The status cell shows a status, the date cell a date, the number cell a number, and the identifier cell what names the row. Each cell holds one fact.
 
-<Example column label="the three cells in a data table">
+<Example column label="the cells in a data table">
   <CellsInATable />
 </Example>
 
@@ -24,6 +24,7 @@ Table cells are three ready-made cells for the columns of a <C slug="data-table"
 
 - **Status cell.** For the state column of a data table: one status per row, from the object's one table of states.
 - **Date cell.** For a date column where age matters: “aired”, “last searched”, “created”, “expires”.
+- **Number cell.** For a column of counts or measures: “items”, “missing”, “size in GB”. The column is aligned to the right, so its header sits over the figures.
 - **Identifier cell.** For the <Term id="row-header">row header</Term> column: what people call the row, with its full name on a quieter second line.
 
 ## when to use something else
@@ -31,7 +32,7 @@ Table cells are three ready-made cells for the columns of a <C slug="data-table"
 - **For a status outside a table**, such as beside a heading, in a card or in a sentence. Use a <C slug="status" /> on its own. The status cell is the same status, sized for a row.
 - **For a message about the whole list**, such as “105 titles can't be checked”. That is a <C slug="banner" /> above the table, not a status in every row.
 - **For tags, kinds and categories.** They aren't states. Use a <C slug="badge" />.
-- **For numbers and sizes.** Use a plain column, aligned to the right, with the unit in its header. The content rules of the <C slug="table" /> show how.
+- **For a number with a unit, a sign or a colour.** The number cell writes a number and nothing else. The unit goes in the column's header, “size in GB”; whether a change is up or down is a column of its own, as a status.
 - **For why a row is in its state, or what happens next.** A reason is a sentence: it stands in the [row's details](/design-system/components/data-table/#a-rows-details). What happens next is a date, in a column of its own, such as “next search”. A count is a number, in a column of its own. None of them goes into the status cell.
 
 ## anatomy
@@ -47,6 +48,11 @@ Table cells are three ready-made cells for the columns of a <C slug="data-table"
 2. **Date.** The date itself, in lowercase: “12 oct 2026”, with the day, the short month and the year. Resting the pointer on it shows the full weekday, date and time.
 3. **How long ago** (on unless you turn it off). In a quieter colour: “5d ago” on screen, “5 days ago” for a <Term id="screen-reader">screen reader</Term>.
 4. **Empty.** A dash in the quieter colour, read as “no date”.
+
+### number cell
+
+1. **Number.** In monospace with <Term id="tabular-figures">tabular figures</Term>, at the end of the cell, so the figures of a column line up. It is written the way the page's language writes it: “2,500” in English, “2.500” in German. No unit, no sign, no colour.
+2. **Empty.** A dash in the quieter colour, read as “no value”.
 
 ### identifier cell
 
@@ -97,6 +103,31 @@ Those are the English forms. The cell writes in the language of the page it is o
   <DatesInGerman />
 </Example>
 
+### number cell
+
+Zero and empty are two different facts:
+
+| the cell holds | shows | read as |
+| --- | --- | --- |
+| A count that was counted, and it is none | 0 | “0” |
+| A count that is not known yet, or cannot apply to the row | A dash | “no value” |
+
+Zero is shown as 0, never as a dash and never as blank: “0 missing” is an answer. A dash says there is no answer for this row, for instance a volume that was never scanned. A column that sets `align: 'right'` puts its header over the figures; that option belongs to the column, not to the cell.
+
+<Example label="number cells: a count, a zero, large numbers and a value that is not known">
+  <Numbers />
+</Example>
+
+On a page in another language the separators and the words for the empty cell are that language's own.
+
+<Example label="the same numbers inside German">
+  <NumbersInGerman />
+</Example>
+
+<Example column label="number columns in a data table">
+  <NumbersInATable />
+</Example>
+
 ### identifier cell
 
 The title is what identifies the row; the text is a second line, when there is one to give. The title can be a link to the row's own page.
@@ -117,6 +148,7 @@ The full keyboard map is on the table cells' [React page](/design-system/react/?
 
 - **Status cell.** Screen readers skip the glyph: the words carry the state, and warnings and errors are read with their state first, as in “error: needs attention”.
 - **Date cell.** The date is read as it is written, “12 Oct 2026”, because the lowercase is only a style. Then comes how long ago, in words: “5 days ago”. Screen readers skip the short “5d ago”. An empty value is read as “no date”. All three are in the language of the page: “12. Okt. 2026”, “vor 5 Tagen”, “kein datum”.
+- **Number cell.** The number is read as it is written in the page's language, “2,500” or “2.500”. Zero is read as “0”. An empty value is read as “no value”, in the page's language: “kein wert”.
 - **Identifier cell.** Plain text. As the row header, it names the row for every other cell in it.
 
 Today:
@@ -129,6 +161,7 @@ Today:
 - **Status.** The state in the object's own words, one to three words: “missing”, “on its way”, “needs attention”. Write the vocabulary once, as the [status vocabulary](/design-system/patterns/status-vocabulary/) describes, and use it in every row.
 - **One status, one value.** No count in it, no reason and no second status: “failed”, not “3 failed, retried twice”. The count gets a column, the reason the row's details.
 - **Dates.** Give the cell the date itself and let it write the date out; don't turn the date into text beforehand. A date is one value. Keep how long ago beside it where it matters how recent a date is, as for “aired” or “last searched”. Turn it off where it doesn't, as for a fixed release date, and in a column people export.
+- **Numbers.** Give the cell the number itself, not a text; it writes the separators. A count that was counted shows 0; a count that is not known or cannot apply is `null`, which shows the dash. Put the unit in the header, “size in GB”, not in the cell.
 - **Identifier.** The title is what people call the row, “S04E07” or “worker-2”; the text is its name, spelled the way the name is spelled: “The Long Way Round”. The second line is the name and nothing else: what else is known about the row has columns of its own. Don't use an internal id, a long string of letters and digits, as the title.
 
 ## do and don't
@@ -152,6 +185,19 @@ Today:
   </Do>
   <Dont caption="A time to the second, and nothing that says how long ago: people do the sums for every row.">
     <DateCell value="2026-10-12T20:00:00Z" now={STORY_NOW} relative={false} format={{ year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }} />
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do caption="A count that was counted and found none shows 0.">
+    <div style={{ width: '80px' }}>
+      <NumberCell value={0} />
+    </div>
+  </Do>
+  <Dont caption="A zero left empty: the dash says nobody knows, and the row did count.">
+    <div style={{ width: '80px' }}>
+      <NumberCell value={null} />
+    </div>
   </Dont>
 </DoDont>
 
@@ -190,6 +236,8 @@ Today:
 | Date | Date | A `<time>` with the ISO `datetime`, in `--fg-2`, lowercased with `text-transform`. Its `title` holds the full weekday, date and time (`dateStyle: 'full'`, `timeStyle: 'short'`). |
 | Date | How long ago | `relative` (default `true`), in `--fg-dim`, lowercased with `text-transform`. The short form is `aria-hidden`; the long form is visually hidden. |
 | Date | Empty | `emptyText`, by default an em dash (—), `aria-hidden`, in `--fg-dim`, and a visually hidden “no date”, in the page's language. |
+| Number (`NumberCell`) | Number | `value`, written with the page's language's number format. JetBrains Mono 12px, `--fg-2`, `font-variant-numeric: tabular-nums`, `display: block`, `text-align: end`, on one line. No unit, sign or colour. |
+| Number | Empty | `null`, `undefined` or `NaN`: an em dash (—), `aria-hidden`, in `--fg-dim`, and a visually hidden “no value”, in the page's language (`facts.noValue`). Zero is not empty: it shows 0. |
 | Identifier (`IdentifierCell`) | Wrapper | An `inline-flex` column with 2px between its lines, `min-width: 0`. |
 | Identifier | Title | `title`, any node, a link included. JetBrains Mono 13px, `--fg`. |
 | Identifier | Text | `text`. Inter 12px, `--fg-muted`, on one line (`white-space: nowrap`), with `text-overflow: ellipsis` and no tooltip. |

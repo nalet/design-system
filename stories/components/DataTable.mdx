@@ -120,7 +120,7 @@ Each column is an object with these fields:
 | `compare` | `(a, b) => number`: the other way to make the column sortable, with a full comparator. It wins over `sortValue`. |
 | `firstSortDirection` | The direction of the first click: `ascending` (default) or `descending`. Dates usually want `descending`. |
 | `sortable` | `false` takes the column's sort button away. Default: a column sorts when it has `sortValue` or `compare`, and every column does under `manualSort`. |
-| `align` | `left` (default), `right` or `center`, for the header and the cells. |
+| `align` | `left` (default), `right` or `center`, for the header and the cells. A column of `NumberCell`s sets `right`: the header then sits over the figures. A count that was counted shows 0; one that is not known or cannot apply is `null`, which the cell shows as a dash read as “no value” (see [table cells](?path=/docs/components-data-display-table-cells--docs)). |
 | `width` | A width for the column, a number of px or a CSS length, set on its header. |
 | `importance` | `high` (the default), `medium` or `low`. See pop-in. |
 | `popinLabel` | The label a popped-in value carries. Default: the header when it is a string, otherwise the `id`. An empty string shows the value alone. |

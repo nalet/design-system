@@ -154,8 +154,8 @@ export type {
   SortDirection,
   SortValue,
 } from './components/DataTable/DataTable';
-export { StatusCell, DateCell, IdentifierCell, relativeDay } from './components/DataTable/cells';
-export type { StatusCellProps, DateCellProps, IdentifierCellProps } from './components/DataTable/cells';
+export { StatusCell, DateCell, NumberCell, IdentifierCell, relativeDay } from './components/DataTable/cells';
+export type { StatusCellProps, DateCellProps, NumberCellProps, IdentifierCellProps } from './components/DataTable/cells';
 
 // a product's main navigation: its views in a rail, or in a tab bar
 export { Rail } from './components/Rail/Rail';

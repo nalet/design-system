@@ -62,7 +62,7 @@ export const COMPONENTS: ComponentEntry[] = [
 
   // data display
   { slug: 'data-table', name: 'data table', exports: ['DataTable'], role: 'data display', summary: 'A list people work through: they sort it, select rows, open groups and load more.', react: 'components-data-display-data-table' },
-  { slug: 'table-cells', name: 'table cells', exports: ['StatusCell', 'DateCell', 'IdentifierCell'], role: 'data display', summary: 'A status with its reason, a date said both ways, an identifier.', react: 'components-data-display-table-cells' },
+  { slug: 'table-cells', name: 'table cells', exports: ['StatusCell', 'DateCell', 'NumberCell', 'IdentifierCell'], role: 'data display', summary: 'A status with its reason, a date said both ways, a number, an identifier.', react: 'components-data-display-table-cells' },
   { slug: 'table', name: 'table', exports: ['Table'], role: 'data display', summary: 'A simple table for a short list that people only read.', react: 'components-data-display-table' },
   { slug: 'badge', name: 'badge', exports: ['Badge'], role: 'data display', summary: 'A label, a count, a tag: not a status.', react: 'components-data-display-badge' },
   { slug: 'avatar', name: 'avatar', exports: ['Avatar'], role: 'data display', summary: "The square that stands for a person: their picture or their initials.", react: 'components-data-display-avatar' },

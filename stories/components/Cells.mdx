@@ -1,6 +1,6 @@
 import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
 import * as CellsStories from './Cells.stories';
-import { DateCell, IdentifierCell, StatusCell } from '../../src';
+import { DateCell, IdentifierCell, NumberCell, StatusCell } from '../../src';
 
 <Meta of={CellsStories} />
 
@@ -26,15 +26,27 @@ The same dates inside `<Language lang="de">`: the cell writes the date, how long
 
 <Canvas of={CellsStories.DatesInGerman} />
 
+`NumberCell` with a count, a zero, large numbers and a value that is not known (`null`).
+
+<Canvas of={CellsStories.Numbers} />
+
+The same numbers inside `<Language lang="de">`: the separators and the words for “no value” are the language's.
+
+<Canvas of={CellsStories.NumbersInGerman} />
+
+A number column in a data table. The column sets `align: 'right'`, so its header sits over the figures; the cell keeps its text at the end of the cell too.
+
+<Canvas of={CellsStories.NumbersInATable} />
+
 `IdentifierCell` with a `title`, with and without `text`.
 
 <Canvas of={CellsStories.Identifiers} />
 
-You can see all three at work in every [data table](?path=/docs/components-data-display-data-table--docs) story, which puts them in its `columns`, one per `cell`.
+You can see the cells at work in every [data table](?path=/docs/components-data-display-data-table--docs) story, which puts them in its `columns`, one per `cell`.
 
 ## implementation notes
 
-- There are three cells, `StatusCell`, `DateCell` and `IdentifierCell`, and `relativeDay`, which is the date cell's wording as a function.
+- There are four cells, `StatusCell`, `DateCell`, `NumberCell` and `IdentifierCell`, and `relativeDay`, which is the date cell's wording as a function.
 - `StatusCell` renders a `span` wrapper with a `Status`: one value, with no count and no reason in it.
 - Write the vocabulary once with `defineStates` and spread it in: `<StatusCell {...BACKLOG_STATES[row.state]} />`.
 - `detail` is deprecated. It still draws a line under the status in this version and goes with the next minor version: a date or a count gets a column of its own, a reason the row's details.
@@ -51,6 +63,9 @@ You can see all three at work in every [data table](?path=/docs/components-data-
 - `emptyText` changes only the visible dash, so a screen reader still hears “no date”.
 - The date cell builds one formatter per locale and format and reuses it, so a table of thousands of dates stays quick to render.
 - `relativeDay(then, now, lang)` is the same wording as a function, for a date mentioned outside a cell, such as “last searched 5 days ago”. It returns both forms, `{ short: '5d ago', long: '5 days ago' }`. `now` defaults to the current time, and `lang` to the page's language.
+- `NumberCell` writes `value` with `formatCount`, the page's language's way: “2,500” in English, “2.500” in German. It is a `span` in tabular figures, a block at the end of its cell (`text-align: end`), with no unit, no sign and no colour. A unit goes in the column's header.
+- A number column sets `align: 'right'` on the column: the header and the cells then sit at the right together. The cell does not do that for the header.
+- Zero is a count that was counted: `value={0}` shows 0. `null`, `undefined` and `NaN` mean the count is not known or cannot apply: the cell shows the dash, `aria-hidden`, and a visually hidden “no value” (`facts.noValue`, the word the facts list uses, in the page's language).
 - `IdentifierCell`'s `title` and `text` both take any node, a link included.
 
 | key | does |
@@ -70,6 +85,12 @@ You can see all three at work in every [data table](?path=/docs/components-data-
 `DateCell` takes only the props below, and there is no `ref`.
 
 <ArgTypes of={DateCell} />
+
+### number cell
+
+`NumberCell` takes only the props below, and there is no `ref`.
+
+<ArgTypes of={NumberCell} />
 
 ### identifier cell
 

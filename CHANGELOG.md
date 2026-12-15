@@ -7,6 +7,16 @@ attached to its GitHub release.
 
 ## unreleased
 
+### added
+
+- **Table cells: `NumberCell`** (#18). A number written the way the page's
+  language writes it ("2,500", "2.500" in German), in tabular figures, at the
+  end of its cell. Zero shows 0; `null`, `undefined` and `NaN` show the dash,
+  read as "no value" in the page's language (the word the facts list already
+  has). It has no unit, sign or colour: a unit goes in the column's header, and
+  the column sets `align: 'right'` so the header sits over the figures. New
+  stories, "numbers", "numbers in german" and "numbers in a table".
+
 ### fixed
 
 - **Data table: `growing` given after the first draw is honoured** (#19). A

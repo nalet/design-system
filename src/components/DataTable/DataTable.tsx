@@ -8,6 +8,7 @@ import { Button } from '../Button/Button';
 import '../../lib/a11y.css';
 import '../../lib/link.css';
 import './DataTable.css';
+import { splitHeader } from './splitHeader';
 
 export type SortDirection = 'ascending' | 'descending';
 
@@ -37,8 +38,10 @@ export interface DataTableColumn<Row> {
   sortable?: boolean;
   align?: 'left' | 'right' | 'center';
   /**
-   * Lets this column's header wrap between its words onto a second or third
-   * line, so a label of two or three words does not set the column's width.
+   * Lets this column's header take at most two lines, so a label of two or
+   * three words does not set the column's width. A plain string of two or more
+   * words is split once, at the word boundary that makes the longer part
+   * shortest; a header of one word or one that is not a string is unchanged.
    * A word is never broken, the sort arrow stays on the first line, and the
    * header's name for a screen reader is the whole label. Default: the header
    * is on one line.
@@ -977,6 +980,16 @@ export function DataTable<Row>({
           : 'ascending'
         : (c.firstSortDirection ?? 'ascending'),
     });
+    // a header that may wrap and is a plain string of words is drawn as two
+    // parts, each on one line, so it takes at most two lines.
+    const parts = c.wrapHeader && typeof c.header === 'string' ? splitHeader(c.header) : null;
+    const label = parts ? (
+      <>
+        <span className="nc-dt__th-part">{parts[0]}</span> <span className="nc-dt__th-part">{parts[1]}</span>
+      </>
+    ) : (
+      c.header
+    );
     return (
       <th
         key={c.id}
@@ -991,11 +1004,11 @@ export function DataTable<Row>({
             className={cx('nc-dt__sort', isSorted && 'nc-dt__sort--active')}
             onClick={() => onSortChange!(nextSort())}
           >
-            <span>{c.header}</span>
+            <span>{label}</span>
             <SortGlyph direction={isSorted ? sort!.direction : undefined} />
           </button>
         ) : (
-          c.header
+          label
         )}
       </th>
     );

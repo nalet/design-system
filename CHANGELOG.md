@@ -23,6 +23,25 @@ attached to its GitHub release.
 
 ### fixed
 
+- **A header that may wrap takes at most two lines** (#42). A column with
+  `wrapHeader` could shrink to its header's longest word, so a header of three
+  short words over single digits stood on three lines (“on” / “the” / “way”).
+  A header that is a plain string of two or more words is now drawn as two
+  parts, each on one line (`nc-dt__th-part`, `inline-block`, `nowrap`), with a
+  normal space between: a wide column shows one line, a narrow one breaks only
+  between the parts. The split is at the word boundary that makes the longer
+  part shortest, counted in characters, and on a tie the first part gets more:
+  “on the way” is “on the” and “way”, “next air date” is “next air” and “date”.
+  A header of one word, or one that is not a string, is unchanged; the
+  header's text and the sort button's name are the same string, and the sort
+  glyph stays after the label. The split is a small function, `splitHeader`,
+  with its own tests. Measured: “on the way” over digits in a 220px table is
+  two lines (it was three) and the header row 45px (it was 59px); in the
+  eleven-column story at 1000px “next check date” and “last check result” are
+  two lines each (they were three) and the row 51px (it was 67px). A column
+  may be a little wider than before, as its least width is the longer part, not
+  the longest word. New stories, “a header of three words over single digits”
+  (also sortable).
 - **Switch and checkbox: a field's error no longer reaches the DOM as an
   unknown prop** (#37). A field with an `error` clones its control with
   `invalid: true`; `Switch` and `Checkbox` did not take that prop, passed it on

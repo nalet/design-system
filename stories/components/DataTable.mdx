@@ -77,9 +77,13 @@ Eleven columns with three long headers (“items missing”, “next check date�
 
 <Canvas of={DataTableStories.LongHeadersOnOneLine} />
 
-The same table with `wrapHeader: true` on those three columns. It needs no line break element and no CSS of the page.
+The same table with `wrapHeader: true` on those three columns. It needs no line break element and no CSS of the page. A header takes at most two lines.
 
 <Canvas of={DataTableStories.LongHeadersWrapping} />
+
+A header of three words over single digits: “on the” and “way”, two lines.
+
+<Canvas of={DataTableStories.ThreeWordHeader} />
 
 A plain link in a cell, in the first cell and in another one: the system's link blue, an underline and its focus ring.
 
@@ -133,7 +137,7 @@ Each column is an object with these fields:
 | `firstSortDirection` | The direction of the first click: `ascending` (default) or `descending`. Dates usually want `descending`. |
 | `sortable` | `false` takes the column's sort button away. Default: a column sorts when it has `sortValue` or `compare`, and every column does under `manualSort`. |
 | `align` | `left` (default), `right` or `center`, for the header and the cells. A column of `NumberCell`s sets `right`: the header then sits over the figures. A count that was counted shows 0; one that is not known or cannot apply is `null`, which the cell shows as a dash read as “no value” (see [table cells](?path=/docs/components-data-display-table-cells--docs)). |
-| `wrapHeader` | `true` lets the column's header wrap between its words, so a label of two or three words does not set the column's width. Default: one line. See long headers. |
+| `wrapHeader` | `true` lets the column's header take at most two lines, so a label of two or three words does not set the column's width. Default: one line. See long headers. |
 | `width` | A width for the column, a number of px or a CSS length, set on its header. |
 | `importance` | `high` (the default), `medium` or `low`. See pop-in. |
 | `popinLabel` | The label a popped-in value carries. Default: the header when it is a string, otherwise the `id`. An empty string shows the value alone. |
@@ -201,11 +205,13 @@ Each column is an object with these fields:
 
 ### long headers
 
-- A header is on one line (`.nc-dt__th` is `white-space: nowrap`). `wrapHeader: true` on a column adds `nc-dt__th--wrap` to its `th`: the label wraps at spaces only (`overflow-wrap: normal`, `word-break: normal`), so a word is never broken.
+- A header is on one line (`.nc-dt__th` is `white-space: nowrap`). `wrapHeader: true` on a column adds `nc-dt__th--wrap` to its `th`: the label takes at most two lines and wraps at spaces only (`overflow-wrap: normal`, `word-break: normal`), so a word is never broken.
+- A header that is a plain string of two or more words is drawn as two parts, `nc-dt__th-part` (`display: inline-block`, `white-space: nowrap`), with a normal space between. The split is at the word boundary that makes the longer part shortest, counted in characters; on a tie the first part gets more. “on the way” is “on the” and “way”, “next air date” is “next air” and “date”. A wide column shows one line; a narrow one breaks between the parts only. The text of the header, and the button's name, stay the same string.
+- A header of one word, or one that is not a string, is drawn as it is.
 - Without the option nothing changes: the class is not added and no rule applies.
 - The sort button stays a button with the label and the arrow in it. With the option its items align to the start, so the arrow sits on the first line, after the label's box and at the end of the cell. The button's name is the whole label.
 - In a header row where at least one `th` wraps, every `th` is `vertical-align: bottom` (`:has()`): a one-line label stands on the same line as the last line of a wrapped one. A row where none wraps stays centred.
-- The option does not narrow a column below its longest word, and it does not shrink a table that has room: columns share the table's width as before, and a label only wraps when the width is short.
+- The option does not narrow a column below its longer part, and it does not shrink a table that has room: columns share the table's width as before, and a label only wraps when the width is short.
 
 ### links in a cell
 

@@ -600,11 +600,63 @@ export const LongHeadersWrapping: Story = {
     docs: {
       description: {
         story:
-          '`wrapHeader: true` on the three columns with a long header: the label wraps between its words, the sort arrow stays on the first line, and no line break element or CSS of the page is needed.',
+          '`wrapHeader: true` on the three columns with a long header: the label takes one line or two, never more, the sort arrow stays on the first line, and no line break element or CSS of the page is needed.',
       },
     },
   },
   render: () => <VolumeTable wrap />,
+};
+
+interface Way {
+  id: string;
+  name: string;
+  way: number;
+  date: string;
+}
+const WAYS: Way[] = [
+  { id: 'w1', name: 'volume-1', way: 3, date: '2026-10-21' },
+  { id: 'w2', name: 'volume-2', way: 0, date: '2026-10-19' },
+  { id: 'w3', name: 'volume-3', way: 7, date: '2026-10-23' },
+];
+
+function WayTable({ wrap, sortable }: { wrap: boolean; sortable?: boolean }) {
+  const [sort, setSort] = useState<DataTableSort | null>(null);
+  return (
+    <DataTable<Way>
+      aria-label="volumes on the way"
+      stickyHeader={false}
+      rows={WAYS}
+      rowKey={(r) => r.id}
+      sort={sortable ? sort : undefined}
+      onSortChange={sortable ? setSort : undefined}
+      columns={[
+        { id: 'name', header: 'volume', cell: (r) => r.name, sortValue: (r) => r.name },
+        { id: 'way', header: 'on the way', align: 'right', wrapHeader: wrap, cell: (r) => <NumberCell value={r.way} />, sortValue: (r) => r.way },
+        { id: 'date', header: 'next air date', align: 'right', wrapHeader: wrap, cell: (r) => r.date, sortValue: (r) => r.date },
+      ]}
+    />
+  );
+}
+
+export const ThreeWordHeader: Story = {
+  name: 'a header of three words over single digits',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A header of three words over single digits takes two lines at most: “on the” and “way”. A wide column shows it on one line.',
+      },
+    },
+  },
+  render: () => <WayTable wrap />,
+};
+
+export const ThreeWordHeaderSortable: Story = {
+  name: 'a header of three words, sortable',
+  parameters: {
+    docs: { description: { story: 'The same with sorting: the sort arrow stays on the first line and the button’s name is the whole label.' } },
+  },
+  render: () => <WayTable wrap sortable />,
 };
 
 export const LongFirstWord: Story = {

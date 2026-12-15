@@ -87,6 +87,14 @@
   text-align: inherit;
 }
 
+/* the label of such a column, a plain string of words, is two parts that each
+   stay on one line, so the column may shrink to the longer part and the label
+   takes one line or two, never more. the space between the parts is the break. */
+.nc-dt__th-part {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .nc-dt__th--wrap .nc-dt__sortglyph {
   margin-top: 0.125rem;
 }

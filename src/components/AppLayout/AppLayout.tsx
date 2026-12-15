@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { cx } from '../../lib/cx';
-import { useLanguage } from '../../lib/language';
+import { formatCount, useLanguage } from '../../lib/language';
 import type { NavigateHandler } from '../../lib/navigation';
-import { SideNav, SideNavViews, type SideNavGroup } from '../SideNav/SideNav';
+import { SideNav, SideNavViews, viewNeedsAttention, type SideNavGroup } from '../SideNav/SideNav';
+import '../../lib/a11y.css';
 import { SkipLink } from '../../lib/SkipLink';
 import './AppLayout.css';
 
@@ -62,31 +63,24 @@ export interface AppLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElement
 }
 
 /** What the layout draws: nothing decided yet, the phone's button, the shrunk list, or the list with its names. */
-type Frame = 'unmeasured' | 'narrow' | 'medium' | 'wide';
+export type Frame ='unmeasured' | 'narrow' | 'medium' | 'wide';
 
 /** Below this width of the layout, in px at the usual text size, the views are behind the app's name. */
-const MENU_BELOW = 600;
+export const MENU_BELOW = 600;
 /** Below this width, and from 600, the list is shrunk to its icons: from here the content has 600 beside the list's 240. */
-const SHRUNK_BELOW = 840;
-/**
- * Once a frame is drawn, it is kept for this much under the width it starts
- * at. A frame changes how high the content is, and with that whether the page
- * around the layout has a scrollbar, which takes up to 17 of the layout's
- * width: without the hold, a layout at 840 with such a scrollbar would change
- * its frame for ever.
- */
-const HOLD = 24;
+export const SHRUNK_BELOW = 840;
 
 /**
- * The frame for a width. The first one is decided at 600 and 840 exactly, as
- * the stylesheet decides it before the layout has measured itself. After
- * that, the list keeps its names down to 816 and its place down the side down
- * to 576, and gets them back at 840 and at 600.
+ * The frame for a width, decided where the stylesheet decides it before the
+ * layout has measured itself (AppLayout.css): `inline-size < 37.5rem` is
+ * narrow, `< 52.5rem` is medium, and from 52.5rem, which is 840 at the usual
+ * text size, wide. The width 840 itself falls on the wide side: the
+ * comparison is `<` on both, so a layout is the same at a width whether it
+ * was drawn there or narrowed to it. The width alone decides, with no memory
+ * of the frame before it.
  */
-function frameAt(width: number, last: Frame): Frame {
-  const menuBelow = last === 'medium' || last === 'wide' ? MENU_BELOW - HOLD : MENU_BELOW;
-  const shrunkBelow = last === 'wide' ? SHRUNK_BELOW - HOLD : SHRUNK_BELOW;
-  return width < menuBelow ? 'narrow' : width < shrunkBelow ? 'medium' : 'wide';
+export function frameAt(width: number): Frame {
+  return width < MENU_BELOW ? 'narrow' : width < SHRUNK_BELOW ? 'medium' : 'wide';
 }
 
 /** The page's text size in px: 16 unless the reader, or the page, set another. */
@@ -110,7 +104,7 @@ function useFrame(ref: React.RefObject<HTMLElement | null>): Frame {
       const drawn = entries[0]?.contentRect.width;
       if (drawn == null || !(drawn > 0)) return;
       const width = (drawn * 16) / rootTextSize();
-      setFrame((last) => frameAt(width, last));
+      setFrame(frameAt(width));
     });
     sizes.observe(el);
     return () => sizes.disconnect();
@@ -205,7 +199,7 @@ export const AppLayout = React.forwardRef<HTMLDivElement, AppLayoutProps>(functi
   },
   ref,
 ) {
-  const { words } = useLanguage();
+  const { lang, words } = useLanguage();
   const rootRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
   const barRef = React.useRef<HTMLElement>(null);
@@ -223,6 +217,9 @@ export const AppLayout = React.forwardRef<HTMLDivElement, AppLayoutProps>(functi
   const currentView = current == null ? undefined : views.find((view) => view.href === current);
   // an app without a view has no list, and nothing to open one with.
   const hasViews = views.length > 0;
+  // the views that carry the attention mark: the button shows it too, where the list is out of sight.
+  const marked = views.filter(viewNeedsAttention);
+  const counted = marked.some((view) => view.count != null);
 
   const [menuOpen, setMenuOpen] = React.useState(defaultMenuOpen);
   // the views are open where there is a button to open them from, and nowhere else.
@@ -376,6 +373,18 @@ export const AppLayout = React.forwardRef<HTMLDivElement, AppLayoutProps>(functi
                 </>
               ) : null}
             </span>
+            {marked.length > 0 ? (
+              <>
+                {/* the colour says attention to the eye; these words, with the number of views where they carry numbers, say it to a screen reader. */}
+                <span className="nc-applayout__mark" aria-hidden="true" />
+                {/* a real space, so the name reads "downloads needs attention" in every engine; flex hides it. */}
+                {' '}
+                <span className="nc-sr-only">
+                  {words.sideNav.attention}
+                  {counted ? ` ${formatCount(marked.length, lang)}` : ''}
+                </span>
+              </>
+            ) : null}
             <Arrow />
           </button>
           {open ? (

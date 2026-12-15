@@ -125,8 +125,9 @@ describe('AppLayout.css', () => {
     const source = readFileSync(join('src', 'components', 'AppLayout', 'AppLayout.tsx'), 'utf8');
     expect(/const MENU_BELOW = (\d+);/.exec(source)?.[1]).toBe(String(37.5 * 16));
     expect(/const SHRUNK_BELOW = (\d+);/.exec(source)?.[1]).toBe(String(52.5 * 16));
-    // and holds a frame for more than a scrollbar takes, the widest of which is 17.
-    expect(Number(/const HOLD = (\d+);/.exec(source)?.[1])).toBeGreaterThan(17);
+    // the width alone decides, with `<` as the queries have it: no hold, no memory of the frame before.
+    expect(source).not.toMatch(/\bHOLD\b/);
+    expect(source).toMatch(/width < MENU_BELOW \? 'narrow' : width < SHRUNK_BELOW \? 'medium' : 'wide'/);
     expect(Array.from(queries.keys())).toEqual([NARROW, MEDIUM]);
   });
 

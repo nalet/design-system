@@ -26,12 +26,31 @@ attached to its GitHub release.
   paused or has failed: no "paused", no "stopped at n%", and no `valueText`,
   `amount`, `message` or "try again". The colour still follows the state.
   Without it nothing changes.
+- **App layout: the collapsed navigation's button shows the attention mark**
+  (#26). While any view carries `attention` (a number above zero, or no
+  number), the button that opens the views in a narrow layout shows the list's
+  mark too: 6px square in `--state-warning`, before the arrow. The button's name
+  ends with the words the list uses for a marked view ("needs attention"), and
+  with the number of marked views where the views carry numbers. No new words:
+  they are `sideNav.attention` in every language. With no marked view the
+  button is drawn and named as before.
 
 ### changed — visible
 
 - **Progress bar: a least width.** The bar is at least 48px wide (`--s-7`),
   also in a cell that has moved under its row, where it could shrink to about
   20px. At any wider place it looks as before.
+
+### fixed
+
+- **App layout: one navigation at a width, however the width was reached**
+  (#25). A wide layout narrowed under 840px kept its names down to 816px, while
+  a layout drawn there had the icons: at 839px the two showed different
+  navigations (the same at 600px and 576px). The width alone decides the frame
+  now, as the stylesheet decides it before the layout has measured itself:
+  from 840px wide, from 600px medium, under 600px narrow. The script and the
+  stylesheet share the two widths, and a test compares them. The hold of 24px
+  is gone.
 
 ## 0.8.0 — 2026-12-15
 

@@ -40,6 +40,16 @@ export interface SideNavView {
   label?: string;
 }
 
+/**
+ * Whether a view carries the attention mark, as the list draws it: a number
+ * above zero, or no number at all, on a view that needs attention. A count of
+ * zero carries nothing. The one place that says it.
+ */
+export function viewNeedsAttention(view: SideNavView): boolean {
+  if (view.attention !== true) return false;
+  return view.count == null || view.count > 0;
+}
+
 /** A group of views: what people do there. */
 export interface SideNavGroup {
   /** The group's name, one word, lowercase: "work", "find" or "setup". */

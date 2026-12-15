@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AppLayout, type AppLayoutProps } from './AppLayout';
+import { AppLayout, MENU_BELOW, SHRUNK_BELOW, frameAt, type AppLayoutProps } from './AppLayout';
 import type { SideNavGroup, SideNavView } from '../SideNav/SideNav';
 import { KeepCase } from '../../lib/KeepCase';
 import { SkipLink } from '../../lib/SkipLink';
@@ -68,6 +68,8 @@ const WORK: SideNavGroup = {
 const FIND: SideNavGroup = { name: 'find', views: [view('search'), view('discover')] };
 const SETUP: SideNavGroup = { name: 'setup', views: [view('search sources'), view('clients'), view('settings')] };
 const GROUPS = [WORK, FIND, SETUP];
+// the same views with none of them marked: the button carries no mark and no extra words.
+const CALM: SideNavGroup[] = GROUPS.map((group) => ({ ...group, views: group.views.map(({ attention: _attention, ...rest }) => rest) }));
 // the first view is marked for attention and has no label: a screen reader hears the words after its number.
 const FIRST = 'needs attention 3 needs attention';
 
@@ -205,37 +207,38 @@ describe('AppLayout', () => {
       expect(toggle()).toBeInTheDocument();
     });
 
-    it('holds a frame for 24 under the width it starts at, so a scrollbar that comes and goes can’t flip it', () => {
-      app({}, 1200);
-      const at = (width: number) => {
-        resizeTo(width);
-        return frame();
-      };
-      // the list keeps its names down to 816, and gets them back at 840.
-      expect(at(840)).toBe('wide');
-      expect(at(823)).toBe('wide'); // 840 less a scrollbar of 17
-      expect(at(816)).toBe('wide');
-      expect(at(815.9)).toBe('medium');
-      expect(at(839.9)).toBe('medium');
-      expect(at(840)).toBe('wide');
-      // it stays down the side down to 576, and comes back at 600.
-      expect(at(700)).toBe('medium');
-      expect(at(600)).toBe('medium');
-      expect(at(583)).toBe('medium'); // 600 less a scrollbar of 17
-      expect(at(576)).toBe('medium');
-      expect(at(575.9)).toBe('narrow');
-      expect(at(599.9)).toBe('narrow');
-      expect(at(600)).toBe('medium');
-      // a wide layout that loses a lot at once passes through the same widths.
-      expect(at(900)).toBe('wide');
-      expect(at(590)).toBe('medium');
-      expect(at(900)).toBe('wide');
-      expect(at(500)).toBe('narrow');
-      // and a narrow one that gains a lot at once.
-      expect(at(830)).toBe('medium');
-      expect(at(500)).toBe('narrow');
-      expect(at(840)).toBe('wide');
+    it('decides the frame from the width alone: 840 and 600 are on the wider side', () => {
+      expect(SHRUNK_BELOW).toBe(840);
+      expect(MENU_BELOW).toBe(600);
+      expect(
+        [599, 599.9, 600, 601, 839, 839.9, 840, 840.1, 841].map((width) => [width, frameAt(width)]),
+      ).toEqual([
+        [599, 'narrow'],
+        [599.9, 'narrow'],
+        [600, 'medium'],
+        [601, 'medium'],
+        [839, 'medium'],
+        [839.9, 'medium'],
+        [840, 'wide'],
+        [840.1, 'wide'],
+        [841, 'wide'],
+      ]);
     });
+
+    it('draws the same frame at a width however it was reached: drawn there, or narrowed or widened to it', () => {
+      for (const width of [599, 599.9, 600, 601, 815.9, 816, 823, 839, 839.9, 840, 841]) {
+        const fresh = app({}, width);
+        const drawn = frame();
+        fresh.unmount();
+        for (const from of [1440, 320, 700, 900]) {
+          const moved = app({}, from);
+          resizeTo(width);
+          expect(frame(), `${from} to ${width}`).toBe(drawn);
+          moved.unmount();
+        }
+      }
+    });
+
 
     it('counts its width at the usual text size: at twice the size, the names come at 1680', () => {
       document.documentElement.style.fontSize = '32px';
@@ -304,7 +307,7 @@ describe('AppLayout', () => {
 
   describe('a narrow layout', () => {
     it('has no list down the side: one navigation landmark holds a button that names the app and the current view', () => {
-      app({}, 390);
+      app({ groups: CALM }, 390);
       expect(root()).toHaveClass('nc-applayout--narrow');
       expect(document.querySelector('.nc-sidenav')).toBeNull();
       expect(screen.queryByRole('link')).toBeNull();
@@ -322,15 +325,88 @@ describe('AppLayout', () => {
     });
 
     it('names the app alone where no view is current', () => {
-      app({ current: undefined }, 390);
+      app({ current: undefined, groups: CALM }, 390);
       expect(toggle()).toHaveAccessibleName('downloads');
       expect(document.querySelector('.nc-applayout__slash')).toBeNull();
+    });
+
+    describe('the attention mark on the button', () => {
+      const markOf = () => toggle().querySelector('.nc-applayout__mark');
+
+      it('shows no mark and keeps its name where no view carries one', () => {
+        app({ groups: CALM }, 390);
+        expect(markOf()).toBeNull();
+        expect(toggle().querySelector('.nc-sr-only')).toBeNull();
+        expect(toggle()).toHaveAccessibleName('downloads needs attention');
+      });
+
+      it('shows the mark, and says it with the number of views, where the views carry numbers', () => {
+        app({}, 390);
+        expect(markOf()).toBeInTheDocument();
+        expect(markOf()).toHaveAttribute('aria-hidden', 'true');
+        // the first view is the only one marked.
+        expect(toggle()).toHaveAccessibleName('downloads needs attention needs attention 1');
+      });
+
+      it('counts the views that carry the mark, not their numbers', () => {
+        const groups: SideNavGroup[] = [
+          { name: 'work', views: [view('late', { count: 40, attention: true }), view('failed', { count: 2, attention: true }), view('quiet', { count: 5 })] },
+        ];
+        app({ groups, current: '/quiet' }, 390);
+        expect(toggle()).toHaveAccessibleName('downloads quiet needs attention 2');
+      });
+
+      it('says the state’s word alone where the marked views carry no number', () => {
+        const groups: SideNavGroup[] = [{ name: 'setup', views: [view('sources', { attention: true }), view('clients')] }];
+        app({ groups, current: '/clients' }, 390);
+        expect(markOf()).toBeInTheDocument();
+        expect(toggle()).toHaveAccessibleName('downloads clients needs attention');
+      });
+
+      it('does not mark for a number of zero, as the list does not', () => {
+        const groups: SideNavGroup[] = [{ name: 'work', views: [view('late', { count: 0, attention: true }), view('quiet')] }];
+        app({ groups, current: '/quiet' }, 390);
+        expect(markOf()).toBeNull();
+        expect(toggle()).toHaveAccessibleName('downloads quiet');
+      });
+
+      it('does not mark for a number without attention', () => {
+        const groups: SideNavGroup[] = [{ name: 'work', views: [view('waiting', { count: 12 })] }];
+        app({ groups, current: '/waiting' }, 390);
+        expect(markOf()).toBeNull();
+      });
+
+      it('says it in the page’s language', () => {
+        layoutWidth = 390;
+        render(
+          <Language lang="de">
+            <AppLayout app="downloads" groups={GROUPS} current="/needs-attention">
+              <p>content</p>
+            </AppLayout>
+          </Language>,
+        );
+        expect(screen.getByRole('button', { name: /^downloads/ })).toHaveAccessibleName(/erfordert aufmerksamkeit 1$/);
+      });
+
+      it('keeps the mark while the views are open, and has none in a layout with a list', () => {
+        const { unmount } = app({ defaultMenuOpen: true }, 390);
+        expect(toggle()).toHaveAttribute('aria-expanded', 'true');
+        expect(markOf()).toBeInTheDocument();
+        unmount();
+        app({}, 1200);
+        expect(document.querySelector('.nc-applayout__mark')).toBeNull();
+      });
+
+      it('has no axe violations with the mark', async () => {
+        app({}, 390);
+        await expectNoAxeViolations(document.body);
+      });
     });
 
     it('keeps the capitals of a name that is marked to keep them', () => {
       layoutWidth = 390;
       render(
-        <AppLayout app={<KeepCase>Kiosk</KeepCase>} groups={GROUPS} current="/requests">
+        <AppLayout app={<KeepCase>Kiosk</KeepCase>} groups={CALM} current="/requests">
           <p>content</p>
         </AppLayout>,
       );

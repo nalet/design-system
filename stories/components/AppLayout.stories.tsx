@@ -100,7 +100,8 @@ export const Shrunk: Story = {
 };
 
 // a layout 390 wide at the most, a phone held upright: no list down the side. the button
-// under the top bar names the app and the view, and opens the views.
+// under the top bar names the app and the view, and opens the views. a view needs
+// attention here, so the button shows the list's mark too.
 export const OnAPhone: Story = {
   name: 'on a phone',
   render: function AppOnAPhone() {

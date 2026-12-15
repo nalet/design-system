@@ -102,10 +102,11 @@ describe('DataTable: space on a row that cannot be selected', () => {
     expect(live(container).textContent).toBe('cannot be selected');
   });
 
-  it('marks the row aria-disabled, and only that row; it stays focusable and tab-managed', () => {
+  it('a row that cannot be selected has no aria-disabled and no aria-selected; it stays focusable and tab-managed', () => {
     render(<Harness />);
-    expect(locked()).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByRole('row', { name: /item a/ })).not.toHaveAttribute('aria-disabled');
+    expect(locked()).not.toHaveAttribute('aria-disabled');
+    expect(locked()).not.toHaveAttribute('aria-selected');
+    expect(screen.getByRole('row', { name: /item a/ })).toHaveAttribute('aria-selected', 'false');
     expect(locked().tabIndex).toBe(-1);
     locked().focus();
     expect(locked()).toHaveFocus();

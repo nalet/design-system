@@ -449,7 +449,6 @@ const DataRow = React.memo(function DataRow<Row>({
       data-key={itemKey}
       tabIndex={-1}
       aria-selected={selectable && canSelect ? isSelected : undefined}
-      aria-disabled={selectable && !canSelect ? true : undefined}
       aria-level={grouped ? 2 : undefined}
       className={cx(
         'nc-dt__row',

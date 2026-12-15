@@ -39,8 +39,8 @@ attached to its GitHub release.
 
 - **Data table: space on a row that cannot be selected is answered** (#24,
   `rowNotSelectableLabel`). The table says "item b, cannot be selected" through
-  a live region, once per press, and nothing is selected. The row carries
-  `aria-disabled="true"` and stays focusable. Selectable rows are unchanged.
+  a live region, once per press, and nothing is selected. The row
+  stays focusable and carries no `aria-selected`; it is not `aria-disabled`, because its own controls still work. Selectable rows are unchanged.
 - **Worklist: facts in the header take the header's width** (#32). A `Facts`
   passed as `headerInfo` was drawn as one narrow column of about 16rem; now it
   takes the header's free width, so its `columns` apply where there is room. A

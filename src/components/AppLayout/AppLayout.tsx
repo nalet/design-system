@@ -63,24 +63,31 @@ export interface AppLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElement
 }
 
 /** What the layout draws: nothing decided yet, the phone's button, the shrunk list, or the list with its names. */
-export type Frame ='unmeasured' | 'narrow' | 'medium' | 'wide';
+export type Frame = 'unmeasured' | 'narrow' | 'medium' | 'wide';
 
 /** Below this width of the layout, in px at the usual text size, the views are behind the app's name. */
 export const MENU_BELOW = 600;
 /** Below this width, and from 600, the list is shrunk to its icons: from here the content has 600 beside the list's 240. */
 export const SHRUNK_BELOW = 840;
+/**
+ * Once a frame is drawn, it is kept for this much under the width it starts
+ * at. A frame changes how high the content is, and with that whether the page
+ * around the layout has a scrollbar, which takes up to 17 of the layout's
+ * width: without the hold, a layout at 840 with such a scrollbar would change
+ * its frame for ever.
+ */
+export const HOLD = 24;
 
 /**
- * The frame for a width, decided where the stylesheet decides it before the
- * layout has measured itself (AppLayout.css): `inline-size < 37.5rem` is
- * narrow, `< 52.5rem` is medium, and from 52.5rem, which is 840 at the usual
- * text size, wide. The width 840 itself falls on the wide side: the
- * comparison is `<` on both, so a layout is the same at a width whether it
- * was drawn there or narrowed to it. The width alone decides, with no memory
- * of the frame before it.
+ * The frame for a width. The first one is decided at 600 and 840 exactly, as
+ * the stylesheet decides it before the layout has measured itself. After
+ * that, the list keeps its names down to 816 and its place down the side down
+ * to 576, and gets them back at 840 and at 600.
  */
-export function frameAt(width: number): Frame {
-  return width < MENU_BELOW ? 'narrow' : width < SHRUNK_BELOW ? 'medium' : 'wide';
+export function frameAt(width: number, last: Frame): Frame {
+  const menuBelow = last === 'medium' || last === 'wide' ? MENU_BELOW - HOLD : MENU_BELOW;
+  const shrunkBelow = last === 'wide' ? SHRUNK_BELOW - HOLD : SHRUNK_BELOW;
+  return width < menuBelow ? 'narrow' : width < shrunkBelow ? 'medium' : 'wide';
 }
 
 /** The page's text size in px: 16 unless the reader, or the page, set another. */
@@ -104,7 +111,7 @@ function useFrame(ref: React.RefObject<HTMLElement | null>): Frame {
       const drawn = entries[0]?.contentRect.width;
       if (drawn == null || !(drawn > 0)) return;
       const width = (drawn * 16) / rootTextSize();
-      setFrame(frameAt(width));
+      setFrame((last) => frameAt(width, last));
     });
     sizes.observe(el);
     return () => sizes.disconnect();

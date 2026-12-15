@@ -54,7 +54,7 @@ The layout has three frames, and its own width decides which one it draws:
 | 600 to 839 pixels | The list shrunk to its icons, 48 pixels wide, and the content beside it |
 | Under 600 pixels | No list down the side. A button across the top names the app and the current view, and opens the views as a menu |
 
-The table is exact: 840 pixels is the first width with the names, and 600 the first with the icons. A layout is the same at a width however it came there, drawn at it or narrowed to it.
+A layout drawn fresh decides at 840 and at 600: 840 pixels is the first width with the names, and 600 the first with the icons. A layout that was wide keeps its frame for 24 pixels under the width it starts at, down to 816 and down to 576, so that a scrollbar coming and going cannot make it flip: a frame changes how high the content is, and with that whether the page has a scrollbar, which takes some of the layout's width. In that band the frame depends on where the width came from: a layout drawn at 839 has the icons, and one narrowed to 839 keeps its names.
 
 The first example on this page is 896 pixels wide, so it draws the first frame. The same app with less than 840 pixels:
 
@@ -159,7 +159,7 @@ Today:
 | --- | --- |
 | Layout | A `<div>` that fills what holds it: `block-size: 100%`, and `flex: 1 1 auto` with `min-block-size: 0` in a column. A grid: the list's column, then the content's; a row for the button above them. `--bg`. It is a stacking context of its own (`isolation: isolate`) |
 | Widths | Measured on the layout's own content box, in px at the usual text size: 840 and more, the list at 240px; 600 to 839, the list at 48px; under 600, the button and the menu. 600 is where the top bar and the spaces bar turn narrow, and Android's compact width ends; 840 is where Android's expanded width starts, and leaves the content 600 beside the list's 240 |
-| Deciding a frame | The width alone, at 600 and 840 exactly: 840 is wide, 839.9 is medium, 600 is medium, 599.9 is narrow. The same at a width however it came there |
+| Holding a frame | The first frame is decided at 600 and 840 exactly. After that a frame is kept for 24px under the width it starts at: wide down to 816, the list down the side down to 576. A scrollbar takes up to 17px |
 | List | The <C slug="side-navigation" />, `groups`, `current` and `inside` passed on, `shrunk` in a medium-sized layout. Named by `navLabel` |
 | Content | A `<div>` around the children. It scrolls by itself (`overflow-y: auto`), and has no padding of its own. While it scrolls: `tabindex="0"`, `role="group"`, named “content”, with the 2px `--focus-ring` outline inside it on keyboard focus. When `current` changes, it scrolls to its top. `contentRef` is a ref to it |
 | Button | Under 600px. A `<button aria-expanded>` across the layout, at least 48px high, with 8px 16px of padding, on `--bg-2` with a 1px `--border` rule under it. `app` in `--fg` at weight 600, a slash in `--fg-dim`, the current view's name in `--fg-2`: JetBrains Mono 14px on a 20px line, lowercase. Then, 8px on, an arrow of 12px in `--fg-muted`, which turns when the menu is open. The 2px `--focus-ring` outline inside it on keyboard focus |

@@ -41,17 +41,6 @@ attached to its GitHub release.
   also in a cell that has moved under its row, where it could shrink to about
   20px. At any wider place it looks as before.
 
-### fixed
-
-- **App layout: one navigation at a width, however the width was reached**
-  (#25). A wide layout narrowed under 840px kept its names down to 816px, while
-  a layout drawn there had the icons: at 839px the two showed different
-  navigations (the same at 600px and 576px). The width alone decides the frame
-  now, as the stylesheet decides it before the layout has measured itself:
-  from 840px wide, from 600px medium, under 600px narrow. The script and the
-  stylesheet share the two widths, and a test compares them. The hold of 24px
-  is gone.
-
 ## 0.8.0 — 2026-12-15
 
 A screen that shows data shows facts, and a fact is a name and its value,

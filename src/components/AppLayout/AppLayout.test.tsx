@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AppLayout, MENU_BELOW, SHRUNK_BELOW, frameAt, type AppLayoutProps } from './AppLayout';
+import { AppLayout, HOLD, MENU_BELOW, SHRUNK_BELOW, type AppLayoutProps } from './AppLayout';
 import type { SideNavGroup, SideNavView } from '../SideNav/SideNav';
 import { KeepCase } from '../../lib/KeepCase';
 import { SkipLink } from '../../lib/SkipLink';
@@ -207,36 +207,78 @@ describe('AppLayout', () => {
       expect(toggle()).toBeInTheDocument();
     });
 
-    it('decides the frame from the width alone: 840 and 600 are on the wider side', () => {
+    it('has the widths 840 and 600, and a hold of 24 under them', () => {
       expect(SHRUNK_BELOW).toBe(840);
       expect(MENU_BELOW).toBe(600);
-      expect(
-        [599, 599.9, 600, 601, 839, 839.9, 840, 840.1, 841].map((width) => [width, frameAt(width)]),
-      ).toEqual([
-        [599, 'narrow'],
-        [599.9, 'narrow'],
-        [600, 'medium'],
-        [601, 'medium'],
-        [839, 'medium'],
-        [839.9, 'medium'],
-        [840, 'wide'],
-        [840.1, 'wide'],
-        [841, 'wide'],
-      ]);
+      expect(HOLD).toBe(24);
     });
 
-    it('draws the same frame at a width however it was reached: drawn there, or narrowed or widened to it', () => {
-      for (const width of [599, 599.9, 600, 601, 815.9, 816, 823, 839, 839.9, 840, 841]) {
-        const fresh = app({}, width);
-        const drawn = frame();
-        fresh.unmount();
-        for (const from of [1440, 320, 700, 900]) {
-          const moved = app({}, from);
-          resizeTo(width);
-          expect(frame(), `${from} to ${width}`).toBe(drawn);
-          moved.unmount();
-        }
+    it('draws a list fresh at 839 shrunk, and a wide one narrowed to 839 still wide', () => {
+      const fresh = app({}, 839);
+      expect(frame()).toBe('medium');
+      fresh.unmount();
+      app({}, 1200);
+      resizeTo(839);
+      expect(frame()).toBe('wide');
+    });
+
+    it('turns a wide list shrunk at 815, and gives it back its names at 840', () => {
+      app({}, 1200);
+      resizeTo(816);
+      expect(frame()).toBe('wide');
+      resizeTo(815);
+      expect(frame()).toBe('medium');
+      resizeTo(839);
+      expect(frame()).toBe('medium');
+      resizeTo(840);
+      expect(frame()).toBe('wide');
+    });
+
+    it('draws the menu fresh at 599, and keeps a list narrowed to 599 down the side', () => {
+      const fresh = app({}, 599);
+      expect(frame()).toBe('narrow');
+      fresh.unmount();
+      app({}, 700);
+      resizeTo(599);
+      expect(frame()).toBe('medium');
+    });
+
+    it('turns a list down the side into the menu at 575, and gives it back at 600', () => {
+      app({}, 700);
+      resizeTo(576);
+      expect(frame()).toBe('medium');
+      resizeTo(575);
+      expect(frame()).toBe('narrow');
+      resizeTo(599);
+      expect(frame()).toBe('narrow');
+      resizeTo(600);
+      expect(frame()).toBe('medium');
+    });
+
+    it('draws a layout fresh at exactly 840 wide and at exactly 600 shrunk', () => {
+      const wide = app({}, 840);
+      expect(frame()).toBe('wide');
+      wide.unmount();
+      app({}, 600);
+      expect(frame()).toBe('medium');
+    });
+
+    it('keeps its frame while a scrollbar comes and goes: 840, 823, 840, 823 changes it no time', () => {
+      app({}, 840);
+      const seen = [frame()];
+      for (const width of [823, 840, 823]) {
+        resizeTo(width);
+        seen.push(frame());
       }
+      expect(seen).toEqual(['wide', 'wide', 'wide', 'wide']);
+      // the same near 600, with a list down the side.
+      resizeTo(700);
+      const down = [frame()];
+      for (const width of [583, 600, 583]) {
+        resizeTo(width);
+        down.push(frame());
+      }
+      expect(down).toEqual(['medium', 'medium', 'medium', 'medium']);
     });
 
 

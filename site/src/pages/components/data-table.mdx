@@ -166,6 +166,7 @@ A link in a cell, in the row's first cell or in any other, takes the system's li
 
 - The rule is for a plain link: an anchor that carries no class of the system (a class of the system starts with `nc-`; a page's own `sync-link` is not one). A link that is a part of the system, such as a skip link, a tile or a menu item, keeps its own look.
 - The rule is as weak as a rule can be, so a page's own rule for its links, with a class of its own, wins.
+- It is the look of the <C slug="text-link" />, and the plain <C slug="table" /> gives its cells the same one.
 - A page that has styled the links of its cells on its own should look at them again: a link with no class of the system now has these colours where it had the browser's, and its own colour rule still takes its place.
 
 <Example column label="a link in the first cell and in another cell, live">
@@ -333,6 +334,7 @@ Today:
 ## related
 
 - <C slug="table">Table</C>: the plain table, for short lists people only read.
+- <C slug="text-link">Text link</C>: the link look a plain link in a cell takes, and the class for a link anywhere else.
 - <C slug="table-cells">Table cells</C>: a status with its reason, a date said two ways, and an identifier.
 - [Selection and bulk actions](/design-system/patterns/selection-and-bulk-actions/): selecting rows, and acting on them from a toolbar.
 - [Worklist](/design-system/patterns/worklist/): the page a data table usually sits in.
@@ -348,7 +350,7 @@ Today:
 | Group row | One cell across every column on `--bg-2`, padding 6px 12px, at least 28px tall. Three tracks 8px apart: a 12px caret in `--fg-muted` (down while open, right while closed), the label, the group action. The label is mono 600 12px in `--fg`, as written (not lowercased), and it wraps onto more lines, whole, never cut and with no ellipsis; a long word breaks anywhere. The caret, the count and the action stay on its first line. Its track can shrink, so a long name never widens the table. The action is a small ghost button. |
 | Data row | Cells padded 8px 12px, a 1px `--border` rule below, 13px in `--fg-2`, vertically centred. Cells take the page's font; the table cells set their own. Hover: `--surface-2`. Selected: `--surface-selected` and a 2px `--cloud-blue` rule on the leading edge. |
 | Header that wraps | `wrapHeader` on a column: `white-space: normal` with `overflow-wrap: normal` and `word-break: normal`, so the label breaks at spaces only. The sort button aligns its items to the start, so the arrow stays on the first line (2px below its top, in a 16px line). Every header in a row with one wrapping header has `vertical-align: bottom`. |
-| Link in a cell | An `a[href]` in a cell with no class containing `nc-`: `--cloud-blue`, underlined, `text-underline-offset: 0.2em`; hover `--fg`; keyboard focus a 2px `--focus-ring` outline, 1px out. The rule is written with `:where()`, so its specificity is zero. |
+| Link in a cell | An `a[href]` in a cell with no class containing `nc-`: `--cloud-blue`, underlined, `text-underline-offset: 0.2em`; hover `--fg`; keyboard focus a 2px `--focus-ring` outline, 1px out. The rule is written with `:where()`, so its specificity is zero. The declarations are written once, in one stylesheet, for this table, the plain table and the `nc-link` class. |
 | Row header | The first column, or the one marked `rowHeader`, in `--fg`. Pop-ins sit under its content. |
 | Highlight | `rowHighlight`: a 3px rule in the state's colour (`--state-error`, `--state-warning`, …) on the leading edge, in place of the blue selection rule on a selected row. |
 | Pop-ins | 4px below the row header's content, 2px apart. Label: mono 11px, `--fg-dim`. Value: 12px, `--fg-muted`, 8px after the label. A pair that doesn't fit wraps, and the label wraps between its words. |

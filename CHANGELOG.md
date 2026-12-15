@@ -7,6 +7,20 @@ attached to its GitHub release.
 
 ## unreleased
 
+### added
+
+- **`TextLink` and the class `nc-link`** (#38). A link anywhere outside a data
+  table's cell now has the system's look: the link blue, an underline set
+  0.2em away, the text colour on hover, the focus ring on keyboard focus, and no
+  colour of its own once visited. `TextLink` is an `<a>` with the class
+  (`forwardRef`, every anchor attribute passed through, `className` merged,
+  no `as` prop); a page's router link takes the class itself:
+  `className="nc-link"`. The class has the weight of one class, so it is an
+  explicit opt-in. The declarations are written once, in one stylesheet, and the
+  class, the data table's cells and the plain table's cells all take them. New
+  page, "text link", and a story with a link in a plain table's cell, in a data
+  table's cell and outside a table, measured equal.
+
 ### fixed
 
 - **Switch and checkbox: a field's error no longer reaches the DOM as an
@@ -22,6 +36,20 @@ attached to its GitHub release.
   edge is red. `MultiSelect` takes nothing from a field and is unchanged. New
   story, "a switch and a checkbox with an error"; the field's page lists what
   each control shows on an error.
+
+### changed — visible
+
+- **Table: a plain link in a cell takes the system's link look** (#38). An
+  anchor in a cell of the plain table (`Table`, or `nc-table__td`) that carries no
+  class that starts with `nc-` was drawn in the browser's own blue and purple; it
+  now takes the same blue, underline, hover colour and focus ring as in a data
+  table's cell, visited or not. The rule has specificity zero (`:where()`), so a
+  page's own rule for its links, with a class of its own, still wins. A link that
+  is a component of the system keeps its own look. A page that styled the links
+  of its plain tables itself to match the data table can remove those rules: the
+  plain table now gives that look. A page whose rule for them has a class of its
+  own, and sets a colour, keeps its colour. The data table's links are not
+  changed: their rules moved to the shared stylesheet with the same declarations.
 
 ## 0.10.0 — 2026-12-15
 

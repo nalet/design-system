@@ -9,6 +9,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
 import { Basic, Dense, CustomCells, Empty, Overflow, Primitives } from '@site/examples/table';
+import { SameEverywhere } from '@site/examples/text-link';
 
 # table
 
@@ -55,6 +56,18 @@ A cell can hold more than text. Tags go in as <C slug="badge">badges</C>. The st
 
 <Example column label="cells with badges and counts">
   <CustomCells />
+</Example>
+
+### links in a cell
+
+A link in a cell takes the system's link look: the link blue, an underline, the text colour on hover and the focus ring on keyboard focus. It is the <C slug="text-link" /> look, the same as in the <C slug="data-table" />.
+
+- The rule is for a plain link: an anchor that carries no class that starts with `nc-`. A link that is a part of the system keeps its own look.
+- The rule is as weak as a rule can be, so a page's own rule for its links, with a class of its own, wins.
+- A page that styled the links of its plain tables itself can remove those rules.
+
+<Example column label="a link in a plain table's cell, in a data table's cell and outside a table, live">
+  <SameEverywhere client:visible />
 </Example>
 
 ### empty
@@ -176,6 +189,7 @@ Today:
 - <C slug="data-table">Data table</C>: the table people work through, with sorting, selection, groups, more rows on demand and the keyboard.
 - <C slug="card">Card</C>: the frame a table usually sits in, with no padding inside.
 - <C slug="status">Status</C>: the state of a record, inside a cell.
+- <C slug="text-link">Text link</C>: the link look a plain link in a cell takes, and the class for a link anywhere else.
 - [Empty states](/design-system/patterns/empty-states/): when one line in an empty row isn't enough.
 
 ## specs
@@ -186,6 +200,7 @@ Today:
 | Header row | On `--bg-2`. Every label is a `th` with `scope="col"`: JetBrains Mono 600, 11px, letter-spacing 0.04em, `--fg-muted`, lowercased with `text-transform`, never wrapping. Padding 8px 12px, a 1px `--border` rule below. |
 | Body row | On hover, its cells turn `--surface-2`. No zebra stripes. The last row drops its bottom rule; the frame closes it. |
 | Cell | JetBrains Mono 13px, `--fg-2` on `--surface`, padding 12px, vertically centred, a 1px `--border` rule below. |
+| Link in a cell | An `a[href]` in a `nc-table__td` with no class that starts with `nc-`: `--cloud-blue`, underlined, `text-underline-offset: 0.2em`; hover `--fg`; keyboard focus a 2px `--focus-ring` outline, 1px out. Written with `:where()`, so its specificity is zero. The declarations are the data table's and the `nc-link` class's: one list of selectors, in one stylesheet. |
 | Empty row | One cell across every column, and in it a block with the words: mono 12px, `--fg-dim`, centred, padding 24px 12px. While the table is wider than the frame, the block is as wide as the frame and sticks to its start (`position: sticky`). |
 | Row header | Built from the parts: a `Th` with `scope="row"`. Today it takes the header look (11px `--fg-muted` mono, padding 8px 12px) and keeps its bottom rule in the last row. |
 

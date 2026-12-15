@@ -1,0 +1,38 @@
+/* the system's link look, written once. three places take it:
+   - the class nc-link (TextLink, or a page's own router link), ordinary
+     specificity: an explicit opt-in;
+   - a plain link in a data table's cell;
+   - a plain link in a plain table's cell.
+   the two cell selectors sit inside :where(), so their specificity is zero and a
+   page's own rule for its links wins. a plain link is an anchor with no class
+   that starts with nc- (at the start of the attribute or after a space): a skip
+   link, a tile or a menu item keeps its own look. the three rules are selector
+   lists, so the declarations are shared, not copied.
+   no visited colour of its own: a visited link looks as one not visited. */
+
+.nc-link,
+:where(
+    .nc-dt__cell a[href]:not([class^='nc-']):not([class*=' nc-']),
+    .nc-table__td a[href]:not([class^='nc-']):not([class*=' nc-'])
+  ) {
+  color: var(--cloud-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nc-link:hover,
+:where(
+    .nc-dt__cell a[href]:not([class^='nc-']):not([class*=' nc-']):hover,
+    .nc-table__td a[href]:not([class^='nc-']):not([class*=' nc-']):hover
+  ) {
+  color: var(--fg);
+}
+
+.nc-link:focus-visible,
+:where(
+    .nc-dt__cell a[href]:not([class^='nc-']):not([class*=' nc-']):focus-visible,
+    .nc-table__td a[href]:not([class^='nc-']):not([class*=' nc-']):focus-visible
+  ) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}

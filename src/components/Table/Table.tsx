@@ -4,6 +4,7 @@ import { useLanguage } from '../../lib/language';
 import { useOverflowX } from '../../lib/useOverflowX';
 import { useElementWidth } from '../../lib/useElementWidth';
 import { rem } from '../../lib/rem';
+import '../../lib/link.css';
 import './Table.css';
 
 export interface TableColumn<Row> {

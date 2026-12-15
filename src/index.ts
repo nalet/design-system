@@ -52,6 +52,8 @@ export type { DividerProps } from './components/Divider/Divider';
 // type
 export { Text } from './components/Text/Text';
 export type { TextProps, TextVariant } from './components/Text/Text';
+export { TextLink } from './components/TextLink/TextLink';
+export type { TextLinkProps } from './components/TextLink/TextLink';
 export { Heading } from './components/Heading/Heading';
 export type { HeadingProps } from './components/Heading/Heading';
 export { Kbd } from './components/Kbd/Kbd';

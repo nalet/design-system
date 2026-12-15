@@ -1,0 +1,42 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as TextLinkStories from './TextLink.stories';
+
+<Meta of={TextLinkStories} />
+
+# text link
+
+When a link is underlined, what a page must not restyle and how a router's link takes the look is on the guidelines site: **[text link guidance →](https://nalet.github.io/design-system/components/text-link/)**
+
+<Canvas of={TextLinkStories.Playground} />
+
+## examples
+
+A link in a sentence.
+
+<Canvas of={TextLinkStories.InText} />
+
+A router's link is not a `TextLink`: the page puts the class `nc-link` on it, and it takes the same look.
+
+<Canvas of={TextLinkStories.OwnLink} />
+
+The same link in a plain table's cell, in a data table's cell and outside a table. In both tables a plain `<a href>` takes the look without the class.
+
+<Canvas of={TextLinkStories.SameEverywhere} />
+
+## implementation notes
+
+- It renders an `<a>` with the class `nc-link`, and nothing else. Every anchor attribute passes through, and the `ref` reaches the anchor.
+- `className` is merged: `nc-link` stays, yours is added.
+- There is no `as` prop. For a router's link, put `className="nc-link"` on it.
+- The class has ordinary specificity (one class), so it is an explicit opt-in: it wins over a rule for `a` or `a[href]`, and a rule with a class of the page's own comes after it by order.
+- A plain link in a table cell takes the same look without the class, by a rule of specificity zero. Its declarations are the class's: they are written once, in `src/lib/link.css`.
+- Resting: `--cloud-blue`, underline, `text-underline-offset: 0.2em`. Hover: `--fg`. Keyboard focus (`:focus-visible`): a 2px `--focus-ring` outline, 1px out. A visited link looks as one not visited.
+
+| key | does |
+| --- | --- |
+| `tab` / `shift+tab` | Moves focus to / from the link. |
+| `enter` | Follows the link. |
+
+## props
+
+<ArgTypes of={TextLinkStories} />

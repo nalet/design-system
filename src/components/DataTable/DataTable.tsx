@@ -6,6 +6,7 @@ import type { State } from '../../lib/StateGlyph';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Button } from '../Button/Button';
 import '../../lib/a11y.css';
+import '../../lib/link.css';
 import './DataTable.css';
 
 export type SortDirection = 'ascending' | 'descending';

@@ -1,0 +1,129 @@
+---
+layout: ../../layouts/Doc.astro
+title: text link
+description: A text link takes people to another page or place. It is blue and underlined, in a sentence, a list or a table, and it looks the same everywhere.
+component: text-link
+---
+import { Kbd, TextLink, Text } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import Term from '@site/components/Term.astro';
+import { DoDont, Do, Dont, Example } from '@site/blocks';
+import { Playground, InText, OwnLink, SameEverywhere } from '@site/examples/text-link';
+
+# text link
+
+A text link takes people to another page, or to another place on the same page. It is in the link blue and underlined, whether it stands in a sentence, in a list or in the cell of a table.
+
+<Example label="a link in a sentence">
+  <Playground />
+</Example>
+
+## when to use
+
+- For a word or a short phrase in running text, in a list, in a <C slug="table" /> or a <C slug="data-table" /> cell, or in the action line of an <C slug="empty-state" />, that leads somewhere.
+- Where the destination is a page or a place. Something that does a thing is a <C slug="button" />, not a link.
+
+## when to use something else
+
+- **To do something**, such as save, delete or start. Use a <C slug="button" />, which people expect to act on the page.
+- **For a view of the app**, listed beside the others. Use the <C slug="side-navigation" /> or the <C slug="tabs" />.
+- **To skip a run of controls.** Use the <C slug="skip-link" />.
+
+## anatomy
+
+1. **Text.** What the link leads to, in the text around it. It keeps the type of the text it stands in.
+2. **Underline.** Always drawn, in text and in cells, so a link is never told from its text by colour alone.
+
+## variants and states
+
+A link has one look: the link blue, an underline set a little away from the letters, and nothing else. Hovering turns it to the text colour. Keyboard <Term id="focus">focus</Term> draws the focus ring around it. A visited link looks like one that has not been visited.
+
+<Example label="a link in a sentence, live">
+  <InText />
+</Example>
+
+### the same look in three places
+
+The look is the same in a sentence, in a data table's cell and in a plain table's cell:
+
+- **Outside a table:** the `TextLink` component, or the class `nc-link` on any anchor.
+- **In a cell of either table:** a plain `<a href>`, with no class, takes the look by itself. A plain link is an anchor with no class that starts with `nc-`. A link that is a part of the system, such as a skip link, a tile or a menu item, keeps its own look.
+
+<Example column label="a link in a plain table's cell, in a data table's cell and outside a table, live">
+  <SameEverywhere client:visible />
+</Example>
+
+### a router's link
+
+A page's router has its own link component, with its own name: it is not this one, and there is no `as` prop to make it one. Put the class on the router's link and it takes the same look:
+
+```tsx
+import { Link } from 'your-router';
+
+<Link to="/volumes" className="nc-link">
+  volumes
+</Link>
+```
+
+<Example label="a router's link with the class nc-link, live">
+  <OwnLink />
+</Example>
+
+## behaviour
+
+- <Kbd>tab</Kbd> moves focus to the link, and <Kbd>enter</Kbd> follows it.
+- The look comes from a class and two rules. The class, `nc-link`, has the weight of one class, so a page that uses it has asked for the look. The two rules for a plain link in a cell have no weight at all: a page's own rule for its links, with a class of its own, wins over them.
+
+## accessibility
+
+- The underline tells a link from its text without colour, for people who can't tell the two blues apart. Don't take it away.
+- The focus ring is drawn on keyboard <Term id="focus">focus</Term> only, 2px wide, in `--focus-ring`.
+- In <Term id="forced-colours">forced colours</Term> the browser draws the link in its own link colour and keeps the underline and the focus outline.
+- A link's text should say where it leads, so it makes sense out of its place, in a list of links that a <Term id="screen-reader">screen reader</Term> reads out.
+
+## what a page must not restyle
+
+- **Don't take the underline away**, in text or in a cell. A link without it is told from its text by colour alone.
+- **Don't colour a visited link differently.** The look has no visited colour.
+- **Don't draw a focus ring of your own**, or remove the outline. The system's ring is the one people know.
+- **Don't colour a link with a state colour** such as red or green. A link says where it leads, not how things are; a state belongs in a <C slug="status" />.
+
+A page that has styled its links in a plain table's cell itself can remove those rules: the plain table now gives the same look as the data table.
+
+## content
+
+- Write the words that say where the link leads: “the volumes”, “release notes”. Not “click here”, and not the bare address.
+- Keep it short, and keep the link to the words that name the place, not to the whole sentence.
+- Don't put a link inside a link, and don't set a button in a link.
+
+## do and don't
+
+<DoDont>
+  <Do caption="The link names the place it leads to.">
+    <Text as="p" variant="body">Read <TextLink href="https://example.com/notes">the release notes</TextLink>.</Text>
+  </Do>
+  <Dont caption="“Click here” says nothing when a screen reader lists the links.">
+    <Text as="p" variant="body">To read the release notes, <TextLink href="https://example.com/notes">click here</TextLink>.</Text>
+  </Dont>
+</DoDont>
+
+## related
+
+- <C slug="table">Table</C>: a plain link in a cell takes this look.
+- <C slug="data-table">Data table</C>: a plain link in a cell takes this look.
+- <C slug="button">Button</C>: for something that does a thing.
+- <C slug="skip-link">Skip link</C>: the link that skips a run of controls.
+
+## specs
+
+| part | in code | spec |
+| --- | --- | --- |
+| Link | `TextLink`, or the class `nc-link` | A native `<a>` with the class `nc-link`. Every anchor attribute passes through; the `ref` reaches the anchor; `className` is merged. No `as` prop. |
+| Resting | `.nc-link` | `--cloud-blue`, `text-decoration: underline`, `text-underline-offset: 0.2em`. The class has the weight of one class. |
+| Hover | `:hover` | `--fg`. |
+| Keyboard focus | `:focus-visible` | A 2px `--focus-ring` outline, 1px out. |
+| Visited | none | No colour of its own: looks as resting. |
+| Link in a cell | `.nc-dt__cell a[href]`, `.nc-table__td a[href]` | An anchor with no class that starts with `nc-` (`:not([class^='nc-']):not([class*=' nc-'])`). The same declarations as the class, in a rule written with `:where()`, so its weight is zero and a page's own rule wins. |
+
+- **Where it is written:** once, in one stylesheet (`src/lib/link.css`). The class and the two cell selectors are one list of selectors, so the three places cannot drift apart.
+- **Keys:** <Kbd>tab</Kbd> and <Kbd>shift</Kbd> + <Kbd>tab</Kbd> move focus to and from the link; <Kbd>enter</Kbd> follows it.

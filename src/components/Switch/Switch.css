@@ -119,3 +119,53 @@
 .nc-switch--lg .nc-switch__label {
   font-size: 0.875rem;
 }
+
+/* forced colours replace the colours of the track and the thumb, and the thumb would
+   vanish into the track's ground. each state is set in system colours, which are kept as
+   written, so no forced-color-adjust is needed. off: an edge round a plain ground, the
+   thumb in CanvasText at the start. on: a Highlight ground, the thumb in HighlightText
+   at the end, so the thumb's place and its colour both differ. disabled: GrayText. an
+   error edge becomes CanvasText: the field's error text carries the error. */
+@media (forced-colors: active) {
+  .nc-switch__track,
+  .nc-switch--invalid .nc-switch__track {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .nc-switch__thumb {
+    background: CanvasText;
+  }
+
+  .nc-switch__track:has(.nc-switch__input:checked),
+  .nc-switch--invalid .nc-switch__track:has(.nc-switch__input:checked) {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  .nc-switch__input:checked + .nc-switch__thumb {
+    background: HighlightText;
+  }
+
+  /* undimmed, in GrayText. */
+  .nc-switch--disabled {
+    opacity: 1;
+  }
+  .nc-switch--disabled .nc-switch__label {
+    color: GrayText;
+  }
+  .nc-switch--disabled .nc-switch__track,
+  .nc-switch--disabled .nc-switch__track:has(.nc-switch__input:checked) {
+    border-color: GrayText;
+    background: Canvas;
+  }
+  .nc-switch--disabled .nc-switch__thumb,
+  .nc-switch--disabled .nc-switch__input:checked + .nc-switch__thumb {
+    background: GrayText;
+  }
+
+  .nc-switch__input:focus-visible + .nc-switch__thumb {
+    outline-color: CanvasText;
+  }
+  .nc-switch__input:checked:focus-visible + .nc-switch__thumb {
+    outline-color: HighlightText;
+  }
+}

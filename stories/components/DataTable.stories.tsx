@@ -153,6 +153,28 @@ export const Selection: Story = {
   },
 };
 
+// four rows, two of them selected: in forced colours only those two show a ticked box.
+export const SelectionForcedColours: Story = {
+  name: 'selection, forced colours',
+  render: function SelectionForcedColours() {
+    const rows = SERIES_40.filter((b) => !onItsWay(b)).slice(0, 4);
+    const t = useTable(rows);
+    const [chosen, setChosen] = useState<Set<string>>(new Set([rows[0].id, rows[2].id]));
+    return (
+      <DataTable<BacklogItem>
+        aria-label="missing episodes"
+        columns={BACKLOG_COLUMNS}
+        rowKey={(b) => b.id}
+        rowLabel={code}
+        selectable
+        {...t}
+        selected={chosen}
+        onSelectionChange={setChosen}
+      />
+    );
+  },
+};
+
 export const Grouped: Story = {
   render: function Grouped() {
     const t = useTable(ALL.slice(0, 160));

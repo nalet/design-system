@@ -67,6 +67,23 @@ export const States: Story = {
   ),
 };
 
+// every state side by side. a story cannot switch forced colours on: turn them on in
+// the system (or the browser's emulation) and look at this one.
+export const ForcedColours: Story = {
+  name: 'forced colours',
+  render: () => (
+    <div style={stack} id="forced-colours-matrix">
+      <Checkbox label="unticked" />
+      <Checkbox label="ticked" defaultChecked />
+      <MixedParent label="indeterminate" />
+      <Checkbox label="disabled" disabled />
+      <Checkbox label="disabled, ticked" defaultChecked disabled />
+      <Checkbox label="invalid" invalid />
+      <Checkbox label="invalid, ticked" invalid defaultChecked />
+    </div>
+  ),
+};
+
 export const Group: Story = {
   render: () => (
     <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>

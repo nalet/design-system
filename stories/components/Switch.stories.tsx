@@ -50,6 +50,22 @@ export const States: Story = {
   ),
 };
 
+// every state side by side. a story cannot switch forced colours on: turn them on in
+// the system (or the browser's emulation) and look at this one.
+export const ForcedColours: Story = {
+  name: 'forced colours',
+  render: () => (
+    <div style={stack} id="forced-colours-matrix">
+      <Switch label="off" />
+      <Switch label="on" defaultChecked />
+      <Switch label="disabled" disabled />
+      <Switch label="disabled, on" disabled defaultChecked />
+      <Switch label="invalid" invalid />
+      <Switch label="invalid, on" invalid defaultChecked />
+    </div>
+  ),
+};
+
 export const Sizes: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--s-4)', alignItems: 'center' }}>

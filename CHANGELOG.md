@@ -5,6 +5,26 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Checkbox and switch: states can be told apart in forced colours** (#17). The
+  checkbox hid its tick with a transparent colour and showed "ticked" by a ground
+  colour, and the switch's on rested on a ground colour too. With forced colours
+  on, Chromium drew a tick in every box, Firefox drew no box when unticked, and
+  the switch's thumb was the colour of its track, so off and on looked the same.
+  The tick is now hidden with `visibility` and `opacity`, and a
+  `@media (forced-colors: active)` block sets each state in system colours. Checkbox:
+  off is a `CanvasText` edge with no tick, on and mixed a `Highlight` box with the
+  tick in `HighlightText`, disabled `GrayText`. Switch: off is a `CanvasText` edge
+  and thumb at the start, on a `Highlight` track with a `HighlightText` thumb at the
+  end, disabled `GrayText`. An error edge becomes `CanvasText` in both. The focus
+  outline stays. Outside forced colours nothing is drawn differently; the unticked
+  box's `color` is no longer transparent (its tick is hidden). New stories, "forced
+  colours" for both and "selection, forced colours" for the data table; the
+  accessibility page has a table.
+
 ## 0.11.0 — 2026-12-15
 
 ### added

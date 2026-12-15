@@ -64,12 +64,27 @@ Passing these tests is the floor, not proof. Nothing here tests with a real scre
 
 These are the gaps that matter most across the system. Each component's page lists its own, under “Today:”.
 
-- **No light, high-contrast or <Term id="forced-colours">forced-colours</Term> look yet.** With forced colours on, text fields, selects and text areas, which show focus with a coloured border and a soft inner shadow, can look as if nothing has focus. These looks are planned, together with the themes.
+- **No light or high-contrast look yet, and a <Term id="forced-colours">forced-colours</Term> look only for some parts.** The checkbox and the switch have one, [below](#forced-colours). With forced colours on, text fields, selects and text areas, which show focus with a coloured border and a soft inner shadow, can look as if nothing has focus. These looks are planned, together with the themes.
 - **The <C slug="tooltip" />** appears on hover and when its own wrapper takes focus, adds an extra tab stop, and can't be closed with <Kbd>esc</Kbd> (WCAG 1.4.13). Its page has the details.
 - **The <C slug="modal" />**: when several are open, one press of <Kbd>esc</Kbd> closes them all, and the page behind can still be reached.
 - **No radio group and no searchable list** yet. Use the browser's own radio buttons, and the patterns on the input pages.
 - **A left-to-right part inside a right-to-left page** is drawn the right-to-left way in three places: the <C slug="data-table" />'s row bars, the ends of its focused row and its closed arrows; the corner of the link “skip to content”; and the block that holds an empty <C slug="table" />'s words in its frame, which then moves with the scroll. A right-to-left part inside a left-to-right page is drawn right. Until this is fixed, set the direction on the page as a whole.
 - **The fonts aren't included in the package**, so text shows in a <Term id="fallback-font">fallback font</Term> until the app loads them.
+
+## forced colours
+
+With <Term id="forced-colours">forced colours</Term> on, the system replaces the colours of a page with its own. The checkbox and the switch say their state in system colours:
+
+| state | checkbox | switch |
+| --- | --- | --- |
+| off | an edge in `CanvasText`, no tick | an edge in `CanvasText`, a `CanvasText` thumb at the start |
+| on | a `Highlight` box, the tick in `HighlightText` | a `Highlight` track, a `HighlightText` thumb at the end |
+| mixed | as on, with a dash | none |
+| disabled | edge and tick in `GrayText` | edge and thumb in `GrayText` |
+| error | the edge becomes `CanvasText`; the field's error text carries the error | the same |
+| focus | the outline stays, in `CanvasText` | the outline stays, in `CanvasText`, or `HighlightText` when on |
+
+A <C slug="data-table" /> with a selection column shows a ticked box in the selected rows only, and the header's box ticked, mixed or off by how many rows are selected. Each component's “forced colours” example shows every state; turn forced colours on in the system or the browser to see it.
 
 ## your part
 

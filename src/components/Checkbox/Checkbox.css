@@ -37,15 +37,28 @@
   border: 1px solid var(--border-control);
   border-radius: 0;
   background: var(--bg-2);
-  color: transparent;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  color: var(--bg);
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+/* the tick is not drawn while the box is off. visibility and opacity, not a transparent
+   colour: forced colours replace every colour, and a transparent one would show the tick. */
+.nc-checkbox__mark svg {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s ease, visibility 0.12s ease;
 }
 
 .nc-checkbox__input:checked + .nc-checkbox__mark,
 .nc-checkbox__input:indeterminate + .nc-checkbox__mark {
   background: var(--cloud-blue);
   border-color: var(--cloud-blue);
-  color: var(--bg);
+}
+
+.nc-checkbox__input:checked + .nc-checkbox__mark svg,
+.nc-checkbox__input:indeterminate + .nc-checkbox__mark svg {
+  visibility: visible;
+  opacity: 1;
 }
 
 /* an error: the box's edge in the error colour, as an input's is. Ticked keeps its
@@ -66,4 +79,49 @@
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--fg-2);
+}
+
+/* forced colours replace the colours of the box, so each state is set in system colours:
+   off is an edge round a plain ground, on and indeterminate a Highlight ground with the
+   tick in HighlightText, disabled GrayText. system colours are kept as written, so no
+   forced-color-adjust is needed. an error edge becomes CanvasText: the field's error text
+   carries the error. the focus ring is drawn by the browser in CanvasText and stays. */
+@media (forced-colors: active) {
+  .nc-checkbox__mark {
+    border-color: CanvasText;
+    background: Canvas;
+    color: HighlightText;
+  }
+
+  .nc-checkbox--invalid .nc-checkbox__mark,
+  .nc-checkbox--invalid .nc-checkbox__input:checked + .nc-checkbox__mark,
+  .nc-checkbox--invalid .nc-checkbox__input:indeterminate + .nc-checkbox__mark {
+    border-color: CanvasText;
+  }
+
+  .nc-checkbox__input:checked + .nc-checkbox__mark,
+  .nc-checkbox__input:indeterminate + .nc-checkbox__mark {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  /* a disabled box keeps its ground and draws edge and tick in GrayText, undimmed. */
+  .nc-checkbox--disabled {
+    opacity: 1;
+  }
+  .nc-checkbox--disabled .nc-checkbox__label {
+    color: GrayText;
+  }
+  .nc-checkbox--disabled .nc-checkbox__mark,
+  .nc-checkbox--disabled .nc-checkbox__input:checked + .nc-checkbox__mark,
+  .nc-checkbox--disabled .nc-checkbox__input:indeterminate + .nc-checkbox__mark {
+    border-color: GrayText;
+    background: Canvas;
+    color: GrayText;
+  }
+
+  .nc-checkbox__input:focus-visible + .nc-checkbox__mark {
+    outline-color: CanvasText;
+  }
 }

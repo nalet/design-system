@@ -26,6 +26,12 @@ Here the holdings are unknown for every title, so nothing is known to be missing
 
 <Canvas of={WorklistStories.HoldingsUnknown} />
 
+## facts in the header
+
+`headerInfo` takes short texts, badges or a `Facts` box. A `Facts` box takes the header's width, so its columns apply where there is room.
+
+<Canvas of={WorklistStories.FactsInTheHeader} />
+
 ## implementation notes
 
 - `Worklist` lays the parts out, and the parts are the components: `tabs` are `FilterTab`s, `messages` are banners, `filterBar` is a `FilterBar`, `toolbar` is a `Toolbar` or a `SelectionToolbar`, and `children` is the `DataTable`, or the `EmptyState` when there is nothing to show.

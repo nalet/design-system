@@ -45,6 +45,18 @@
   color: var(--fg-dim);
 }
 
+/* a facts box in the header takes the header's room, so its columns apply. the
+   titles box is sized by its content, so it may grow too, but only when it
+   holds facts: a header without them is drawn as before. a browser without
+   :has() drops the second rule and keeps the old narrow box. */
+.nc-worklist__info > .nc-facts {
+  flex: 1 1 100%;
+}
+
+.nc-worklist__titles:has(> .nc-worklist__info > .nc-facts) {
+  flex-grow: 1;
+}
+
 .nc-worklist__header-actions {
   display: flex;
   gap: var(--s-2);

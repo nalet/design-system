@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Toaster, Worklist, type WorklistProps } from '../../src';
+import { Button, DataTable, Facts, Toaster, Worklist, type WorklistProps } from '../../src';
 import { BacklogWorklist } from './BacklogWorklist';
 
 const meta: Meta<WorklistProps> = {
@@ -54,6 +54,39 @@ export const FullExample: Story = {
 export const NothingMissing: Story = {
   name: 'nothing missing',
   render: () => <BacklogWorklist variant="empty" />,
+};
+
+const HEADER_FACTS = [
+  { name: 'items', value: 8 },
+  { name: 'missing', value: 3 },
+  { name: 'needs attention', value: 0 },
+  { name: 'on their way', value: 2 },
+  { name: 'last checked', value: '3h ago' },
+  { name: 'sweep', value: 'search only' },
+  { name: 'grabbing', value: 'off' },
+  { name: 'holdings', value: 'known' },
+];
+
+export const FactsInTheHeader: Story = {
+  name: 'facts in the header',
+  render: () => (
+    <Worklist
+      title="missing"
+      subtitle="Aired, monitored and not in the library"
+      headerInfo={<Facts aria-label="state of the list" items={HEADER_FACTS} columns={3} />}
+      headerActions={<Button size="sm">refresh</Button>}
+    >
+      <DataTable<{ id: string; name: string }>
+        aria-label="missing items"
+        columns={[{ id: 'name', header: 'name', cell: (r) => r.name }]}
+        rows={[
+          { id: 'a', name: 'item a' },
+          { id: 'b', name: 'item b' },
+        ]}
+        rowKey={(r) => r.id}
+      />
+    </Worklist>
+  ),
 };
 
 export const HoldingsUnknown: Story = {

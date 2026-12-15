@@ -41,6 +41,10 @@ attached to its GitHub release.
   `rowNotSelectableLabel`). The table says "item b, cannot be selected" through
   a live region, once per press, and nothing is selected. The row carries
   `aria-disabled="true"` and stays focusable. Selectable rows are unchanged.
+- **Worklist: facts in the header take the header's width** (#32). A `Facts`
+  passed as `headerInfo` was drawn as one narrow column of about 16rem; now it
+  takes the header's free width, so its `columns` apply where there is room. A
+  header without facts is drawn as before. New example "facts in the header".
 - **Progress bar: a least width.** The bar is at least 48px wide (`--s-7`),
   also in a cell that has moved under its row, where it could shrink to about
   20px. At any wider place it looks as before.

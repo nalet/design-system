@@ -5,6 +5,24 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Switch and checkbox: a field's error no longer reaches the DOM as an
+  unknown prop** (#37). A field with an `error` clones its control with
+  `invalid: true`; `Switch` and `Checkbox` did not take that prop, passed it on
+  to their `<input>`, and React logged a warning in development ("Received
+  `true` for a non-boolean attribute `invalid`"; the attribute itself was
+  dropped). Both now take `invalid`, set `aria-invalid` (one you pass wins) and
+  draw the error state as an input does: the edge of the track or the box in
+  `--state-error`, off and on, unticked and ticked, with the fill unchanged so
+  the two states still differ, and the focus ring as before. A switch or a
+  checkbox in a field with an error therefore looks different from before: its
+  edge is red. `MultiSelect` takes nothing from a field and is unchanged. New
+  story, "a switch and a checkbox with an error"; the field's page lists what
+  each control shows on an error.
+
 ## 0.10.0 — 2026-12-15
 
 ### added

@@ -49,7 +49,7 @@ A checkbox turns one option on or off in a form that people save later. It can a
 | Focused | An outline just around the box, for keyboard <Term id="focus">focus</Term> only |
 | Disabled | Box and label dimmed. It can't take focus, be changed or be sent with the form |
 
-A checkbox doesn't change under the pointer, and it has no look for an error.
+A checkbox doesn't change under the pointer. In an error, ticked or not, the box's edge turns `--state-error` and its fill stays as it is; a <C slug="field" /> with an error sets this, as does `invalid`.
 
 <Example label="off, on, mixed and disabled, live">
   <States client:visible />
@@ -90,7 +90,6 @@ The full keyboard map is on the checkbox's [React page](/design-system/react/?pa
 
 Today:
 
-- There is no error state. Inside a <C slug="field" /> with an error, the error text shows, but the box doesn't change.
 - There are no styles for <Term id="forced-colours">forced colours</Term>, the high-contrast setting some operating systems offer.
 
 ## content
@@ -159,6 +158,7 @@ Today:
 | On | `checked`, or `defaultChecked` | `--cloud-blue` fill, with a check |
 | Mixed | `indeterminate` | `--cloud-blue` fill, with a dash |
 | Focused | `:focus-visible` | A 2px `--focus-ring` outline, 1px around the box, on keyboard focus only |
+| Invalid | `invalid`, or a field's `error` | `aria-invalid="true"` on the input; the box's border in `--state-error`, unticked, ticked and mixed. The fill is unchanged. |
 | Disabled | `disabled` | Box and label at 50% opacity, a not-allowed cursor. It can't be focused, changed or submitted. |
 
 - **No visible label:** name the box with `aria-label` or `aria-labelledby`, such as `aria-label="select api-7f9c"`. Nothing enforces it today.

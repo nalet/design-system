@@ -8,6 +8,8 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   label?: React.ReactNode;
   /** Render the indeterminate dash state. */
   indeterminate?: boolean;
+  /** Paint the box's edge in --state-error and set aria-invalid. A field's `error` sets it. */
+  invalid?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
  * remote's OK) ticks it as Space does.
  */
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { label, indeterminate = false, disabled, className, id, onKeyDown, ...rest },
+  { label, indeterminate = false, invalid, disabled, className, id, onKeyDown, ...rest },
   ref,
 ) {
   const innerRef = React.useRef<HTMLInputElement | null>(null);
@@ -31,6 +33,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
         'nc-checkbox',
         // with a label the whole row is the target; a screen made for touch or a tv sizes the row by it.
         label != null && 'nc-checkbox--labelled',
+        invalid && 'nc-checkbox--invalid',
         disabled && 'nc-checkbox--disabled',
         className,
       )}
@@ -42,6 +45,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
           type="checkbox"
           className="nc-checkbox__input"
           disabled={disabled}
+          aria-invalid={invalid || undefined}
           {...rest}
           onKeyDown={(e) => {
             onKeyDown?.(e);

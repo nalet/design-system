@@ -8,6 +8,8 @@ export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
   label?: React.ReactNode;
   /** `sm` for dense rows, `md` the usual one, `lg` the size a touch screen and a TV draw. Default md. */
   size?: 'sm' | 'md' | 'lg';
+  /** Paint the track's edge in --state-error and set aria-invalid. A field's `error` sets it. */
+  invalid?: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
  * tv Enter (the remote's OK) flips it as Space does.
  */
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function Switch(
-  { label, size = 'md', disabled, className, id, onKeyDown, ...rest },
+  { label, size = 'md', invalid, disabled, className, id, onKeyDown, ...rest },
   ref,
 ) {
   return (
@@ -27,6 +29,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         `nc-switch--${size}`,
         // with a label the whole row is the target; a screen made for touch or a tv sizes the row by it.
         label != null && 'nc-switch--labelled',
+        invalid && 'nc-switch--invalid',
         disabled && 'nc-switch--disabled',
         className,
       )}
@@ -39,6 +42,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
           role="switch"
           className="nc-switch__input"
           disabled={disabled}
+          aria-invalid={invalid || undefined}
           {...rest}
           onKeyDown={(e) => {
             onKeyDown?.(e);

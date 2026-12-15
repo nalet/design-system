@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Field, type FieldProps, Input, Select, Textarea, Checkbox } from '../../src';
+import { Field, type FieldProps, Input, Select, Textarea, Checkbox, Switch } from '../../src';
 
 const meta: Meta<FieldProps> = {
   title: 'Components/inputs/field',
@@ -95,6 +95,34 @@ export const Required: Story = {
         ]}
       />
     </Field>
+  ),
+};
+
+export const ToggleErrors: Story = {
+  name: 'a switch and a checkbox with an error',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A switch and a checkbox in a field with an error: the edge of the track or the box takes the error colour, off and on, unticked and ticked, and the fill still tells the two states apart.',
+      },
+    },
+  },
+  render: () => (
+    <div style={column}>
+      <Field error="Turn on at least one alert">
+        <Switch label="Send alerts" />
+      </Field>
+      <Field error="Turn on at least one alert">
+        <Switch label="Send alerts" defaultChecked />
+      </Field>
+      <Field error="Accept the terms to continue">
+        <Checkbox label="Accept the terms" />
+      </Field>
+      <Field error="Accept the terms to continue">
+        <Checkbox label="Accept the terms" defaultChecked />
+      </Field>
+    </div>
   ),
 };
 

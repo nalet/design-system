@@ -96,6 +96,13 @@
   border-color: var(--cloud-blue);
 }
 
+/* an error: the track's edge in the error colour, as an input's is. On keeps its
+   blue fill and off its plain one, so the two still differ; the focus ring below stays. */
+.nc-switch--invalid .nc-switch__track,
+.nc-switch--invalid .nc-switch__track:has(.nc-switch__input:checked) {
+  border-color: var(--state-error);
+}
+
 .nc-switch__input:focus-visible + .nc-switch__thumb {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

@@ -48,7 +48,7 @@ Inside `data-nc-screen="tv"` it is `lg` too, and a switch with a `label` is a ro
 - With a `label`, the outer `<label>` also has the class `nc-switch--labelled`. The touch and tv rules size the row by it; without a `label` they size the area around the track instead.
 - The touch and tv rules are CSS only (`src/styles/screens.css`, part of `styles.css`). On a tv the ring is drawn on the row, or around the whole track, and shows on `:focus`, not only on `:focus-visible`.
 - `className` lands on the outer `<label>`. Every other attribute (`checked`, `defaultChecked`, `onChange`, `name`, `aria-*`) and the ref land on the native `<input type="checkbox" role="switch">`.
-- Today: inside a [field](?path=/docs/components-inputs-field--docs) with an `error`, React warns about an unknown `invalid` attribute.
+- `invalid` sets `aria-invalid` on the native input (an `aria-invalid` you pass wins) and draws the track's edge in `--state-error`, off and on. A [field](?path=/docs/components-inputs-field--docs) with an `error` sets it.
 
 | key | does |
 | --- | --- |

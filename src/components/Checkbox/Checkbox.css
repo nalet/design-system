@@ -48,6 +48,14 @@
   color: var(--bg);
 }
 
+/* an error: the box's edge in the error colour, as an input's is. Ticked keeps its
+   blue fill and unticked its plain one, so the two still differ; the focus ring below stays. */
+.nc-checkbox--invalid .nc-checkbox__mark,
+.nc-checkbox--invalid .nc-checkbox__input:checked + .nc-checkbox__mark,
+.nc-checkbox--invalid .nc-checkbox__input:indeterminate + .nc-checkbox__mark {
+  border-color: var(--state-error);
+}
+
 .nc-checkbox__input:focus-visible + .nc-checkbox__mark {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;

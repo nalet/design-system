@@ -23,6 +23,10 @@ The same field around a `Select`, a `Textarea` and a `Checkbox`. Around the chec
 
 <Canvas of={FieldStories.Required} />
 
+A switch and a checkbox with an `error`, off and on, unticked and ticked: the edge of the track or the box takes the error colour and the fill still tells the states apart.
+
+<Canvas of={FieldStories.ToggleErrors} />
+
 An `error` on its own, with no hint.
 
 <Canvas of={FieldStories.Error} />
@@ -43,7 +47,7 @@ An `error` on its own, with no hint.
 - The message is not a live region, so an error that appears is not announced.
 - The child must be one element that passes `id` and `aria-*` on to its native control, as `Input`, `Select`, `Textarea`, `Checkbox` and `Switch` do.
 - A control wrapped in a `<div>` gets nothing: the `id` lands on the div, and the label points at the div.
-- Today: `Checkbox` and `Switch` have no `invalid` prop. With `error`, the field still passes `invalid` to them, and React warns about an unknown attribute.
+- Controls that take `invalid` (`Input`, `Select`, `Textarea`, `Slider`, `Stepper`, `Checkbox`, `Switch`) draw their error state: a border or an edge in `--state-error`, the thumb for a slider. `MultiSelect` takes no `invalid` and nothing from the field: the message alone says the error.
 - Other `<div>` attributes, such as `className`, `style` and `data-*`, and the `ref` reach the container.
 
 The field has no keys of its own. The control keeps its native keyboard behaviour, which its own page describes.

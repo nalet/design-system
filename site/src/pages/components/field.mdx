@@ -8,7 +8,7 @@ import { Kbd } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, States, Controls, Required } from '@site/examples/field';
+import { Playground, States, Controls, Required, ToggleErrors } from '@site/examples/field';
 import { InputField, CheckboxField } from '@site/demos/components/field';
 
 # field
@@ -41,7 +41,7 @@ A field puts a label, a hint and an error around one control, one under the othe
 
 ## variants and states
 
-A field can carry a hint, be marked as required, or show an error. The error takes the hint's place, and it turns the border of an input, a select or a textarea red.
+A field can carry a hint, be marked as required, or show an error. The error takes the hint's place, and it turns the control's edge red.
 
 <Example label="a hint, a required field and an error">
   <States />
@@ -51,6 +51,25 @@ The same parts work around every control. Around a checkbox, leave the field's l
 
 <Example label="a field around a select, a textarea and a checkbox">
   <Controls />
+</Example>
+
+An error shows differently on each control the field takes:
+
+| control | takes `invalid` | on an error it shows |
+| --- | --- | --- |
+| <C slug="input" /> | yes | the border in `--state-error` |
+| <C slug="select" /> | yes | the border in `--state-error` |
+| <C slug="textarea" /> | yes | the border in `--state-error` |
+| <C slug="stepper" /> | yes | the border in `--state-error` |
+| <C slug="slider" /> | yes | the thumb in `--state-error` |
+| <C slug="checkbox" /> | yes | the box's edge in `--state-error`, unticked and ticked; a ticked box keeps its blue fill |
+| <C slug="switch" /> | yes | the track's edge in `--state-error`, off and on; an on switch keeps its blue fill |
+| <C slug="multi-select" /> | no | nothing: it takes no `id` or `aria-*` from the field, so the message alone says it |
+
+A switch and a checkbox keep their fill in the error state, so off and on, unticked and ticked, still differ. The focus outline stays as it is.
+
+<Example label="a switch and a checkbox with an error, off and on">
+  <ToggleErrors />
 </Example>
 
 Marking a field as required only draws the asterisk. Make the control itself required as well, as this select is, so that the browser and assistive technology know.
@@ -77,7 +96,6 @@ Today:
 
 - The asterisk is only drawn, and assistive technology doesn't see it: the field doesn't make the control required. Make the control required itself, and say once per form what the asterisk means.
 - An error isn't announced when it appears. When people send a form that has errors, move focus to the first invalid control, so its error is read out; see [message handling](/design-system/patterns/message-handling/).
-- An error around a checkbox or a switch doesn't mark the box. It keeps its normal look, and the error text is the only sign.
 
 ## content
 
@@ -131,7 +149,7 @@ Today:
 | Required marker | `required` | ` *` after the label, in `--cloud-blue`, `aria-hidden="true"`. It doesn't make the control required: pass `required` to the control as well. |
 | Control | the one child element | An `Input`, `Select`, `Textarea`, `Checkbox` or `Switch`. |
 | Hint | `hint` | Inter 12px, line height 1.4, `--fg-dim`. |
-| Error | `error` | Inter 12px, line height 1.4, `--state-error`, in place of the hint. It sets `aria-invalid` and `invalid` on the control, so an input, a select or a textarea draws a `--state-error` border. |
+| Error | `error` | Inter 12px, line height 1.4, `--state-error`, in place of the hint. It sets `aria-invalid` and `invalid` on the control, so the control draws its error state (see the table under variants and states). |
 
 - **Wiring:** the control's `id` is `htmlFor` when you pass it, else the child's own `id`, else a generated one. The label points at it, and the hint or the error joins the control's `aria-describedby`, so it is read after the name and the value.
 - **Announcing:** the message is not a live region, so an error that appears isn't announced.

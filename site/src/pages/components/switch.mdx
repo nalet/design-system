@@ -51,7 +51,7 @@ A switch comes in three sizes: medium, the usual one, for lists and panels of se
 | Focused | An outline around the thumb, for keyboard <Term id="focus">focus</Term> only |
 | Disabled | The track and the label dimmed. It can't take focus, be changed or be sent with a form |
 
-Nothing changes under the pointer, and there is no look for an invalid value.
+Nothing changes under the pointer. With an error, off or on, the track's edge turns `--state-error` and its fill stays as it is; a <C slug="field" /> with an error sets this, as does `invalid`.
 
 <Example label="off, on and disabled">
   <States />
@@ -103,7 +103,6 @@ The full keyboard map is on the switch's [React page](/design-system/react/?path
 Today:
 
 - The focus outline is drawn around the thumb. On a switch that is on, the outline falls mostly on the blue track, against which its colour has a <Term id="contrast">contrast</Term> of only about 1.1 to 1. Only a thin edge of it shows against the page, so keyboard focus on a switch that is on is hard to see. On a TV the ring goes around the row, or around the whole track of a switch without a label, and shows in both states.
-- There is no invalid state. Inside a <C slug="field" /> with an error, the switch doesn't change.
 - There are no styles for <Term id="forced-colours">forced colours</Term>, the high-contrast setting some operating systems offer.
 
 ## content
@@ -167,6 +166,7 @@ Today:
 | Off | The default | Track: a 1px `--border-control` border on `--bg-2`. Thumb: `--fg-dim`, at the left |
 | On | `checked`, or `defaultChecked` | Track: `--cloud-blue` fill and border. Thumb: `--bg`, slid to the right |
 | Focused | `:focus-visible`, keyboard focus only | A 2px `--focus-ring` outline, 2px outside the thumb |
+| Invalid | `invalid`, or a field's `error` | `aria-invalid="true"` on the input; the track's border in `--state-error`, off and on. The fill and the thumb are unchanged. |
 | Disabled | `disabled` | The whole switch, track and label, at 50% opacity, with a not-allowed cursor; it can't be focused, changed or submitted |
 
 - **Hit area:** a `<label>` around the track and the label text, 8px (`--s-2`) apart.
@@ -178,4 +178,4 @@ Today:
 - **Element:** a native `<input type="checkbox" role="switch">`, transparent over the track. It takes the focus, the clicks and the form value; its state is the native `checked`, so don't add `aria-checked`.
 - **Name without a visible label:** `aria-label`. Nothing enforces it today.
 - **Focus on a switch that is on:** `--focus-ring` against `--cloud-blue` contrasts about 1.1:1, and only a 1px edge of the outline shows against the page.
-- **Not there:** no hover style, no invalid look, and no `forced-colors` styles.
+- **Not there:** no hover style, and no `forced-colors` styles.

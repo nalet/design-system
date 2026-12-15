@@ -34,4 +34,12 @@ describe('data table stylesheet: long texts', () => {
     expect(body).toMatch(/white-space:\s*normal/);
     expect(body).toMatch(/overflow-wrap:\s*anywhere/);
   });
+
+  it('lets a long word break in the row’s first cell in the narrow layout only', () => {
+    const body = rule('.nc-dt--narrow .nc-dt__primary');
+    expect(body).not.toBeNull();
+    expect(body).toMatch(/overflow-wrap:\s*anywhere/);
+    // the wide layout is left alone: no rule on the first cell outside the narrow class.
+    expect(rule('.nc-dt__primary')).not.toMatch(/overflow-wrap/);
+  });
 });

@@ -9,7 +9,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import MotionFrame from '@site/components/MotionFrame.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, RowDetails, LongFirstWordBreaking, Loading, Empty } from '@site/examples/data-table';
+import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, RowDetails, LongFirstWord, Loading, Empty } from '@site/examples/data-table';
 import { RowPress, DenseTable, MenuPerRow, ButtonsPerRow, StatesInWords, ColourOnly, NothingMissing, NoEmptyState } from '@site/demos/components/data-table';
 
 # data table
@@ -118,10 +118,11 @@ When a table gets narrow, there isn't room for every column. Instead of scrollin
 - A row that has nothing to say in a column that popped in leaves it out: no label stands alone.
 - A table with many columns runs out of room long before it is narrow. Give it its own widths: the widths at which its low and its medium columns pop in. What does not fit as a column and is not needed to compare rows belongs in the row's [details](#a-rows-details) instead.
 - Because the table never scrolls sideways, keep the high columns few enough to fit the narrowest screen you support.
-- A long word with no space in a column that stays, such as a name of 40 letters in the first column, is not broken: the table is as wide as that word needs, and in a box narrower than that it runs past the frame. To let such a word break, wrap what the cell draws in an element with `overflow-wrap: anywhere`.
+- A long word with no space in the row's first cell, such as a name of 40 letters, breaks when the table is in its narrow layout (the table's own width is 480px or less, where the other columns have moved under that cell): the table is never wider than its frame, and the page does not scroll sideways because of it. A word breaks only when it is longer than the whole room the cell has; an everyday word stays whole.
+- In the wide layout, with all columns side by side, the word does not break: a column is as wide as its longest word, and the table can run past the frame, which does not scroll. Breaking there would let the browser squeeze the column and split everyday words. A page that wants a column to break wraps what its cell draws in an element with `overflow-wrap: anywhere`; the columns have no option for it.
 
-<Example column scroll label="a long word allowed to break, live">
-  <LongFirstWordBreaking client:visible />
+<Example column scroll label="a long word in the first column of a table 360px wide, live">
+  <LongFirstWord client:visible />
 </Example>
 
 Today: when the column the rows are sorted by pops in, its sort button goes with it. The rows stay in order, but nothing on the screen, and nothing a screen reader can find, says what they are sorted by.

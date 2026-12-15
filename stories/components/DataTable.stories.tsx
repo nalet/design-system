@@ -451,57 +451,33 @@ export const RowDetailsLongValue: Story = {
   },
 };
 
-const BREAKING_WORD_COLUMNS: DataTableColumn<TextRow>[] = [
-  {
-    id: 'name',
-    header: 'unit',
-    cell: (r) => (
-      <span style={{ overflowWrap: 'anywhere' }}>
-        <IdentifierCell title={r.name} />
-      </span>
-    ),
-    sortValue: (r) => r.name,
-  },
-  ...LONG_TEXT_COLUMNS.slice(1),
-];
-
-function LongWordTable({ breaks }: { breaks: boolean }) {
-  const rows = LONG_TEXT_ROWS.map((r, i) => (i === 0 ? { ...r, name: WORD_40 } : r));
-  return (
-    <DataTable<TextRow>
-      aria-label="units"
-      columns={breaks ? BREAKING_WORD_COLUMNS : LONG_WORD_COLUMNS}
-      rows={rows}
-      rowKey={(r) => r.id}
-      rowLabel={(r) => r.id}
-      selectable
-      popinBelow={{ medium: 600 }}
-    />
-  );
-}
-
 export const LongFirstWord: Story = {
   name: 'a long word in the first column',
   parameters: {
     docs: {
       description: {
         story:
-          'A word without a space does not break: the table is as wide as the word needs, and is not narrower than that in a narrow box.',
+          'In a box this narrow the table is in its narrow layout: a word longer than the first cell’s room breaks, and the table keeps its box. An everyday word, such as “configuration”, stays whole.',
       },
     },
   },
-  render: () => <LongWordTable breaks={false} />,
-};
-
-export const LongFirstWordBreaking: Story = {
-  name: 'a long word in the first column, allowed to break',
-  parameters: {
-    docs: {
-      description: {
-        story: 'The page wraps the cell’s content in an element with `overflow-wrap: anywhere`: the word breaks and the table keeps its box.',
-      },
-    },
+  render: () => {
+    const rows = [
+      ...LONG_TEXT_ROWS.map((r, i) => (i === 0 ? { ...r, name: WORD_40 } : r)),
+      { id: 't5', name: 'configuration', group: 'b', note: 'short' },
+    ];
+    return (
+      <div style={{ width: 360, maxWidth: '100%' }}>
+        <DataTable<TextRow>
+          aria-label="units"
+          columns={LONG_WORD_COLUMNS}
+          rows={rows}
+          rowKey={(r) => r.id}
+          rowLabel={(r) => r.id}
+          selectable
+        />
+      </div>
+    );
   },
-  render: () => <LongWordTable breaks />,
 };
 

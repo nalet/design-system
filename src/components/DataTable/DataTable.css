@@ -322,6 +322,13 @@
   padding-right: var(--s-2);
 }
 
+/* narrow, a word longer than the first cell's room breaks there, so the table
+   is never wider than its frame. `anywhere` also lowers the cell's least
+   width; the other columns have no such rule and keep their own. */
+.nc-dt--narrow .nc-dt__primary {
+  overflow-wrap: anywhere;
+}
+
 /* empty, growing, busy */
 .nc-dt__empty {
   padding: 0;

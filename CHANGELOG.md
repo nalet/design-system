@@ -22,10 +22,13 @@ attached to its GitHub release.
   ellipsis; its caret, count and action stay on the first line, at their size.
   Text in a row's details wraps (`white-space: normal`) whatever the page around
   the table sets. A group row with a short label keeps its height.
-- **Data table: a long word in a column is documented** (#23). A word with no
-  space is not broken: the table is as wide as it needs, and the frame does not
-  scroll. The guidance names how a page lets it break (`overflow-wrap: anywhere`
-  on what the cell draws), with a new story.
+- **Data table: in the narrow layout a long word in the first cell breaks** (#23).
+  A word with no space that is longer than the room the row's first cell has
+  breaks there, so the table is never wider than its frame and the page does not
+  scroll sideways because of it; an everyday word stays whole. In the wide
+  layout the table is as wide as it needs, and the frame does not scroll: the
+  guidance names the way to let a column break (`overflow-wrap: anywhere` on
+  what the cell draws).
 
 ## 0.9.0 — 2026-12-15
 

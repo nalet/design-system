@@ -5,7 +5,7 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
-## unreleased
+## 0.10.0 — 2026-12-15
 
 ### added
 
@@ -39,9 +39,9 @@ attached to its GitHub release.
 ### changed — visible
 
 - **Data table: a plain link in a cell takes the system's link colours** (#18).
-  An anchor in a cell that carries no class of the system (a class that starts
-  with `nc-`; a page's own `sync-link` is not one) (a plain `<a href>`
-  in the row's first cell or in any other) was drawn in the browser's own blue
+  A plain `<a href>` in a cell, in the row's first cell or in any other, that
+  carries no class of the system (a class that starts with `nc-`; a page's own
+  `sync-link` is not one) was drawn in the browser's own blue
   and purple; it now takes the system's link blue, an underline and the system's
   focus ring, and the text colour on hover, visited or not. The rule has
   specificity zero (`:where()`), so a page's own rule for its links still wins.

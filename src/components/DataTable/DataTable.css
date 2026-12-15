@@ -329,6 +329,33 @@
   overflow-wrap: anywhere;
 }
 
+/* narrow, a status of two words wraps between its words, so the column needs
+   the room of its longest word, not of the whole status. the frame stays, and
+   the icon stays on the first line; a status of one line keeps its height. a
+   word is never broken: a longer one still ends in an ellipsis. */
+
+.nc-dt--narrow .nc-status {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.nc-dt--narrow .nc-status--chip {
+  height: auto;
+  min-height: 1.25rem;
+  padding-block: 3px;
+}
+
+.nc-dt--narrow .nc-status__text {
+  line-height: 0.75rem;
+  white-space: normal;
+}
+
+/* the label of a value moved under the first cell wraps between words too,
+   whatever white-space the page around the table sets. */
+.nc-dt--narrow .nc-dt__popin-label {
+  white-space: normal;
+}
+
 /* empty, growing, busy */
 .nc-dt__empty {
   padding: 0;

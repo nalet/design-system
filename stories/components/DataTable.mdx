@@ -69,6 +69,10 @@ Sorting with `sort` and `onSortChange`, over columns that have a `sortValue`. Th
 
 <Canvas of={DataTableStories.PopInEarlier} />
 
+A status of two words in a table that follows its box: in the narrow layout the status and the label of a moved value wrap between their words.
+
+<Canvas of={DataTableStories.TwoWordStatus} />
+
 `rowDetails` adds the toggle column and shows what it returns under an open row. `hasRowDetails` leaves the toggle off rows with nothing more to say, and `defaultOpenRows` opens one at the start.
 
 <Canvas of={DataTableStories.RowDetails} />
@@ -176,6 +180,9 @@ Each column is an object with these fields:
 - `popinBelow={{ low, medium }}` sets the two widths, 720 and 480 by default. The `nc-dt--narrow` class, with its tighter side padding, stays with 480.
 - In the narrow layout (`nc-dt--narrow`, the table's own width of 480px or less), a word with no space that is longer than the room the row's first cell has breaks there (`overflow-wrap: anywhere` on that cell, text and moved values), so the table is never wider than its frame and the page does not scroll sideways because of it. An everyday word stays whole. See the story “a long word in the first column”.
 - In the wide layout the word does not break: a column is as wide as its longest word, and the frame does not scroll, so the table can run past the frame. Breaking there would let the browser squeeze the column and split everyday words. To let a column break, wrap what the cell draws in an element with `overflow-wrap: anywhere`; the columns have no option for it.
+- In the narrow layout a status (`nc-status`) wraps between its words, and so does the label of a moved value (`nc-dt__popin-label`). The status keeps its frame and its icon on the first line; its frame is 20px tall at least and grows with its lines. A word is never broken. In the wide layout nothing wraps. See the story “a two-word status on a narrow screen”.
+- The columns that stay side by side have a least width: the longest word of a status, the other high columns and the widest moved value. In a frame narrower than that the table runs past its frame. Keep the high columns few; the rest pop in or go to the row's details.
+- Which columns move is decided from the frame's width alone, measured when the table is drawn and whenever the frame changes (`useElementWidth`). The decision has no margin and no hold: the same width gives the same layout. A frame whose width changes after the first draw (a scrollbar that comes when the rows arrive, a late style) can cross a width and move the columns; where a page is just tall enough for a scrollbar once the columns have moved, it can settle either way, since the scrollbar takes its width from the frame. `scrollbar-gutter: stable` on the page keeps the frame's width independent of the table's height.
 - A popped-in column whose `cell` returns `null`, `undefined`, a boolean or `''` for a row is left out of that row. Where the cell is a component that renders nothing, CSS hides the pair (`:has`).
 - While a row has popped-in values, its row header carries `aria-labelledby`, its own content, and `aria-describedby`, the values with their labels. Without any, it is a plain `th scope="row"` as before.
 

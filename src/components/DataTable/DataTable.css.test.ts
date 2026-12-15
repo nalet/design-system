@@ -43,3 +43,37 @@ describe('data table stylesheet: long texts', () => {
     expect(rule('.nc-dt__primary')).not.toMatch(/overflow-wrap/);
   });
 });
+
+describe('data table stylesheet: a status and a moved value’s label in the narrow layout', () => {
+  it('lets a status wrap between its words, with its icon on the first line', () => {
+    const body = rule('.nc-dt--narrow .nc-status');
+    expect(body).not.toBeNull();
+    expect(body).toMatch(/white-space:\s*normal/);
+    expect(body).toMatch(/align-items:\s*flex-start/);
+  });
+
+  it('lets the status’s frame grow with its lines and keeps the height of one line', () => {
+    const body = rule('.nc-dt--narrow .nc-status--chip');
+    expect(body).not.toBeNull();
+    expect(body).toMatch(/(?:^|[\s;])height:\s*auto/);
+    expect(body).toMatch(/min-height:\s*1\.25rem/);
+  });
+
+  it('wraps the status’s text between words and never inside a word', () => {
+    const body = rule('.nc-dt--narrow .nc-status__text');
+    expect(body).not.toBeNull();
+    expect(body).toMatch(/white-space:\s*normal/);
+    expect(body).not.toMatch(/overflow-wrap:\s*anywhere/);
+    expect(body).not.toMatch(/word-break/);
+  });
+
+  it('lets the label of a moved value wrap, whatever the page around the table sets', () => {
+    expect(rule('.nc-dt--narrow .nc-dt__popin-label')).toMatch(/white-space:\s*normal/);
+  });
+
+  it('leaves the wide layout alone: no rule on a status outside the narrow class', () => {
+    const selectors = [...css.matchAll(/^([^{}\n]*\.nc-status[^{}\n]*)\{/gm)].map((m) => m[1].trim());
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const s of selectors) expect(s).toMatch(/^\.nc-dt--narrow /);
+  });
+});

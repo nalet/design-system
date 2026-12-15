@@ -304,6 +304,45 @@ export const RowDetailsWide: Story = {
   },
 };
 
+// two rows that need attention, two on their way, two missing: a status of two words in most rows.
+const TWO_WORD_ROWS = [
+  ...ALL.filter((b) => b.state === 'failed').slice(0, 2),
+  ...ALL.filter(onItsWay).slice(0, 2),
+  ...ALL.filter((b) => b.state === 'wanted').slice(0, 2),
+];
+
+// the sample's columns, with three more of high importance: they stay side by side whatever the width.
+const TWO_WORD_COLUMNS: DataTableColumn<BacklogItem>[] = [
+  BACKLOG_COLUMNS[0],
+  { id: 'kind', header: 'kind', cell: (b) => b.kind },
+  { id: 'season', header: 'season', cell: (b) => b.season ?? '', align: 'right' },
+  ...BACKLOG_COLUMNS.slice(1),
+];
+
+export const TwoWordStatus: Story = {
+  name: 'a two-word status on a narrow screen',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The table follows its box. In the narrow layout a status and the label of a moved value wrap between words; the table keeps its box down to the least width its side-by-side columns need.',
+      },
+    },
+  },
+  render: function TwoWordStatus() {
+    const t = useTable(TWO_WORD_ROWS);
+    return (
+      <DataTable<BacklogItem>
+        aria-label="missing episodes"
+        columns={TWO_WORD_COLUMNS}
+        rowKey={(b) => b.id}
+        rowLabel={code}
+        {...t}
+      />
+    );
+  },
+};
+
 export const PopInEarlier: Story = {
   name: 'pop-in at the table’s own widths',
   render: function PopInEarlier() {

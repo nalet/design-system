@@ -9,7 +9,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import MotionFrame from '@site/components/MotionFrame.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, RowDetails, LongFirstWord, Loading, Empty } from '@site/examples/data-table';
+import { Playground, Sorting, Selection, Grouped, Growing, PopIn, PopInEarlier, TwoWordStatus, RowDetails, LongFirstWord, Loading, Empty } from '@site/examples/data-table';
 import { RowPress, DenseTable, MenuPerRow, ButtonsPerRow, StatesInWords, ColourOnly, NothingMissing, NoEmptyState } from '@site/demos/components/data-table';
 
 # data table
@@ -117,7 +117,9 @@ When a table gets narrow, there isn't room for every column. Instead of scrollin
 - A column that pops in disappears as a column: no label in the header, no cells. Its values move under the row's name.
 - A row that has nothing to say in a column that popped in leaves it out: no label stands alone.
 - A table with many columns runs out of room long before it is narrow. Give it its own widths: the widths at which its low and its medium columns pop in. What does not fit as a column and is not needed to compare rows belongs in the row's [details](#a-rows-details) instead.
-- Because the table never scrolls sideways, keep the high columns few enough to fit the narrowest screen you support.
+- Because the table never scrolls sideways, keep the high columns few enough to fit the narrowest screen you support: a few columns of high importance, and the rest popped in or in the row's details. The columns that stay side by side have a least width, and a frame narrower than that makes the table run past it.
+- In the narrow layout a status of two words wraps between its words, and so does the label of a value that moved under the first cell. The status keeps its frame and its icon on the first line. A word is never broken, so the least width of a table is that of its longest status word, its other columns and its widest moved value. In the wide layout nothing wraps.
+- The table decides which columns move from its frame's width, measured when it is drawn and again whenever the frame changes. It keeps no margin and holds no earlier decision: the same width gives the same layout. A frame whose width changes after the first draw, such as a page whose scrollbar comes when the rows arrive, or one that sets the frame's width late, can cross a threshold and move the columns. Where the page is just tall enough to need a scrollbar once the columns have moved, it can settle either way, because the scrollbar itself takes 15px or so from the frame. Keep the table's frame from depending on its own height, for example with `scrollbar-gutter: stable` on the page.
 - A long word with no space in the row's first cell, such as a name of 40 letters, breaks when the table is in its narrow layout (the table's own width is 480px or less, where the other columns have moved under that cell): the table is never wider than its frame, and the page does not scroll sideways because of it. A word breaks only when it is longer than the whole room the cell has; an everyday word stays whole.
 - In the wide layout, with all columns side by side, the word does not break: a column is as wide as its longest word, and the table can run past the frame, which does not scroll. Breaking there would let the browser squeeze the column and split everyday words. A page that wants a column to break wraps what its cell draws in an element with `overflow-wrap: anywhere`; the columns have no option for it.
 
@@ -129,6 +131,10 @@ Today: when the column the rows are sorted by pops in, its sort button goes with
 
 <Example column label="pop-in in a frame 380px wide, live">
   <PopIn client:visible />
+</Example>
+
+<Example column label="a two-word status on a narrow screen, live">
+  <TwoWordStatus client:visible />
 </Example>
 
 <Example column label="a table 640px wide that moves its low columns at 800px, live">
@@ -311,7 +317,8 @@ Today:
 | Data row | Cells padded 8px 12px, a 1px `--border` rule below, 13px in `--fg-2`, vertically centred. Cells take the page's font; the table cells set their own. Hover: `--surface-2`. Selected: `--surface-selected` and a 2px `--cloud-blue` rule on the leading edge. |
 | Row header | The first column, or the one marked `rowHeader`, in `--fg`. Pop-ins sit under its content. |
 | Highlight | `rowHighlight`: a 3px rule in the state's colour (`--state-error`, `--state-warning`, …) on the leading edge, in place of the blue selection rule on a selected row. |
-| Pop-ins | 4px below the row header's content, 2px apart. Label: mono 11px, `--fg-dim`. Value: 12px, `--fg-muted`, 8px after the label. A pair that doesn't fit wraps. |
+| Pop-ins | 4px below the row header's content, 2px apart. Label: mono 11px, `--fg-dim`. Value: 12px, `--fg-muted`, 8px after the label. A pair that doesn't fit wraps, and the label wraps between its words. |
+| Status in the narrow layout | A status wraps between its words: its frame grows with its lines (20px tall at least, 3px above and below the text), the icon stays on the first line. A word is never broken. In the wide layout it stays on one line. |
 | Details toggle | `rowDetails`. A column 24px wide before the first column, after the selection column. The button is 24 × 24px with the 12px caret of a group row, `--fg-muted`, `--fg` on hover and while open; For a coarse pointer the column is 36px wide and the button 44 × 44px: it reaches 8px into the selection column before it and stays clear of the checkbox, so a press on those 8px opens the details. Keyboard focus: a 2px `--focus-ring` outline. |
 | Details | One cell across every column, right under the row, which loses its rule. Padding 8px 12px (8px when `dense`), `--bg-2`, a 2px `--border-2` rule on the leading edge (`CanvasText` in forced colours), a 1px `--border` rule below. Long words break; content with a width of its own scrolls sideways inside the details (`overflow-x: auto`). In a right-to-left page the rule, the row's bars and the closed caret are mirrored. |
 | Empty cell | One cell across every column, with no padding of its own. |

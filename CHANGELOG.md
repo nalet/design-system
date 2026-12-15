@@ -17,6 +17,15 @@ attached to its GitHub release.
 
 ### changed — visible
 
+- **Data table: in the narrow layout a status and a moved value's label wrap
+  between words** (#20). A status of two words ("needs attention") no longer
+  sets the least width of its column: it wraps between its words, with its frame
+  kept and its icon on the first line, and the label of a value moved under the
+  first cell wraps too. A word is never broken. A status of one line keeps its
+  height, and nothing wraps in the wide layout. A table whose side-by-side
+  columns still need more room than its frame has runs past it; the guidance
+  says to keep the high columns few. New story, "a two-word status on a narrow
+  screen".
 - **Data table: a long group label wraps, a row's details wrap** (#23). The
   label of a group row wraps onto more lines instead of being cut with an
   ellipsis; its caret, count and action stay on the first line, at their size.

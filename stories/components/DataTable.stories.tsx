@@ -490,6 +490,42 @@ export const RowDetailsLongValue: Story = {
   },
 };
 
+interface Linked {
+  id: string;
+  name: string;
+  owner: string;
+}
+const LINKED: Linked[] = [
+  { id: 'l1', name: 'volume-1', owner: 'team a' },
+  { id: 'l2', name: 'volume-2', owner: 'team b' },
+  { id: 'l3', name: 'volume-3', owner: 'team a' },
+];
+
+export const LinksInCells: Story = {
+  name: 'a link in a cell',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A plain link in a cell, in the row’s first cell and in another one, takes the system’s link blue, an underline and its focus ring. A link that carries a class of the system keeps its own look.',
+      },
+    },
+  },
+  render: () => (
+    <DataTable<Linked>
+      aria-label="volumes"
+      stickyHeader={false}
+      rows={LINKED}
+      rowKey={(r) => r.id}
+      columns={[
+        { id: 'name', header: 'volume', cell: (r) => <a href={`#${r.id}`}>{r.name}</a> },
+        { id: 'owner', header: 'owner', cell: (r) => r.owner },
+        { id: 'page', header: 'page', cell: (r) => <a href={`#${r.id}-page`}>open</a> },
+      ]}
+    />
+  ),
+};
+
 export const LongFirstWord: Story = {
   name: 'a long word in the first column',
   parameters: {

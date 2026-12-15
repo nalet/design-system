@@ -83,6 +83,26 @@
   color: var(--fg);
 }
 
+/* a plain link in a cell (an anchor with no class of the system) takes the
+   system's link blue and focus ring, visited or not. :where() keeps the
+   specificity at zero, so a page's own rule for its links wins. a link that is
+   a component of the system (a skip link, a tile, a menu item) carries an nc-
+   class and is left alone. */
+:where(.nc-dt__cell a[href]:not([class*='nc-'])) {
+  color: var(--cloud-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:where(.nc-dt__cell a[href]:not([class*='nc-']):hover) {
+  color: var(--fg);
+}
+
+:where(.nc-dt__cell a[href]:not([class*='nc-']):focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
 .nc-dt--dense .nc-dt__th,
 .nc-dt--dense .nc-dt__cell {
   padding: var(--s-1) var(--s-2);

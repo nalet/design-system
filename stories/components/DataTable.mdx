@@ -73,6 +73,10 @@ A status of two words in a table that follows its box: in the narrow layout the 
 
 <Canvas of={DataTableStories.TwoWordStatus} />
 
+A plain link in a cell, in the first cell and in another one: the system's link blue, an underline and its focus ring.
+
+<Canvas of={DataTableStories.LinksInCells} />
+
 `rowDetails` adds the toggle column and shows what it returns under an open row. `hasRowDetails` leaves the toggle off rows with nothing more to say, and `defaultOpenRows` opens one at the start.
 
 <Canvas of={DataTableStories.RowDetails} />
@@ -185,6 +189,12 @@ Each column is an object with these fields:
 - Which columns move is decided from the frame's width alone, measured when the table is drawn and whenever the frame changes (`useElementWidth`). The decision has no margin and no hold: the same width gives the same layout. A frame whose width changes after the first draw (a scrollbar that comes when the rows arrive, a late style) can cross a width and move the columns; where a page is just tall enough for a scrollbar once the columns have moved, it can settle either way, since the scrollbar takes its width from the frame. `scrollbar-gutter: stable` on the page keeps the frame's width independent of the table's height.
 - A popped-in column whose `cell` returns `null`, `undefined`, a boolean or `''` for a row is left out of that row. Where the cell is a component that renders nothing, CSS hides the pair (`:has`).
 - While a row has popped-in values, its row header carries `aria-labelledby`, its own content, and `aria-describedby`, the values with their labels. Without any, it is a plain `th scope="row"` as before.
+
+### links in a cell
+
+- A plain link in a cell (`.nc-dt__cell a[href]` with no class that contains `nc-`) takes `--cloud-blue`, an underline (`text-underline-offset: 0.2em`), `--fg` on hover and a 2px `--focus-ring` outline on keyboard focus. Visited or not, it has the same colour.
+- The three rules are wrapped in `:where()`, so they weigh nothing: any rule of the page for its links wins, a class of its own included.
+- An anchor with a class of the system (`nc-skiplink`, `nc-tile`, a menu item) is not touched. An anchor with a class of the page's own, such as `mine`, counts as plain.
 
 ### a row's details
 

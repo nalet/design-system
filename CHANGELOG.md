@@ -27,6 +27,17 @@ attached to its GitHub release.
 
 ### changed — visible
 
+- **Data table: a plain link in a cell takes the system's link colours** (#18).
+  An anchor in a cell that carries no class of the system (a plain `<a href>`
+  in the row's first cell or in any other) was drawn in the browser's own blue
+  and purple; it now takes the system's link blue, an underline and the system's
+  focus ring, and the text colour on hover, visited or not. The rule has
+  specificity zero (`:where()`), so a page's own rule for its links still wins.
+  A link that is a component of the system (a skip link, a tile, a menu item)
+  is not changed. A page that styled the links of its cells itself should look
+  at them again: a link whose class is the page's own now starts from these
+  colours, and its own colour rule, if it sets one, takes over. New story, "a
+  link in a cell".
 - **Data table: in the narrow layout a status and a moved value's label wrap
   between words** (#20). A status of two words ("needs attention") no longer
   sets the least width of its column: it wraps between its words, with its frame

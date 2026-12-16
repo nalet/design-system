@@ -5,6 +5,23 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Date cell: a calendar day reads as that day in every time zone** (#49). The
+  cell made a moment of every value and wrote it in the viewer's time zone, so a
+  day such as `2026-12-20` read "19 dec 2026" west of UTC, and its tooltip showed
+  a time of day the value never had. A string of exactly the form `YYYY-MM-DD` is
+  now a day: the cell shows that day whatever the zone (the given `format` applies,
+  without its time-of-day fields), the tooltip is the full date with no time, the
+  `dateTime` attribute is the day string itself, and how long ago counts the
+  viewer's calendar days (today, tomorrow, yesterday, in 3 days) with the same
+  words as before. A day that does not exist, such as `2026-13-40`, is an empty
+  value. A `Date`, or a string with a time of day, is a moment and is drawn as
+  before in the viewer's zone, a midnight-UTC string included: a day held as
+  midnight UTC is passed as its first ten characters.
+
 ## 0.11.2 — 2026-12-16
 
 ### fixed

@@ -98,7 +98,13 @@ export function relativeDay(
 }
 
 export interface DateCellProps {
-  /** A Date, an ISO string or epoch ms. Empty shows the empty text. */
+  /**
+   * A Date, an ISO string or epoch ms. Empty shows the empty text.
+   * A string of exactly the form `YYYY-MM-DD` is a calendar day: it reads as
+   * that day in every time zone, its tooltip has no time of day and its
+   * `dateTime` is the string itself. Anything else is a moment and is drawn in
+   * the viewer's time zone; for a day held as midnight UTC, pass its first ten characters.
+   */
   value: Date | string | number | null | undefined;
   /** Also show how long ago (or until). Default true. */
   relative?: boolean;
@@ -118,6 +124,32 @@ export interface DateCellProps {
 
 const DEFAULT_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 const FULL_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: 'full', timeStyle: 'short' };
+
+const FULL_DAY_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: 'full', timeZone: 'UTC' };
+
+// a string of exactly YYYY-MM-DD is a calendar day, not a moment. `local` is
+// that day at the viewer's midnight (for how long ago), `utc` its UTC midnight
+// (to write it out in UTC). A day that does not exist (2026-02-30) is not valid.
+function calendarDay(value: string): { valid: boolean; local?: Date; utc?: Date } | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])];
+  const utc = new Date(0);
+  utc.setUTCFullYear(y, mo, d);
+  if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== mo || utc.getUTCDate() !== d) return { valid: false };
+  const local = new Date(2000, 0, 1);
+  local.setFullYear(y, mo, d);
+  return { valid: true, local, utc };
+}
+
+// the format of a day: what it says of the day, none of the time of day, in UTC.
+function dayFormat(format: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions {
+  const {
+    hour, minute, second, fractionalSecondDigits, dayPeriod, hour12, hourCycle, timeStyle, timeZoneName, timeZone, ...rest
+  } = format;
+  void [hour, minute, second, fractionalSecondDigits, dayPeriod, hour12, hourCycle, timeStyle, timeZoneName, timeZone];
+  return { ...rest, timeZone: 'UTC' };
+}
 
 // building an Intl.DateTimeFormat is expensive; a table renders thousands of
 // dates. one formatter per locale and options, made once.
@@ -163,7 +195,16 @@ export function DateCell({
   className,
 }: DateCellProps) {
   const { lang, words } = useLanguage();
-  const date = value == null || value === '' ? null : value instanceof Date ? value : new Date(value);
+  const day = typeof value === 'string' ? calendarDay(value) : null;
+  const date = day
+    ? day.valid
+      ? day.local
+      : null
+    : value == null || value === ''
+      ? null
+      : value instanceof Date
+        ? value
+        : new Date(value);
   if (!date || Number.isNaN(date.getTime())) {
     return (
       <span className={cx('nc-cell-date', 'nc-cell-date--empty', className)}>
@@ -174,8 +215,9 @@ export function DateCell({
   }
   // the cell's language: the one it is given, else the one it is in.
   const dateTag = locale ?? dateLanguage(lang);
-  const abs = absolute(date, dateTag, format);
-  const full = formatter(dateTag, FULL_FORMAT).format(date);
+  // a day is written in UTC from its own UTC midnight, so no zone moves it.
+  const abs = day ? absolute(day.utc!, dateTag, dayFormat(format)) : absolute(date, dateTag, format);
+  const full = day ? formatter(dateTag, FULL_DAY_FORMAT).format(day.utc!) : formatter(dateTag, FULL_FORMAT).format(date);
   const rel = relative ? relativeDay(date, now ?? new Date(), locale ?? lang) : null;
   // A date's text may differ between the server that pre-rendered the page and
   // the browser that hydrates it: each engine carries its own locale data,
@@ -183,7 +225,7 @@ export function DateCell({
   // the server's text instead of failing hydration.
   return (
     <span className={cx('nc-cell-date', className)}>
-      <time className="nc-cell-date__abs" dateTime={date.toISOString()} title={full} suppressHydrationWarning>
+      <time className="nc-cell-date__abs" dateTime={day ? (value as string) : date.toISOString()} title={full} suppressHydrationWarning>
         {abs}
       </time>
       {rel ? (

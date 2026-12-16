@@ -458,6 +458,111 @@ describe('cells', () => {
     expect(container.textContent).toBe('12 Oct 20265d ago, 5 days ago');
   });
 
+  describe('a day and a moment, in zones west and east of UTC', () => {
+    const ZONES = ['America/New_York', 'Asia/Tokyo'] as const;
+    // the cell keeps one formatter per locale and options, made in the zone the
+    // process was in then: a locale tag of its own per zone keeps the zones apart.
+    const tag = (zone: string) => `en-GB-u-nu-latn-x-${zone.replace(/\W/g, '').toLowerCase()}`;
+    const inZone = (zone: string, run: () => void) => {
+      vi.stubEnv('TZ', zone);
+      try {
+        run();
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    };
+    const at = (y: number, m: number, d: number, h = 12, min = 0) => new Date(y, m - 1, d, h, min);
+
+    it('the zone is really set for the test', () => {
+      inZone('America/New_York', () => expect(new Date('2026-12-20T00:00:00Z').getDate()).toBe(19));
+      inZone('Asia/Tokyo', () => expect(new Date('2026-12-20T00:00:00Z').getDate()).toBe(20));
+    });
+
+    it('a day reads as that day in every zone: text, tooltip and datetime', () => {
+      for (const zone of ZONES) {
+        inZone(zone, () => {
+          const { container, unmount } = render(<DateCell value="2026-12-20" relative={false} locale={tag(zone)} />);
+          const time = container.querySelector('time')!;
+          expect(time).toHaveTextContent(/^20 Dec 2026$/);
+          expect(time.getAttribute('title')).toMatch(/^Sunday,? 20 December 2026$/);
+          expect(time).toHaveAttribute('datetime', '2026-12-20');
+          unmount();
+        });
+      }
+    });
+
+    it('a moment follows the zone: a midnight-UTC string and a Date are another day west of UTC', () => {
+      const text = (zone: string, value: string | Date) => {
+        let out = '';
+        inZone(zone, () => {
+          const { container, unmount } = render(<DateCell value={value} relative={false} locale={tag(zone)} />);
+          out = container.querySelector('time')!.textContent!;
+          unmount();
+        });
+        return out;
+      };
+      for (const value of ['2026-12-20T00:00:00Z', new Date('2026-12-20T00:00:00Z')]) {
+        expect(text('America/New_York', value)).toBe('19 Dec 2026');
+        expect(text('Asia/Tokyo', value)).toBe('20 Dec 2026');
+      }
+      // and its datetime and tooltip are still the moment's.
+      inZone('America/New_York', () => {
+        const { container, unmount } = render(<DateCell value="2026-12-20T00:00:00Z" relative={false} locale={tag('ny')} />);
+        expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-12-20T00:00:00.000Z');
+        expect(container.querySelector('time')!.getAttribute('title')).toMatch(/\d:\d\d/);
+        unmount();
+      });
+    });
+
+    it('a day in the relative form is told by the viewer’s calendar day, not by hours', () => {
+      const rel = (value: string, now: Date) => {
+        const { container, unmount } = render(<DateCell value={value} now={now} />);
+        const out = container.querySelector('.nc-cell-date__rel')!.textContent;
+        unmount();
+        return out;
+      };
+      for (const zone of ZONES) {
+        inZone(zone, () => {
+          const noon = at(2026, 12, 20);
+          expect(rel('2026-12-20', noon)).toBe('today, today');
+          expect(rel('2026-12-21', noon)).toBe('tomorrow, tomorrow');
+          expect(rel('2026-12-19', noon)).toBe('yesterday, yesterday');
+          expect(rel('2026-12-25', noon)).toBe('in 5d, in 5 days');
+          expect(rel('2026-12-10', noon)).toBe('10d ago, 10 days ago');
+          expect(rel('2026-06-20', noon)).toBe('6mo ago, 6 months ago');
+          // a few minutes before midnight: the next day is tomorrow, the day itself is still today.
+          const late = at(2026, 12, 19, 23, 50);
+          expect(rel('2026-12-20', late)).toBe('tomorrow, tomorrow');
+          expect(rel('2026-12-19', late)).toBe('today, today');
+          // a few minutes after: the day before is yesterday.
+          const early = at(2026, 12, 20, 0, 10);
+          expect(rel('2026-12-19', early)).toBe('yesterday, yesterday');
+          expect(rel('2026-12-20', early)).toBe('today, today');
+        });
+      }
+    });
+
+    it('a day with an hour and a minute in its format shows no time', () => {
+      for (const zone of ZONES) {
+        inZone(zone, () => {
+          const { container, unmount } = render(
+            <DateCell value="2026-12-20" relative={false} locale={tag(zone)} format={{ day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }} />,
+          );
+          expect(container.querySelector('time')).toHaveTextContent(/^20\/12\/2026$/);
+          unmount();
+        });
+      }
+    });
+
+    it('an invalid day is an invalid value: the empty text', () => {
+      for (const value of ['2026-13-40', '2026-02-30']) {
+        const { container, unmount } = render(<DateCell value={value} />);
+        expect(container.textContent).toBe('—no date');
+        unmount();
+      }
+    });
+  });
+
   it('a status cell keeps its whole reason in the dom', () => {
     render(<StatusCell state="error" text="needs attention" detail="no release passed the profile: all below 720p" />);
     expect(screen.getByText('no release passed the profile: all below 720p')).toHaveAttribute('title');

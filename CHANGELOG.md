@@ -5,7 +5,7 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
-## unreleased
+## 0.11.3 — 2026-12-16
 
 ### fixed
 

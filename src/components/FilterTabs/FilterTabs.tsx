@@ -36,8 +36,12 @@ export function filterTabId(idPrefix: string, tabId: string): string {
   return `${idPrefix}-${tabId}`;
 }
 
-// the width of the fade on a cut edge (3rem in the css, at the usual 16px).
-const FADE = 48;
+// the width of the fade on a cut edge: 3rem in the css, so 3 times the root font size; 48 when that can't be read.
+function fadeWidth(list: HTMLElement): number {
+  const root = list.ownerDocument.documentElement;
+  const size = parseFloat(list.ownerDocument.defaultView?.getComputedStyle(root).fontSize ?? '');
+  return Number.isFinite(size) && size > 0 ? size * 3 : 48;
+}
 
 /**
  * Scrolls the row, and only the row, so the tab is whole and clear of the fade.
@@ -51,8 +55,9 @@ function revealTab(list: HTMLElement, tab: HTMLElement | null | undefined, glide
   const left = tab.offsetLeft;
   const right = left + tab.offsetWidth;
   // keep clear of the fade only on an edge where more tabs are.
-  const clearStart = left > 0 ? FADE : 0;
-  const clearEnd = right < list.scrollWidth - 1 ? FADE : 0;
+  const fade = fadeWidth(list);
+  const clearStart = left > 0 ? fade : 0;
+  const clearEnd = right < list.scrollWidth - 1 ? fade : 0;
   let target = list.scrollLeft;
   if (right + clearEnd > target + room) target = right + clearEnd - room;
   // the start wins when the tab is wider than the room.

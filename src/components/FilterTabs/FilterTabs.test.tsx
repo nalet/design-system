@@ -135,6 +135,20 @@ describe('FilterTabs', () => {
       expect(list().parentElement).not.toHaveClass('nc-filtertabs--more-start');
     });
 
+    it('keeps the tab clear of a fade that grows with the reader\'s text size', () => {
+      const root = document.documentElement;
+      const before = root.style.fontSize;
+      root.style.fontSize = '32px';
+      try {
+        render(<Seven first="f" />);
+        // tab f ends at 600 and more tabs follow: with a 96px fade (3rem at 32px) the row ends 96 beyond it, not 48.
+        const at = (list() as HTMLElement).scrollLeft;
+        expect(at + 300 - 600).toBe(96);
+      } finally {
+        root.style.fontSize = before;
+      }
+    });
+
     it('leaves the row where it is when the selected tab is already whole in view', () => {
       render(<Seven first="b" />);
       // tab b is at 100 to 200 in a box of 300, and more tabs follow: clear of the fade it needs 100 + 48 to the right.

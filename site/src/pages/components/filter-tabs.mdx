@@ -143,7 +143,7 @@ Today: <Term id="disabled">disabled</Term> tabs can't take focus, so people who 
 
 | part | in code | spec |
 | --- | --- | --- |
-| Row | `FilterTabs`, named by `label` (required) | `role="tablist"`, a 1px `--border` rule below. Scrolls sideways when the tabs don't fit; a cut-off edge fades out over 48px. |
+| Row | `FilterTabs`, named by `label` (required) | `role="tablist"`, a 1px `--border` rule below. Scrolls sideways when the tabs don't fit; a cut-off edge fades out over 3rem. |
 | Tab | `tabs`: `{ id, label, count, state, disabled }` | A `button` with `role="tab"`. At least 96px wide, padding 8px 16px 12px, JetBrains Mono, left-aligned. The label comes first, so it is read first; the count is drawn on top of it, 2px above. |
 | Count | `count` (leave it out when unknown) | 20px, weight 600, line height 1.1, letter-spacing -0.01em, tabular figures, with thousands separators. `--fg`, or the colour of its state. |
 | Label | `label` | 12px, weight 500, line height 1.3, lowercased with `text-transform`, one line, `--fg-muted`; `--fg` on hover and when selected. |
@@ -159,6 +159,6 @@ Today: <Term id="disabled">disabled</Term> tabs can't take focus, so people who 
 | Disabled | `disabled` on the tab: 45% opacity, a not-allowed cursor. Not focusable, not chosen, skipped by the arrow keys |
 
 - **States on counts:** `state` on a tab. `'information'`, `'success'`, `'warning'` and `'error'` colour the count in `--state-information`, `--state-success`, `--state-warning` and `--state-error`; `'neutral'`, or no state, leaves it `--fg`.
-- **Overflow:** the selected tab is kept whole in view, clear of the 48px fade where more tabs are. At once on the first draw; with a smooth glide when the selection or the focus moves, none under `prefers-reduced-motion: reduce`. A row already in view stays still. Left-to-right rows only.
+- **Overflow:** the selected tab is kept whole in view, clear of the 3rem fade where more tabs are. At once on the first draw; with a smooth glide when the selection or the focus moves, none under `prefers-reduced-motion: reduce`. A row already in view stays still. Left-to-right rows only.
 - **Keys:** automatic activation, so the selection follows focus. Only the selected tab has `tabindex="0"`. The left and right arrow keys select the previous or the next enabled tab, wrapping at the ends; <Kbd>home</Kbd> and <Kbd>end</Kbd> select the first and the last.
 - **Motion:** colour, underline and fill change in 120ms `ease`.

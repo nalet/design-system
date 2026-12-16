@@ -12,7 +12,8 @@ attached to its GitHub release.
 - **Filter tabs: the selected tab is kept in view when the tabs overflow** (#46).
   A row wider than its box opened on its first tab, so a selected tab at the far
   end was out of sight, and it stayed put when the page changed the selection.
-  The row now scrolls so the selected tab is whole and clear of the fade: at once
+  The row now scrolls so the selected tab is whole and clear of the fade (its
+  clearance follows the reader's text size): at once
   on the first draw, with a glide when the selection changes (none under
   `prefers-reduced-motion: reduce`), and when the box changes width. A tab already
   in view does not move the row. Arrow keys, home and end bring the focused tab

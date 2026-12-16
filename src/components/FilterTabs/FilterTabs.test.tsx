@@ -73,6 +73,30 @@ describe('FilterTabs', () => {
     expect(screen.getAllByRole('tab').filter((t) => t.tabIndex === 0)).toHaveLength(1);
   });
 
+  describe('the tab stop', () => {
+    const stops = (tabs: FilterTab[], value: string) => {
+      render(<FilterTabs tabs={tabs} value={value} onChange={() => {}} label="filter" idPrefix="ts" />);
+      return screen.getAllByRole('tab').map((t) => t.tabIndex);
+    };
+
+    it('is on the first tab when none is selected, and no tab is selected', () => {
+      expect(stops(TABS, 'none')).toEqual([0, -1, -1]);
+      expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false']);
+    });
+
+    it('is on the second tab when the first is disabled and none is selected', () => {
+      expect(stops([{ ...TABS[0], disabled: true }, TABS[1], TABS[2]], 'none')).toEqual([-1, 0, -1]);
+    });
+
+    it('is on the first enabled tab when the selected tab is disabled', () => {
+      expect(stops([TABS[0], { ...TABS[1], disabled: true }, TABS[2]], 'way')).toEqual([0, -1, -1]);
+    });
+
+    it('is on the selected tab when it is enabled, as before', () => {
+      expect(stops(TABS, 'attention')).toEqual([-1, -1, 0]);
+    });
+  });
+
   describe('keeps the selected tab in view', () => {
     // jsdom has no layout: seven tabs of 100px in a row of 300px, and a scrollLeft that holds what it is given.
     const scrolled = new WeakMap<Element, number>();

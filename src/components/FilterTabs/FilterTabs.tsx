@@ -142,6 +142,9 @@ export const FilterTabs = React.forwardRef<HTMLDivElement, FilterTabsProps>(func
     if (listRef.current) revealTab(listRef.current, el, true);
   };
 
+  // the tab stop: the selected tab when it can be used, otherwise the first tab that can.
+  const stopTab = tabs.find((t) => t.id === value && !t.disabled) ?? tabs.find((t) => !t.disabled);
+
   return (
     <div
       ref={ref}
@@ -164,7 +167,7 @@ export const FilterTabs = React.forwardRef<HTMLDivElement, FilterTabsProps>(func
               role="tab"
               aria-selected={selected}
               aria-controls={panelId}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={t === stopTab ? 0 : -1}
               disabled={t.disabled}
               className={cx(
                 'nc-filtertabs__tab',

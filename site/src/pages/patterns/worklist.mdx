@@ -94,6 +94,7 @@ The React page shows both as whole pages: [nothing missing](/design-system/react
 
 - The worklist is a section named after its title. Inside an app, the app owns the page's main heading, so the worklist's title is a level below it.
 - The tabs are read as tabs, and the list below them as their content.
+- A page that doesn't know yet which tab to open on passes an `activeTab` that matches none of the tabs. The tabs are drawn with none selected, the Tab key still reaches them (the first tab that isn't disabled is the stop), and the list below is named after the worklist's title until a tab is selected.
 - The Tab key stops only a few times: once for the tabs, then the banner's buttons, the filters, once for the toolbar, the sort buttons in the table's header, once for all the table's rows, and “show more”.
 - Give the table a name and each row a label, so every checkbox and every menu says what it acts on: “select The Quiet Harbour S04E07”, “actions for The Quiet Harbour S04E07”.
 

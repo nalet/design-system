@@ -5,6 +5,19 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Filter tabs: with no tab selected, the keyboard reaches the row** (#51). Only the
+  selected tab had a tab stop, so a `value` that matches no tab left every tab out
+  of the tab order. The tab stop is now on the selected tab when it is not disabled,
+  otherwise on the first tab that is not disabled; `aria-selected` is unchanged. With
+  an enabled selected tab nothing changes. In the worklist, the panel is labelled by
+  the selected tab when `activeTab` is one of the tabs, and by the worklist's title
+  otherwise, so its `aria-labelledby` no longer points at an id that does not exist.
+  A value that matches no tab is the way to draw the tabs with none selected.
+
 ## 0.11.3 — 2026-12-16
 
 ### fixed

@@ -84,6 +84,10 @@ The row keeps the selected tab in view: it opens scrolled to it, and follows it 
 - The selection follows <Term id="focus">focus</Term>. The left and right arrow keys move to the previous or the next tab and select it, so every press filters the list. <Kbd>home</Kbd> and <Kbd>end</Kbd> go to the first and the last tab.
 - Because every press filters, keep the filtering quick. Usually it is, as the list is filtered on the page itself. For a list that is slow to load, let the selection settle before the list loads.
 
+### no tab selected
+
+A page that doesn't know yet which tab to open on passes a `value` that matches no tab. The row is drawn with every tab unselected, and the first tab that isn't disabled holds the <Term id="tab-stop">tab stop</Term>, so <Kbd>tab</Kbd> still reaches the row. The arrow keys then start from that end of the row. A selected tab that is disabled does the same. A panel that is named after the selected tab has no tab to name, so name it after the list instead.
+
 The full keyboard map is on the filter tabs' [React page](/design-system/react/?path=/docs/components-navigation-filter-tabs--docs).
 
 ## accessibility

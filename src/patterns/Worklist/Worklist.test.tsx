@@ -52,6 +52,28 @@ describe('Worklist', () => {
     expect(screen.getByRole('tab', { name: /needs attention/ })).toHaveAttribute('aria-controls', panel.id);
   });
 
+  it('labels the panel by the title when the active tab matches no tab, by the tab when it does', () => {
+    const tabs = [{ id: 'all', label: 'missing', count: 2 }];
+    const { rerender } = render(
+      <Worklist title="missing" tabs={tabs} activeTab="none yet">
+        <p>list</p>
+      </Worklist>,
+    );
+    const heading = screen.getByRole('heading', { name: 'missing' });
+    const panel = screen.getByRole('tabpanel');
+    expect(panel).toHaveAttribute('aria-labelledby', heading.id);
+    expect(document.getElementById(heading.id)).not.toBeNull();
+    expect(panel).toHaveAccessibleName('missing');
+    rerender(
+      <Worklist title="missing" tabs={tabs} activeTab="all">
+        <p>list</p>
+      </Worklist>,
+    );
+    const tab = screen.getByRole('tab');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tab.id);
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('missing 2');
+  });
+
   it('names its tabs "filter the list" in English, in German inside a German part, and a prop still wins', () => {
     const tabs = [{ id: 'all', label: 'missing', count: 2500 }];
     const page = (lang: string, tabsLabel?: string) => (

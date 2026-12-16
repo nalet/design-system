@@ -110,7 +110,7 @@ export const Worklist = React.forwardRef<HTMLElement, WorklistProps>(function Wo
       <div
         id={panelId}
         role={hasTabs ? 'tabpanel' : undefined}
-        aria-labelledby={hasTabs ? filterTabId(tabPrefix, activeTab!) : undefined}
+        aria-labelledby={hasTabs ? (tabs!.some((t) => t.id === activeTab) ? filterTabId(tabPrefix, activeTab!) : titleId) : undefined}
         className="nc-worklist__panel"
         style={{ ['--nc-dt-sticky-top' as string]: stickyToolbar && toolbar ? `${toolbarHeight}px` : '0px' }}
       >

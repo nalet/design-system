@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
@@ -71,6 +71,100 @@ describe('FilterTabs', () => {
     await user.keyboard('{End}');
     expect(onChange).toHaveBeenLastCalledWith('attention');
     expect(screen.getAllByRole('tab').filter((t) => t.tabIndex === 0)).toHaveLength(1);
+  });
+
+  describe('keeps the selected tab in view', () => {
+    // jsdom has no layout: seven tabs of 100px in a row of 300px, and a scrollLeft that holds what it is given.
+    const scrolled = new WeakMap<Element, number>();
+    const spies: Array<{ mockRestore: () => void }> = [];
+    const stub = (name: string, get: (el: HTMLElement) => number, set?: (el: HTMLElement, v: number) => void) => {
+      const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, name) ?? Object.getOwnPropertyDescriptor(Element.prototype, name);
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get() { return get(this as HTMLElement); }, set(v: number) { set?.(this as HTMLElement, v); } });
+      spies.push({ mockRestore: () => (original ? Object.defineProperty(HTMLElement.prototype, name, original) : delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]) });
+    };
+    const list = () => screen.getByRole('tablist');
+    beforeEach(() => {
+      stub('clientWidth', (el) => (el.getAttribute('role') === 'tablist' ? 300 : 0));
+      stub('scrollWidth', (el) => (el.getAttribute('role') === 'tablist' ? 700 : 0));
+      stub('offsetWidth', (el) => (el.getAttribute('role') === 'tab' ? 100 : 0));
+      stub('offsetLeft', (el) => (el.getAttribute('role') === 'tab' ? Array.from(el.parentElement!.children).indexOf(el) * 100 : 0));
+      stub('scrollLeft', (el) => scrolled.get(el) ?? 0, (el, v) => void scrolled.set(el, v));
+    });
+    afterEach(() => spies.splice(0).forEach((s) => s.mockRestore()));
+
+    const SEVEN: FilterTab[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id, label: `tab ${id}`, count: 1 }));
+    function Seven({ first }: { first: string }) {
+      const [value, setValue] = React.useState(first);
+      return (
+        <>
+          <button type="button" onClick={() => setValue('g')}>
+            to the end
+          </button>
+          <button type="button" onClick={() => setValue('a')}>
+            to the start
+          </button>
+          <FilterTabs tabs={SEVEN} value={value} onChange={setValue} label="seven" />
+        </>
+      );
+    }
+    const inView = (id: string) => {
+      const tab = screen.getByRole('tab', { name: `tab ${id} 1` });
+      const at = (list() as HTMLElement).scrollLeft;
+      return tab.offsetLeft >= at && tab.offsetLeft + tab.offsetWidth <= at + 300;
+    };
+
+    it('scrolls the row on the first draw so a last active tab is whole inside the box, with the fade on the start', () => {
+      render(<Seven first="g" />);
+      expect(inView('g')).toBe(true);
+      expect((list() as HTMLElement).scrollLeft).toBe(400);
+      expect(list().parentElement).toHaveClass('nc-filtertabs--more-start');
+      expect(list().parentElement).not.toHaveClass('nc-filtertabs--more-end');
+    });
+
+    it('follows a value that changes from outside, and keeps clear of the fade where more tabs are', async () => {
+      const user = userEvent.setup();
+      render(<Seven first="a" />);
+      expect(list().parentElement).toHaveClass('nc-filtertabs--more-end');
+      await user.click(screen.getByRole('button', { name: 'to the end' }));
+      expect(inView('g')).toBe(true);
+      expect(list().parentElement).toHaveClass('nc-filtertabs--more-start');
+      await user.click(screen.getByRole('button', { name: 'to the start' }));
+      expect(inView('a')).toBe(true);
+      expect((list() as HTMLElement).scrollLeft).toBe(0);
+      expect(list().parentElement).toHaveClass('nc-filtertabs--more-end');
+      expect(list().parentElement).not.toHaveClass('nc-filtertabs--more-start');
+    });
+
+    it('leaves the row where it is when the selected tab is already whole in view', () => {
+      render(<Seven first="b" />);
+      // tab b is at 100 to 200 in a box of 300, and more tabs follow: clear of the fade it needs 100 + 48 to the right.
+      expect((list() as HTMLElement).scrollLeft).toBe(0);
+    });
+
+    it('does not move the row for a tab that stays in view when the selection changes', async () => {
+      const user = userEvent.setup();
+      render(<Seven first="a" />);
+      await user.click(screen.getByRole('tab', { name: 'tab b 1' }));
+      expect((list() as HTMLElement).scrollLeft).toBe(0);
+    });
+
+    it('brings the focused tab into view even when the page does not move the selection', async () => {
+      const user = userEvent.setup();
+      render(<FilterTabs tabs={SEVEN} value="a" onChange={() => undefined} label="seven" />);
+      screen.getByRole('tab', { name: 'tab a 1' }).focus();
+      await user.keyboard('{End}');
+      expect(screen.getByRole('tab', { name: 'tab g 1' })).toHaveFocus();
+      expect(inView('g')).toBe(true);
+    });
+
+    it('brings a tab reached with the end key into view', async () => {
+      const user = userEvent.setup();
+      render(<Seven first="a" />);
+      await user.click(screen.getByRole('tab', { name: 'tab a 1' }));
+      await user.keyboard('{End}');
+      expect(screen.getByRole('tab', { name: 'tab g 1' })).toHaveFocus();
+      expect(inView('g')).toBe(true);
+    });
   });
 
   it('has no axe violations', async () => {

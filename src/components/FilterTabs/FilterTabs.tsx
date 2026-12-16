@@ -36,6 +36,36 @@ export function filterTabId(idPrefix: string, tabId: string): string {
   return `${idPrefix}-${tabId}`;
 }
 
+// the width of the fade on a cut edge (3rem in the css, at the usual 16px).
+const FADE = 48;
+
+/**
+ * Scrolls the row, and only the row, so the tab is whole and clear of the fade.
+ * Worked out from the geometry rather than scrollIntoView, which would move the
+ * page and every scrolling ancestor too. Does nothing when the tab is already in
+ * view, and in a right-to-left row, where scrollLeft counts from the other end.
+ */
+function revealTab(list: HTMLElement, tab: HTMLElement | null | undefined, glide: boolean) {
+  if (!tab || list.ownerDocument.defaultView?.getComputedStyle(list).direction === 'rtl') return;
+  const room = list.clientWidth;
+  const left = tab.offsetLeft;
+  const right = left + tab.offsetWidth;
+  // keep clear of the fade only on an edge where more tabs are.
+  const clearStart = left > 0 ? FADE : 0;
+  const clearEnd = right < list.scrollWidth - 1 ? FADE : 0;
+  let target = list.scrollLeft;
+  if (right + clearEnd > target + room) target = right + clearEnd - room;
+  // the start wins when the tab is wider than the room.
+  if (left - clearStart < target) target = left - clearStart;
+  target = Math.max(0, Math.min(target, list.scrollWidth - room));
+  if (Math.abs(target - list.scrollLeft) < 1) return;
+  const still = !glide || !!list.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!still && typeof list.scrollTo === 'function') list.scrollTo({ left: target, behavior: 'smooth' });
+  else list.scrollLeft = target;
+}
+
+const selectedTab = (list: HTMLElement) => list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+
 /**
  * FilterTabs — key figures that filter one list: each tab is a count over a
  * label ("3" over "needs attention"); choosing a tab filters the list below it. A
@@ -52,23 +82,42 @@ export const FilterTabs = React.forwardRef<HTMLDivElement, FilterTabsProps>(func
   const listRef = React.useRef<HTMLDivElement>(null);
   // when the row is wider than its room it scrolls; a fade on the cut edge says so.
   const [more, setMore] = React.useState({ start: false, end: false });
+  const measure = React.useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const start = el.scrollLeft > 1;
+    const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setMore((m) => (m.start === start && m.end === end ? m : { start, end }));
+  }, []);
+  // the selected tab is kept in view: at once on the first draw, with a glide
+  // after that (none when reduced motion is asked for). a scroll the component
+  // makes itself is measured at once; jsdom sends no scroll event.
+  const drawn = React.useRef(false);
   React.useLayoutEffect(() => {
     const el = listRef.current;
     if (!el) return;
-    const update = () => {
-      const start = el.scrollLeft > 1;
-      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-      setMore((m) => (m.start === start && m.end === end ? m : { start, end }));
+    revealTab(el, selectedTab(el), drawn.current);
+    drawn.current = true;
+    measure();
+  }, [value, tabs.length, measure]);
+  React.useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const update = measure;
+    // a new width can push the selected tab out of sight: bring it back (no move if it is in view).
+    const resized = () => {
+      revealTab(el, selectedTab(el), false);
+      update();
     };
     update();
     el.addEventListener('scroll', update, { passive: true });
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resized);
     ro?.observe(el);
     return () => {
       el.removeEventListener('scroll', update);
       ro?.disconnect();
     };
-  }, [tabs.length]);
+  }, [tabs.length, measure]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     const enabled = tabs.filter((t) => !t.disabled);
@@ -83,7 +132,9 @@ export const FilterTabs = React.forwardRef<HTMLDivElement, FilterTabsProps>(func
     onChange(next.id);
     // by id, not a selector: react's generated ids hold characters a selector would need escaped.
     const el = listRef.current?.ownerDocument.getElementById(filterTabId(prefix, next.id));
-    el?.focus();
+    // the row brings the tab into view itself, so the page stays where it is.
+    el?.focus({ preventScroll: true });
+    if (listRef.current) revealTab(listRef.current, el, true);
   };
 
   return (

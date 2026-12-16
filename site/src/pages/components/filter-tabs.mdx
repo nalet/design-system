@@ -9,7 +9,7 @@ import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
 import { Playground, WithoutState } from '@site/examples/filter-tabs';
-import { DemoTabs } from '@site/demos/components/filter-tabs';
+import { DemoTabs, OverflowTabs } from '@site/demos/components/filter-tabs';
 
 # filter tabs
 
@@ -66,6 +66,16 @@ Plain counts, with no state anywhere:
 </Example>
 
 Leave the count out when the number isn't known. The tab then shows its label alone.
+
+### more tabs than fit
+
+The row keeps the selected tab in view: it opens scrolled to it, and follows it when the page selects another tab, without a glide under reduced motion. Only the row moves, never the page.
+
+<Example label="filter tabs wider than their box, the last one selected, live">
+  <div style={{ width: '100%', maxWidth: '24rem' }}>
+    <OverflowTabs client:visible />
+  </div>
+</Example>
 
 ## behaviour
 
@@ -149,5 +159,6 @@ Today: <Term id="disabled">disabled</Term> tabs can't take focus, so people who 
 | Disabled | `disabled` on the tab: 45% opacity, a not-allowed cursor. Not focusable, not chosen, skipped by the arrow keys |
 
 - **States on counts:** `state` on a tab. `'information'`, `'success'`, `'warning'` and `'error'` colour the count in `--state-information`, `--state-success`, `--state-warning` and `--state-error`; `'neutral'`, or no state, leaves it `--fg`.
+- **Overflow:** the selected tab is kept whole in view, clear of the 48px fade where more tabs are. At once on the first draw; with a smooth glide when the selection or the focus moves, none under `prefers-reduced-motion: reduce`. A row already in view stays still. Left-to-right rows only.
 - **Keys:** automatic activation, so the selection follows focus. Only the selected tab has `tabindex="0"`. The left and right arrow keys select the previous or the next enabled tab, wrapping at the ends; <Kbd>home</Kbd> and <Kbd>end</Kbd> select the first and the last.
 - **Motion:** colour, underline and fill change in 120ms `ease`.

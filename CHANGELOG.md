@@ -5,6 +5,21 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Filter tabs: the selected tab is kept in view when the tabs overflow** (#46).
+  A row wider than its box opened on its first tab, so a selected tab at the far
+  end was out of sight, and it stayed put when the page changed the selection.
+  The row now scrolls so the selected tab is whole and clear of the fade: at once
+  on the first draw, with a glide when the selection changes (none under
+  `prefers-reduced-motion: reduce`), and when the box changes width. A tab already
+  in view does not move the row. Arrow keys, home and end bring the focused tab
+  into view too, and focus no longer scrolls the page. Only the row scrolls, never
+  the page. The fades are measured after the row's own scroll. Right-to-left rows
+  are left as they were. The component's page has a case with more tabs than fit.
+
 ## 0.11.1 — 2026-12-15
 
 ### fixed

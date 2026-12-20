@@ -246,6 +246,48 @@ describe('DataTable', () => {
     expect(screen.getByRole('button', { name: 'show 2 more' })).toBeInTheDocument();
   });
 
+  describe.each([
+    ['plain', (node: React.ReactElement) => node],
+    ['strict mode', (node: React.ReactElement) => <React.StrictMode>{node}</React.StrictMode>],
+  ])('growing starts over (%s)', (_mode, wrap) => {
+    it('at one page when the reset key changes after growing', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(wrap(<Harness growing={2} growingResetKey="a" />));
+      await user.click(screen.getByRole('button', { name: 'show 2 more' }));
+      expect(bodyRows()).toHaveLength(4);
+      rerender(wrap(<Harness growing={2} growingResetKey="b" />));
+      expect(bodyRows()).toHaveLength(2);
+    });
+
+    it('at one page of the new size when growing changes after growing', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(wrap(<Harness growing={2} />));
+      await user.click(screen.getByRole('button', { name: 'show 2 more' }));
+      expect(bodyRows()).toHaveLength(4);
+      rerender(wrap(<Harness growing={3} />));
+      expect(bodyRows()).toHaveLength(3);
+      expect(screen.getByText('3 of 5')).toBeInTheDocument();
+    });
+
+    it('with every row when growing is taken away after growing', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(wrap(<Harness growing={2} />));
+      await user.click(screen.getByRole('button', { name: 'show 2 more' }));
+      expect(bodyRows()).toHaveLength(4);
+      rerender(wrap(<Harness />));
+      expect(bodyRows()).toHaveLength(5);
+      expect(screen.queryByRole('button', { name: /show \d+ more/ })).toBeNull();
+    });
+
+    it('not when it rerenders with the same growing and key', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(wrap(<Harness growing={2} growingResetKey="a" />));
+      await user.click(screen.getByRole('button', { name: 'show 2 more' }));
+      rerender(wrap(<Harness growing={2} growingResetKey="a" />));
+      expect(bodyRows()).toHaveLength(4);
+    });
+  });
+
   it('shows its empty content without rows', () => {
     render(<Harness rows={[]} empty={<p>Nothing missing.</p>} />);
     expect(screen.getByText('Nothing missing.')).toBeInTheDocument();

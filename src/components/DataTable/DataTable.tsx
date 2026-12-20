@@ -627,14 +627,14 @@ export function DataTable<Row>({
       ? Math.floor(growingStart)
       : pageSize,
   );
-  const resetRef = React.useRef(growingResetKey);
-  const pageSizeRef = React.useRef(pageSize);
-  if (resetRef.current !== growingResetKey || pageSizeRef.current !== pageSize) {
+  // the last seen key and page size are state, so rendering twice with the same
+  // props and state gives the same result (StrictMode does exactly that).
+  const [seen, setSeen] = React.useState({ key: growingResetKey, pageSize });
+  if (!Object.is(seen.key, growingResetKey) || seen.pageSize !== pageSize) {
     // a changed key, or `growing` given, changed or taken away after the first
     // draw, starts over at the first page (every row, without `growing`).
-    resetRef.current = growingResetKey;
-    pageSizeRef.current = pageSize;
-    if (limit !== pageSize) setLimit(pageSize);
+    setSeen({ key: growingResetKey, pageSize });
+    setLimit(pageSize);
   }
 
   // ---- the rendered list: group rows and data rows, cut at the limit -------

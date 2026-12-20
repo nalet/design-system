@@ -105,6 +105,20 @@ describe('data table: growingStart, the first count apart from the step', () => 
     expect(shown()).toBe(300);
   });
 
+  describe.each([
+    ['plain', (node: React.ReactElement) => node],
+    ['strict mode', (node: React.ReactElement) => <React.StrictMode>{node}</React.StrictMode>],
+  ])('the start count (%s)', (_mode, wrap) => {
+    it('stays on a rerender with the same props, and one page follows a key change', () => {
+      const { rerender } = render(wrap(<Table growing={20} growingStart={230} growingResetKey="a" />));
+      expect(shown()).toBe(230);
+      rerender(wrap(<Table growing={20} growingStart={230} growingResetKey="a" />));
+      expect(shown()).toBe(230);
+      rerender(wrap(<Table growing={20} growingStart={230} growingResetKey="b" />));
+      expect(shown()).toBe(20);
+    });
+  });
+
   it('holds in strict mode', () => {
     render(
       <React.StrictMode>

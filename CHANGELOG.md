@@ -5,6 +5,18 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Data table: growing starts over in StrictMode on React 18 too** (#53). The last
+  seen `growingResetKey` and page size were kept in refs written while rendering,
+  so on React 18 in StrictMode, which renders twice, a table given `growing` after
+  its first draw kept every row, and a grown table whose key changed kept its rows.
+  The last seen key and page size are now state, compared and set while rendering,
+  so both passes agree: a changed key, or `growing` given, changed or taken away,
+  starts over at one page in every mode. Nothing changes in a production build.
+
 ## 0.11.4 — 2026-12-16
 
 ### fixed

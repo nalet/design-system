@@ -34,7 +34,9 @@ attached to its GitHub release.
   while it has it; a `tabIndex` the app gave the bar stays.
 - **Top bar: a button in the search's message takes a press in Safari.** The
   press took the focus off the field, and the message was gone before the click.
-  A press in the message now keeps the focus in the field, as on a result.
+  A press in the message now keeps the focus in the field, as on a result, so
+  its sentence still can't be selected with the mouse: a press that starts a
+  selection takes the focus, and the message with it.
 
 ### changed
 

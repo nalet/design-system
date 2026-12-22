@@ -130,6 +130,45 @@ describe('FilterBar', () => {
     expect(screen.getByRole('button', { name: 'clear all' })).toBeDisabled();
   });
 
+  it('moves focus to the first filter after clear all, where there is no search', async () => {
+    const user = userEvent.setup();
+    render(<Harness search={undefined} />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'kind' }), 'movie');
+    await user.click(screen.getByRole('button', { name: 'clear all' }));
+    expect(screen.getByRole('combobox', { name: 'kind' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'clear all' })).toBeDisabled();
+  });
+
+  it('moves focus to the first filter, not into the search, under a finger: no on-screen keyboard', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'kind' }), 'movie');
+    await user.click(screen.getByRole('button', { name: 'clear all' }));
+    expect(screen.getByRole('combobox', { name: 'kind' })).toHaveFocus();
+  });
+
+  it.each(['touch', 'tv'])('does the same on a screen the app calls %s', async (kind) => {
+    const user = userEvent.setup();
+    render(
+      <div data-nc-screen={kind}>
+        <Harness />
+      </div>,
+    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'kind' }), 'movie');
+    await user.click(screen.getByRole('button', { name: 'clear all' }));
+    expect(screen.getByRole('combobox', { name: 'kind' })).toHaveFocus();
+  });
+
+  it('keeps focus in the bar where a finger has only a search to clear', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const user = userEvent.setup();
+    render(<Harness filters={[]} />);
+    await user.type(screen.getByRole('searchbox', { name: 'search titles' }), 'x');
+    await user.click(screen.getByRole('button', { name: 'clear all' }));
+    expect(screen.getByRole('search', { name: 'filters' })).toHaveFocus();
+  });
+
   it('names a multi select by its facet and summary, with a space between', async () => {
     const user = userEvent.setup();
     render(<Harness />);
@@ -187,6 +226,16 @@ describe('FilterBar, narrow', () => {
     await user.click(screen.getByRole('button', { name: /aired/ }));
     await user.click(screen.getByRole('checkbox', { name: /this week/ }));
     expect(screen.getByRole('button', { name: 'filters, 2 set' })).toBe(toggle);
+  });
+
+  it('moves focus to the first filter after clear all among the folded ones', async () => {
+    aNarrowBar();
+    const user = userEvent.setup();
+    render(<Harness search={undefined} />);
+    await user.click(screen.getByRole('button', { name: 'filters' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'kind' }), 'movie');
+    await user.click(screen.getByRole('button', { name: 'clear all' }));
+    expect(screen.getByRole('combobox', { name: 'kind' })).toHaveFocus();
   });
 
   it('says it in the page\'s language', async () => {

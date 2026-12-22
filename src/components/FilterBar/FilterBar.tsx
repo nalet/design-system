@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cx } from '../../lib/cx';
 import { counted, formatCount, useLanguage } from '../../lib/language';
+import { screenOf } from '../../lib/screen';
 import { useElementWidth } from '../../lib/useElementWidth';
 import { Input } from '../Input/Input';
 import { Select } from '../Select/Select';
@@ -106,21 +107,44 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
   const [expanded, setExpanded] = React.useState(false);
   const facetsId = React.useId();
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const facetsRef = React.useRef<HTMLDivElement>(null);
 
   const activeFacets = filters.filter(isActive).length;
   const anyActive = activeFacets > 0 || !!search?.value;
   const showFacets = !narrow || expanded;
   const hasCount = resultCount != null && resultCount !== '';
-  // clear all disables itself once nothing is set; focus moves on to the search
-  // (or the toolbar's own button would drop it on the page).
+  // clear all disables itself once nothing is set, and a browser would drop the
+  // focus on the page: it moves on to the search, or to the first filter where
+  // there is no search, or where focusing a text field would bring up a
+  // keyboard over the page (a finger, a tv).
+  const focusAfterClear = (pressed: HTMLElement) => {
+    const screen = screenOf(innerRef.current);
+    const keyboard = screen === 'touch' || screen === 'tv' || !!window.matchMedia?.('(pointer: coarse)').matches;
+    if (searchRef.current && !keyboard) {
+      searchRef.current.focus();
+      return;
+    }
+    const controls = facetsRef.current?.querySelectorAll<HTMLElement>(
+      'select:not(:disabled), button:not(:disabled), input:not(:disabled):not([type="hidden"]), a[href]',
+    );
+    // in a narrow bar clear all stands among the filters: not itself.
+    const first = Array.from(controls ?? []).find((el) => el !== pressed);
+    if (first) {
+      first.focus();
+    } else if (innerRef.current) {
+      // nothing but a search under a finger: the bar itself keeps the focus.
+      innerRef.current.tabIndex = -1;
+      innerRef.current.focus();
+    }
+  };
   const clearAll = onClearAll ? (
     <Button
       size={size}
       variant="ghost"
       disabled={!anyActive}
-      onClick={() => {
+      onClick={(e) => {
         onClearAll();
-        searchRef.current?.focus();
+        focusAfterClear(e.currentTarget);
       }}
     >
       {words.filterBar.clearAll}
@@ -177,6 +201,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
           </Button>
         ) : null}
         <div
+          ref={facetsRef}
           id={facetsId}
           className="nc-filterbar__facets"
           hidden={!showFacets || (filters.length === 0 && !children)}

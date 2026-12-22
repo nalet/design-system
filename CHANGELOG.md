@@ -41,7 +41,10 @@ attached to its GitHub release.
 - **Filter bar: the folded filters' button reads "filters · 2"**, with a dot
   before the number. An app that added the dot with a rule of its own on
   `.nc-filterbar__set > [aria-hidden]::before` still shows one dot, and can
-  remove the rule.
+  remove the rule. The button is wider by the dot, and the search beside it
+  narrower; an empty search in a narrow bar no longer keeps room for the button
+  that empties it, so "search titles" still fits at 320 px. On a screen the app
+  calls touch it was cut at that width before, and is cut a little more.
 
 ### added
 

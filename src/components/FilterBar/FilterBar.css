@@ -85,6 +85,12 @@
   flex-basis: 8rem;
 }
 
+/* an empty search field draws no button to empty it, but a browser keeps the
+   button's room, which beside the toggle cuts the placeholder. */
+.nc-filterbar--narrow .nc-filterbar__search .nc-input__control:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}
+
 /* one column, never wider than the bar: a column that may wrap is as wide as
    its widest line, and at a large text on a narrow screen that is wider than
    the screen. a select goes under its name where the two don't fit beside each

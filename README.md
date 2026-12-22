@@ -44,6 +44,11 @@ export function App() {
 }
 ```
 
+No font files ship with the package. Load **Inter** (400–700) and **JetBrains Mono**
+(400–800) in the app — self-hosted (e.g. `@fontsource/inter`,
+`@fontsource/jetbrains-mono`) or from Google Fonts; without them the stacks fall back
+to `system-ui` and `ui-monospace`.
+
 ### the styles of some components only
 
 `styles.css` styles every component. An app that draws a few can take their
@@ -70,11 +75,6 @@ A component your app draws needs its part, or that of a component it is made of.
 `styles.css` can't be missing one.
 
 The scripts need nothing: a bundle holds the components you import.
-
-No font files ship with the package. Load **Inter** (400–700) and **JetBrains Mono**
-(400–800) in the app — self-hosted (e.g. `@fontsource/inter`,
-`@fontsource/jetbrains-mono`) or from Google Fonts; without them the stacks fall back
-to `system-ui` and `ui-monospace`.
 
 Typed token objects are available too:
 

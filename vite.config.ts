@@ -30,7 +30,10 @@ function writeStyleParts(): Plugin {
   return {
     name: 'nalet-style-parts',
     apply: 'build',
-    generateBundle() {
+    generateBundle(_options, bundle) {
+      // the package alone: storybook builds with this config too.
+      const entry = resolve(src, 'index.ts');
+      if (!Object.values(bundle).some((out) => out.type === 'chunk' && out.isEntry && out.facadeModuleId === entry)) return;
       const parts = styleParts(src);
       for (const sheet of new Set([...parts.values()].flat())) {
         this.emitFile({ type: 'asset', fileName: `css/${sheet}`, source: readFileSync(resolve(src, sheet), 'utf8') });

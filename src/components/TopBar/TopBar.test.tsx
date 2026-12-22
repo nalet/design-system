@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TopBar, type TopBarProps, type TopBarResultGroup } from './TopBar';
 import { UserMenu } from '../UserMenu/UserMenu';
@@ -598,6 +598,36 @@ describe('TopBar: a search that could not be run', () => {
     expect(document.querySelector('.nc-topbar__message')).toBeNull();
     expect(screen.getAllByRole('option')).toHaveLength(3);
     expect(screen.getByRole('status')).toHaveTextContent('3 results');
+  });
+
+  it('takes a press on a button in its sentence where a pressed button takes no focus', async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    render(
+      <Unreachable
+        message={
+          <>
+            {SENTENCE}{' '}
+            <button type="button" onClick={onRetry}>
+              retry
+            </button>
+          </>
+        }
+      />,
+    );
+    const field = screen.getByRole('searchbox');
+    await user.type(field, 'har');
+    const retry = within(document.querySelector('.nc-topbar__message') as HTMLElement).getByRole('button', {
+      name: 'retry',
+    });
+    // what safari does: unless the press is prevented, the focus leaves the
+    // field for the page, the sentence goes, and there is no click.
+    act(() => {
+      if (fireEvent.mouseDown(retry)) field.blur();
+    });
+    fireEvent.click(retry);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(field).toHaveFocus();
   });
 
   it('leaves nothing to pick with the arrow keys, and still hands enter to the app', async () => {

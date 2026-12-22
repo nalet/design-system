@@ -400,7 +400,10 @@ export const TopBar = React.forwardRef<HTMLElement, TopBarProps>(function TopBar
       )}
     </div>
   ) : messageShown ? (
-    <div className="nc-topbar__results">
+    // a press keeps the focus in the field, as on a result: safari gives a pressed
+    // button no focus, so the field would lose it, and the sentence with its
+    // button would be gone before the click.
+    <div className="nc-topbar__results" onMouseDown={(e) => e.preventDefault()}>
       <div id={messageId} className="nc-topbar__message">
         {message}
       </div>

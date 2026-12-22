@@ -41,5 +41,8 @@ jobs:
       - name: build lib
         run: npm run build
 
+      - name: check the package (one component's bundle, the parts)
+        run: node tools/check-package.mjs
+
       - name: build storybook
         run: npm run build-storybook

@@ -44,6 +44,28 @@ export function App() {
 }
 ```
 
+### the styles of some components only
+
+`styles.css` styles every component. An app that draws a few can take their
+styles alone, with one stylesheet of its own instead of `styles.css`:
+
+```css
+/* design-system.css, imported once from the app. */
+@import '@nalet/design-system/parts/FilterBar.css';
+@import '@nalet/design-system/parts/Select.css';
+```
+
+A part is named after its component's folder (`parts/DataTable.css` has the
+table's cells too), and holds the tokens, the touch and tv sizes, and the styles
+of everything the component is made of. Import the parts from **one** stylesheet:
+the bundler then takes what they share once, in the right order. Imported one by
+one from scripts, shared styles would be repeated and could override each other.
+
+A component your app draws needs its part, or that of a component it is made of.
+`styles.css` can't be missing one.
+
+The scripts need nothing: a bundle holds the components you import.
+
 No font files ship with the package. Load **Inter** (400–700) and **JetBrains Mono**
 (400–800) in the app — self-hosted (e.g. `@fontsource/inter`,
 `@fontsource/jetbrains-mono`) or from Google Fonts; without them the stacks fall back
@@ -100,6 +122,7 @@ library itself does not depend on Tailwind.
   `Icon`).
 - `@nalet/design-system/tokens.css` — CSS custom properties, the page base and the type utilities (no font files: see install).
 - `@nalet/design-system/styles.css` — the component styles.
+- `@nalet/design-system/parts/<Component>.css` — one component's styles (see install).
 - `@nalet/design-system/tokens` — typed token objects.
 - `@nalet/design-system/tailwind` — Tailwind preset for consumer apps.
 

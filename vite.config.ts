@@ -1,8 +1,9 @@
 import { resolve } from 'node:path';
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
+import { styleParts } from './tools/style-parts.ts';
 
 // Copy the generated token stylesheet into dist so the "./tokens.css" export
 // (-> dist/tokens.css) resolves for consumers. tokens.css is emitted by
@@ -20,6 +21,28 @@ function copyTokensCss(): Plugin {
   };
 }
 
+// dist/parts/<Component>.css: the styles of one component and of what it is made
+// of, for an app that doesn't want all of styles.css. each sheet they import is
+// written once, under dist/css/, so a bundler takes it once however many parts
+// name it.
+function writeStyleParts(): Plugin {
+  const src = resolve(__dirname, 'src');
+  return {
+    name: 'nalet-style-parts',
+    apply: 'build',
+    generateBundle() {
+      const parts = styleParts(src);
+      for (const sheet of new Set([...parts.values()].flat())) {
+        this.emitFile({ type: 'asset', fileName: `css/${sheet}`, source: readFileSync(resolve(src, sheet), 'utf8') });
+      }
+      for (const [name, sheets] of parts) {
+        const source = sheets.map((sheet) => `@import '../css/${sheet}';\n`).join('');
+        this.emitFile({ type: 'asset', fileName: `parts/${name}.css`, source });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -29,16 +52,20 @@ export default defineConfig({
       rollupTypes: false,
     }),
     copyTokensCss(),
+    writeStyleParts(),
   ],
   build: {
     target: 'es2021',
-    cssCodeSplit: true,
+    // one stylesheet for the whole library, whatever the modules are.
+    cssCodeSplit: false,
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts'),
       },
       formats: ['es'],
+      // goes out as assets/index.css (assetFileNames below).
+      cssFileName: 'index',
     },
     rollupOptions: {
       // never bundle the host's React or icon library
@@ -50,9 +77,15 @@ export default defineConfig({
         'lucide-react',
       ],
       output: {
-        preserveModules: false,
+        // a module stays a file of its own, so an app's bundle takes the ones it
+        // uses (package.json marks the scripts as free of side effects).
+        preserveModules: true,
+        preserveModulesRoot: 'src',
         assetFileNames: 'assets/[name][extname]',
-        entryFileNames: '[name].js',
+        // a module's file is named after its source, as its types are. a
+        // stylesheet is a module too, emptied and never written, and would take
+        // the name first: Select.tsx beside Select.css would become Select2.js.
+        entryFileNames: ({ facadeModuleId }) => (facadeModuleId?.endsWith('.css') ? '[name].style.js' : '[name].js'),
       },
     },
     sourcemap: true,

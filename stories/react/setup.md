@@ -28,6 +28,7 @@ export function Example() {
 
 - `styles.css` holds the component styles **and** the tokens: the `:root` custom properties, the page's base styles and the type classes.
 - `tokens.css` holds only the tokens, for an app that uses the identity without the components.
+- `parts/<Component>.css` holds the styles of one component and of what it is made of, with the tokens and the touch and tv sizes, for an app that draws a few components and wants no more than their styles. Import the parts from one stylesheet of your app (`@import '@nalet/design-system/parts/FilterBar.css';`), instead of `styles.css`, so that what they share is taken once. The scripts need nothing: a bundle holds the components you import.
 - Nothing else is global. The components are plain React, each with its own CSS, and need no provider around them. The one exception: if you call `toast()`, render one `<Toaster />` near the root.
 
 ## fonts

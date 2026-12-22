@@ -23,6 +23,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./styles.css": "./dist/assets/index.css",
+    "./parts/*.css": "./dist/parts/*.css",
     "./tailwind": "./tailwind-preset.cjs",
     "./tokens": {
       "types": "./dist/tokens.d.ts",

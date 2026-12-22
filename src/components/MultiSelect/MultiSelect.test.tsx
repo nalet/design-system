@@ -5,6 +5,7 @@ import * as React from 'react';
 import { MultiSelect, type MultiSelectProps } from './MultiSelect';
 import { Language } from '../../lib/language';
 import { expectNoAxeViolations } from '../../test/axe';
+import css from './MultiSelect.css?raw';
 
 const STATES: MultiSelectProps['options'] = [
   { value: 'missing', label: 'missing', count: 2318 },
@@ -359,6 +360,145 @@ describe('MultiSelect, a long list of options', () => {
     vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(500);
     fireEvent(window, new Event('resize'));
     expect(list.style.maxHeight).toBe('154px');
+  });
+
+  // an app's top bar: either its content scrolls in a box under the bar, which
+  // cuts off what is drawn above it, or the bar stays over the page and the
+  // app says how tall it is.
+  async function openIn(box: { top?: number } & React.CSSProperties) {
+    const user = userEvent.setup();
+    const { top, ...style } = box;
+    const { container } = render(
+      <div data-testid="content" style={style}>
+        <Harness label="lists" options={LISTS} />
+      </div>,
+    );
+    if (top != null) {
+      const content = container.querySelector<HTMLElement>('[data-testid="content"]')!;
+      content.getBoundingClientRect = () => new DOMRect(0, top, 800, 600);
+    }
+    await user.click(screen.getByRole('button', { name: 'lists any' }));
+    return {
+      panel: container.querySelector<HTMLElement>('.nc-multiselect__panel')!,
+      list: container.querySelector<HTMLElement>('.nc-multiselect__list')!,
+    };
+  }
+
+  it('opens below, and scrolls, where above the trigger is the edge of a box that scrolls', async () => {
+    // below: 700 - 8 - (434 + 4) = 254. above the window there would be 388, but
+    // the box starts 320 down: 400 - 4 - 8 - 320 = 68.
+    layout({ top: 400, innerHeight: 700, options: 700, panel: 100 });
+    const { panel, list } = await openIn({ overflowY: 'auto', top: 320 });
+    expect(panel).not.toHaveClass('nc-multiselect__panel--above');
+    expect(list.style.maxHeight).toBe('154px');
+  });
+
+  it('opens above inside such a box while there is more room there, no taller than the box leaves', async () => {
+    // below: 700 - 8 - (534 + 4) = 154; above, from the box's edge: 500 - 4 - 8 - 200 = 288.
+    layout({ top: 500, innerHeight: 700, options: 700, panel: 100 });
+    const { panel, list } = await openIn({ overflow: 'hidden', overflowY: 'hidden', top: 200 });
+    expect(panel).toHaveClass('nc-multiselect__panel--above');
+    expect(list.style.maxHeight).toBe('188px');
+  });
+
+  it('opens below where what is left above holds not one row, however little is below', async () => {
+    // below: 500 - 8 - (434 + 4) = 54; above, from the box's edge: 400 - 4 - 8 - 280 = 108,
+    // less than the foot and padding (100) and one row (48).
+    layout({ top: 400, innerHeight: 500, options: 700, panel: 100 });
+    const { panel, list } = await openIn({ overflowY: 'auto', top: 280 });
+    expect(panel).not.toHaveClass('nc-multiselect__panel--above');
+    expect(list.style.maxHeight).toBe('48px');
+  });
+
+  it('is not cut off by a box around a fixed one it stands in', async () => {
+    // a sheet placed against the window, written inside a scrolling content: the
+    // content's edge doesn't cut it, so there is room above (388, against 254).
+    layout({ top: 400, innerHeight: 700, options: 700, panel: 100 });
+    const user = userEvent.setup();
+    const { container } = render(
+      <div data-testid="content" style={{ overflowY: 'auto' }}>
+        <div style={{ position: 'fixed' }}>
+          <Harness label="lists" options={LISTS} />
+        </div>
+      </div>,
+    );
+    container.querySelector<HTMLElement>('[data-testid="content"]')!.getBoundingClientRect = () =>
+      new DOMRect(0, 320, 800, 600);
+    await user.click(screen.getByRole('button', { name: 'lists any' }));
+    expect(container.querySelector('.nc-multiselect__panel')).toHaveClass('nc-multiselect__panel--above');
+    expect(container.querySelector<HTMLElement>('.nc-multiselect__list')!.style.maxHeight).toBe('288px');
+  });
+
+  // the app sets --nc-inset-top and --nc-inset-bottom; the stylesheet hands them
+  // on as the multi select's scroll margins. jsdom does not resolve a var().
+  function insets(top: number, bottom = 0) {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      if (!(el as Element).classList.contains('nc-multiselect')) return style;
+      return { ...style, scrollMarginTop: `${top}px`, scrollMarginBottom: `${bottom}px` } as CSSStyleDeclaration;
+    });
+  }
+
+  it('keeps out from under a bar that stays at the top, as the app gives its height', async () => {
+    // above: 400 - 4 - 8 - 64 = 324, more than the 254 below, and it gets no taller.
+    layout({ top: 400, innerHeight: 700, options: 700, panel: 100 });
+    insets(64);
+    const { panel, list } = await open();
+    expect(panel).toHaveClass('nc-multiselect__panel--above');
+    expect(list.style.maxHeight).toBe('224px');
+  });
+
+  it('opens below with its own scrolling before it goes under that bar', async () => {
+    layout({ top: 400, innerHeight: 700, options: 700, panel: 100 });
+    insets(200);
+    const { panel, list } = await open();
+    expect(panel).not.toHaveClass('nc-multiselect__panel--above');
+    expect(list.style.maxHeight).toBe('154px');
+  });
+
+  it('keeps out from under a bar that stays at the bottom', async () => {
+    // below: 768 - 100 - 8 - (234 + 4) = 422, just enough for 420; with 120 it is 402.
+    layout({ top: 200, innerHeight: 768, options: 700, panel: 100 });
+    insets(0, 120);
+    const { list } = await open();
+    expect(list.style.maxHeight).toBe('302px');
+  });
+
+  // the trigger `left` from the window's left edge, the panel `width` wide.
+  async function openAt({ left, width, screenWidth }: { left: number; width: number; screenWidth: number }) {
+    layout({ top: 100, innerHeight: 700, options: 100, panel: 100 });
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(screenWidth);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(left, 100, 120, 34);
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('nc-multiselect__panel') ? width : 0;
+    });
+    return (await open()).panel;
+  }
+
+  it('comes back onto the screen where it would hang past the right edge', async () => {
+    // 200 + 200 reaches 88 past 320 less the 8 at the edge.
+    const panel = await openAt({ left: 200, width: 200, screenWidth: 320 });
+    expect(panel.style.left).toBe('-88px');
+  });
+
+  it('goes no further than the left edge', async () => {
+    // as wide as a 320 window takes it at twice the text, the trigger a page's padding in.
+    const panel = await openAt({ left: 32, width: 320, screenWidth: 320 });
+    expect(panel.style.left).toBe('-24px');
+  });
+
+  it('stays under its trigger while all of it is on the screen', async () => {
+    const panel = await openAt({ left: 32, width: 288, screenWidth: 320 });
+    expect(panel.style.left).toBe('');
+  });
+
+  it('takes the app\'s heights from the stylesheet', () => {
+    const rule = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:^|\n)\.nc-multiselect \{([^}]*)\}/)?.[1] ?? '';
+    expect(rule).toContain('scroll-margin-top: var(--nc-inset-top, 0px);');
+    expect(rule).toContain('scroll-margin-bottom: var(--nc-inset-bottom, 0px);');
   });
 });
 

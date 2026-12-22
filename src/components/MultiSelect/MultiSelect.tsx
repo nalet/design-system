@@ -54,6 +54,32 @@ interface Placement {
   above: boolean;
   /** the options' largest height in px, when the window leaves less than their own. */
   maxHeight: number | null;
+  /** how far left of the trigger's left edge it starts, to stay on the screen. */
+  shift: number;
+}
+
+/**
+ * Between which heights of the window the panel can be seen and pressed.
+ *
+ * The top: under a bar that stays over the page, whose height the app gives as
+ * `--nc-inset-top`, and inside every box around the multi select that scrolls
+ * or clips, such as an app's content under its top bar: what such a box draws
+ * above its own top edge can't be reached, not even by scrolling. The bottom:
+ * above `--nc-inset-bottom`.
+ */
+function reach(wrap: HTMLElement): { top: number; bottom: number } {
+  const own = getComputedStyle(wrap);
+  let top = parseFloat(own.scrollMarginTop) || 0;
+  const bottom = window.innerHeight - (parseFloat(own.scrollMarginBottom) || 0);
+  for (let el = wrap.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+    const style = getComputedStyle(el);
+    if (style.overflowY && style.overflowY !== 'visible') {
+      top = Math.max(top, el.getBoundingClientRect().top + el.clientTop);
+    }
+    // a fixed box is placed against the window: nothing around it cuts it off.
+    if (style.position === 'fixed') break;
+  }
+  return { top, bottom };
 }
 
 const PlusGlyph = () => (
@@ -95,7 +121,7 @@ export function MultiSelect({
 }: MultiSelectProps) {
   const { lang, words } = useLanguage();
   const [open, setOpen] = React.useState(false);
-  const [placement, setPlacement] = React.useState<Placement>({ above: false, maxHeight: null });
+  const [placement, setPlacement] = React.useState<Placement>({ above: false, maxHeight: null, shift: 0 });
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
@@ -113,23 +139,35 @@ export function MultiSelect({
 
   // where the panel opens, and how tall its options may be: below the trigger
   // while it fits there, above when it doesn't and there is more room above,
-  // never closer than 8px to the window's edge.
+  // never closer than 8px to the edge of what can be seen. one decision gives
+  // both, so the height is the height of the side it opens on.
   const place = React.useCallback(() => {
+    const wrap = wrapRef.current;
     const trigger = triggerRef.current;
     const panel = panelRef.current;
     const list = listRef.current;
-    if (!trigger || !panel || !list) return;
+    if (!wrap || !trigger || !panel || !list) return;
     const r = trigger.getBoundingClientRect();
     const scale = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
     // everything in the panel but its options: the foot, the padding, the frame.
     const rest = panel.offsetHeight - list.offsetHeight;
     const wanted = Math.min(list.scrollHeight, LIST_MAX * scale) + rest;
-    const below = window.innerHeight - EDGE - (r.bottom + GAP * scale);
-    const over = r.top - GAP * scale - EDGE;
-    const above = wanted > below && over > below;
+    const edges = reach(wrap);
+    const below = edges.bottom - EDGE - (r.bottom + GAP * scale);
+    const over = r.top - GAP * scale - EDGE - edges.top;
+    // under a bar, above is no place for less than one row: below, the page scrolls to the rest.
+    const above = wanted > below && over > below && (edges.top <= 0 || over >= rest + LIST_MIN * scale);
     const room = above ? over : below;
     const maxHeight = wanted > room ? Math.max(Math.floor(room - rest), LIST_MIN * scale) : null;
-    setPlacement((was) => (was.above === above && was.maxHeight === maxHeight ? was : { above, maxHeight }));
+    // sideways: where it would hang past the window's right edge, left until it
+    // stands clear of it, never past the left one. (a phone's window can grow to
+    // what hangs out of the page, so the width is the page's, not the window's.)
+    const left = wrap.getBoundingClientRect().left;
+    const past = left + panel.offsetWidth - (document.documentElement.clientWidth || window.innerWidth);
+    const shift = past > 0 ? Math.max(0, Math.min(past + EDGE, left - EDGE)) : 0;
+    setPlacement((was) =>
+      was.above === above && was.maxHeight === maxHeight && was.shift === shift ? was : { above, maxHeight, shift },
+    );
   }, []);
 
   // measured before the open panel is painted, and again when its content changes.
@@ -233,6 +271,7 @@ export function MultiSelect({
         id={panelId}
         className={cx('nc-multiselect__panel', placement.above && 'nc-multiselect__panel--above')}
         hidden={!open}
+        style={placement.shift ? { left: -placement.shift } : undefined}
         // a press in the panel keeps the focus where it is. without this, a press on
         // an option's text, or on anything else that takes no focus, moves the focus
         // off the multi select (to the page, or to a dialog around it) before the

@@ -132,9 +132,14 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
     if (first) {
       first.focus();
     } else if (innerRef.current) {
-      // nothing but a search under a finger: the bar itself keeps the focus.
-      innerRef.current.tabIndex = -1;
-      innerRef.current.focus();
+      // nothing but a search under a finger: the bar itself keeps the focus. it
+      // can be focused for that long only, and an app's own tabIndex stays.
+      const bar = innerRef.current;
+      if (!bar.hasAttribute('tabindex')) {
+        bar.tabIndex = -1;
+        bar.addEventListener('blur', () => bar.removeAttribute('tabindex'), { once: true });
+      }
+      bar.focus();
     }
   };
   const clearAll = onClearAll ? (

@@ -27,7 +27,9 @@ attached to its GitHub release.
 - **Filter bar: "clear all" leaves the focus somewhere.** A bar without a search
   moves it to the first filter, where it went to the page before. Under a finger,
   on a screen the app calls touch or TV, it moves to the first filter as well,
-  not into the search field, so no on-screen keyboard comes up.
+  not into the search field, so no on-screen keyboard comes up. With nothing
+  but a search there, the bar itself takes the focus, and can be focused only
+  while it has it; a `tabIndex` the app gave the bar stays.
 - **Top bar: a button in the search's message takes a press in Safari.** The
   press took the focus off the field, and the message was gone before the click.
   A press in the message now keeps the focus in the field, as on a result.

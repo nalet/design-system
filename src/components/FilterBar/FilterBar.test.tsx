@@ -167,6 +167,23 @@ describe('FilterBar', () => {
     await user.type(screen.getByRole('searchbox', { name: 'search titles' }), 'x');
     await user.click(screen.getByRole('button', { name: 'clear all' }));
     expect(screen.getByRole('search', { name: 'filters' })).toHaveFocus();
+    // focusable for as long as it has the focus, and no longer.
+    const bar = screen.getByRole('search', { name: 'filters' });
+    act(() => bar.blur());
+    expect(bar).not.toHaveAttribute('tabindex');
+  });
+
+  it('leaves an app\'s own tab stop on the bar as it was', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const user = userEvent.setup();
+    render(<Harness filters={[]} tabIndex={0} />);
+    await user.type(screen.getByRole('searchbox', { name: 'search titles' }), 'x');
+    await user.click(screen.getByRole('button', { name: 'clear all' }));
+    const bar = screen.getByRole('search', { name: 'filters' });
+    expect(bar).toHaveFocus();
+    expect(bar).toHaveAttribute('tabindex', '0');
+    act(() => bar.blur());
+    expect(bar).toHaveAttribute('tabindex', '0');
   });
 
   it('names a multi select by its facet and summary, with a space between', async () => {

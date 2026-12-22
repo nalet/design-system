@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     // stylesheets are empty in a test, except the ones a test reads as text (`?raw`)
-    css: { include: [/ProgressBar\.css/, /Worklist\.css/, /DataTable\.css/, /Table\.css/, /cells\.css/, /a11y\.css/, /link\.css/, /Checkbox\.css/, /Switch\.css/, /FilterBar\.css/, /MultiSelect\.css/] },
+    css: { include: [/ProgressBar\.css/, /Worklist\.css/, /DataTable\.css/, /Table\.css/, /cells\.css/, /a11y\.css/, /link\.css/, /Checkbox\.css/, /Switch\.css/, /FilterBar\.css/, /MultiSelect\.css/, /TopBar\.css/] },
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tokens/**/*.test.ts', 'site/**/*.test.ts', 'tools/**/*.test.ts'],
     exclude: ['**/node_modules/**', 'site/dist/**', 'site/published/**'],

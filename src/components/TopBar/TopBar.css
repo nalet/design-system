@@ -118,12 +118,17 @@
 }
 
 /* the end of the bar: the search icon of a narrow bar, the bell, the user
-   menu. on a line of its own, it keeps to the end. */
+   menu. on a line of its own, it keeps to the end. where even that line is too
+   narrow for them, at a large text on a small screen, the last goes under the
+   others: none shrinks, and the page never scrolls sideways. */
 .nc-topbar__end {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   flex: none;
   gap: var(--s-3);
+  max-width: 100%;
   margin-left: auto;
 }
 

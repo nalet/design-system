@@ -5,6 +5,50 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Filter bar: the folded filters stay inside a narrow bar at a large text.** At
+  150 % and 200 % text on a 320 px screen the open filters were wider than the
+  screen. They are one column now, a select goes under its name where the two
+  don't fit beside each other, and a name wider than the bar breaks.
+- **Multi select: the panel opens where all of it can be used.** A box around the
+  multi select that scrolls or clips, such as an app's content under its top bar,
+  is where "above" ends: the panel opened upwards behind that bar. It now opens
+  below and scrolls, or above no taller than the box leaves. For a bar that stays
+  over the page, the app says its height once: `--nc-inset-top` (and
+  `--nc-inset-bottom` for a bar at the bottom), on the root element or around the
+  multi select. An app that moved the panel with a rule of its own should remove
+  the rule: the side and the height are one decision, and the rule changes only
+  the side. A panel that would hang past the window's right edge moves left,
+  onto it.
+- **Filter bar: "clear all" leaves the focus somewhere.** A bar without a search
+  moves it to the first filter, where it went to the page before. Under a finger,
+  on a screen the app calls touch or TV, it moves to the first filter as well,
+  not into the search field, so no on-screen keyboard comes up.
+- **Top bar: a button in the search's message takes a press in Safari.** The
+  press took the focus off the field, and the message was gone before the click.
+  A press in the message now keeps the focus in the field, as on a result.
+
+### changed
+
+- **Filter bar: the folded filters' button reads "filters · 2"**, with a dot
+  before the number. An app that added the dot with a rule of its own on
+  `.nc-filterbar__set > [aria-hidden]::before` still shows one dot, and can
+  remove the rule.
+
+### added
+
+- **A bundle takes the components it uses.** The package's scripts are no longer
+  one file, so an app's bundle holds the components it imports and what they are
+  made of. Imports stay as they are.
+- **Styles per component**, for an app that doesn't want all of `styles.css`:
+  `@nalet/design-system/parts/<Component>.css`, such as `parts/FilterBar.css`,
+  holds the tokens, the touch and tv sizes, and what that component is made of.
+  Import several from one stylesheet of the app, so that what they share is in
+  it once. `styles.css` is unchanged and stays the simple way.
+
 ## 0.11.6 — 2026-12-22
 
 ### fixed

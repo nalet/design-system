@@ -82,7 +82,7 @@ Where people make the options themselves, such as their own lists, the panel can
 
 ### a long list of options
 
-The options scroll inside the panel once they would be taller than 320px, or would come closer than 8px to the bottom of the window: the 320px are the panel's own largest width, and the 8px the margin an action menu keeps. The foot stays under them, in view. When the panel wouldn't fit below the trigger and there is more room above it, the panel opens above, as an action menu does.
+The options scroll inside the panel once they would be taller than 320px, or would come closer than 8px to the bottom of the window: the 320px are the panel's own largest width, and the 8px the margin an action menu keeps. The foot stays under them, in view. When the panel wouldn't fit below the trigger and there is more room above it, the panel opens above, as an action menu does. Above ends where something is in the way: at the top of an area that scrolls on its own, or under a bar that stays at the top of the page. Then the panel opens below, and its options scroll.
 
 <Example label="fourteen lists, live: the options scroll, and the foot stays under them">
   <LongList client:visible />
@@ -202,7 +202,7 @@ Today:
 - **Forms:** the checkboxes have no `name`, so a form sends none of them.
 - **Closing:** a `pointerdown` anywhere outside, focus leaving the multi select, or <Kbd>esc</Kbd> while it is open, which also focuses the trigger and stops the key there.
 - **Action:** `action`: `{ label, onSelect }`. One quiet button in the foot, under the rule and before clear, there whether or not anything is chosen. It looks like clear: full width, padding 8px 12px, JetBrains Mono 12px in `--fg-muted` (`--fg` on hover), left-aligned, lowercase, with a 12px plus icon, the size for small controls, 8px before its words. Pressing it closes the panel and focuses the trigger before `onSelect` runs.
-- **Long lists:** the options in a part of their own that scrolls, at most 320px tall (`20rem`), with `overflow-y: auto` and `overscroll-behavior: contain`; the foot stays outside it. The panel measures itself before it shows and again on any scroll and on resize, keeps 8px from the viewport's top and bottom edges, and opens above the trigger when it wouldn't fit below and there is more room above, as the action menu's placement does. Where neither side holds the options at 320px, they scroll sooner, and never get shorter than 48px.
+- **Long lists:** the options in a part of their own that scrolls, at most 320px tall (`20rem`), with `overflow-y: auto` and `overscroll-behavior: contain`; the foot stays outside it. The panel measures itself before it shows and again on any scroll and on resize, keeps 8px from the viewport's top and bottom edges, and opens above the trigger when it wouldn't fit below and there is more room above, as the action menu's placement does. Where neither side holds the options at 320px, they scroll sooner, and never get shorter than 48px. Above ends at the top edge of any box around the multi select that scrolls or clips, and at `--nc-inset-top`, which an app with a fixed or sticky top bar sets to the bar's height; `--nc-inset-bottom` does the same at the bottom. A panel that would hang past the viewport's right edge starts left of the trigger, 8px clear of that edge and never past the left one.
 - **Words:** “any”, “n chosen” and “clear …” come from the page's language (`multiSelect` in the words of `Language`); `emptyText` replaces “any”.
 
 | screen | in code | what changes |

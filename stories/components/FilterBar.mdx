@@ -49,6 +49,8 @@ With no `size`, inside an element with `data-nc-screen="touch"`: the bar draws l
 - The count is a live region, `aria-live="polite"` with `aria-atomic="true"`, so each change is read whole. That is how someone typing hears that the list changed.
 - The count is always on the page, empty while there is no `resultCount`, so the first count is announced too.
 - `clear all` calls `onClearAll`: reset the search and every facet there.
+- `clear all` then disables itself, so the bar moves the focus first: to the search, or to the first facet where there is no search. Where a text field would bring up an on-screen keyboard (`(pointer: coarse)`, or inside `data-nc-screen="touch"` or `"tv"`), it goes to the first facet too, and with nothing but a search, to the bar itself.
+- While facets are set, the folded bar's toggle reads “filters · 2”: the dot is drawn by the stylesheet, before the number.
 - axe-core finds no violations, with a multi select open.
 - Other `<div>` attributes and the `ref` reach the `role="search"` element.
 

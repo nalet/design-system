@@ -77,12 +77,44 @@
 }
 
 /* narrow: search and the toggle share the first line; facets stack below.
-   the search keeps room for a few words: where the line can't hold both, at a
-   large text size or in a very narrow bar, the toggle moves under it. */
+   the search keeps room for its placeholder, and for a few words at least:
+   where the line can't hold both, at a large text size or in a narrow bar, the
+   toggle moves under it. */
 .nc-filterbar--narrow .nc-filterbar__search {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
   max-width: none;
   min-width: min(8rem, 100%);
-  flex-basis: 8rem;
+  flex-basis: auto;
+}
+
+/* how wide that is: the placeholder once more, in the field's font, with the
+   room the box, the glyph and the field take beside it. it has no height and is
+   not seen or read. the field itself asks for no width of its own. */
+.nc-filterbar--narrow .nc-filterbar__search::after {
+  content: attr(data-placeholder);
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  padding-right: calc(2.875rem + 6px);
+  font-family: var(--ff-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: pre;
+}
+
+.nc-filterbar--lg.nc-filterbar--narrow .nc-filterbar__search::after,
+[data-nc-screen='touch'] .nc-filterbar--narrow .nc-filterbar__search::after,
+[data-nc-screen='tv'] .nc-filterbar--narrow .nc-filterbar__search::after {
+  padding-right: calc(3.625rem + 6px);
+  font-size: 0.875rem;
+}
+
+.nc-filterbar--narrow .nc-filterbar__search .nc-input__control {
+  width: 0;
 }
 
 /* an empty search field draws no button to empty it, but a browser keeps the

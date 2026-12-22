@@ -42,6 +42,24 @@ describe('FilterBar, the folded filters at a large text on a narrow screen', () 
   });
 });
 
+describe('FilterBar, the search beside the filters button', () => {
+  it('is as wide as its placeholder needs, and never wider than the bar', () => {
+    // the basis is the content's width: the placeholder's copy, since the field
+    // asks for none. with a fixed basis a longer placeholder is cut.
+    expect(rule('.nc-filterbar--narrow .nc-filterbar__search')).toMatchObject({
+      'flex-basis': 'auto',
+      'flex-direction': 'column',
+      'min-width': 'min(8rem, 100%)',
+    });
+    expect(rule('.nc-filterbar--narrow .nc-filterbar__search::after')).toMatchObject({
+      content: 'attr(data-placeholder)',
+      visibility: 'hidden',
+      height: '0',
+    });
+    expect(rule('.nc-filterbar--narrow .nc-filterbar__search .nc-input__control')).toEqual({ width: '0' });
+  });
+});
+
 describe('FilterBar, how many filters are set', () => {
   it('stands after a dot, on the number a screen reader passes over', () => {
     expect(rule(".nc-filterbar__set > [aria-hidden='true']::before")).toEqual({ content: "'\\00b7\\00a0'" });

@@ -245,6 +245,13 @@ describe('FilterBar, narrow', () => {
     expect(screen.getByRole('button', { name: 'filters, 2 set' })).toBe(toggle);
   });
 
+  it('gives the search the placeholder to size itself by, and no more name', () => {
+    aNarrowBar();
+    render(<Harness />);
+    const field = screen.getByRole('searchbox', { name: 'search titles' });
+    expect(field.closest('.nc-filterbar__search')).toHaveAttribute('data-placeholder', 'search titles');
+  });
+
   it('moves focus to the first filter after clear all among the folded ones', async () => {
     aNarrowBar();
     const user = userEvent.setup();

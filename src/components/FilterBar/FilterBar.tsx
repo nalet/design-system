@@ -168,7 +168,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
         {search ? (
           // a label, so a press anywhere on the field's box, the glyph included,
           // puts the cursor in it. the field's name is its aria-label.
-          <label className="nc-filterbar__search">
+          <label className="nc-filterbar__search" data-placeholder={search.placeholder}>
             <Input
               ref={searchRef}
               type="search"

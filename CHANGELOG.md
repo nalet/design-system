@@ -5,6 +5,20 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Top bar: no sideways scroll at a large text on a small screen.** At 200 %
+  text on a 320 px screen the search icon, the bell and the user menu were wider
+  than the bar. The last of them goes under the others now; none is smaller.
+- **Filter bar: the search keeps room for its placeholder.** Beside the
+  "filters" button a narrow bar's search shrank to 8rem and cut its
+  placeholder. It is as wide as the placeholder needs now, and the button moves
+  under it where the line can't hold both; only a placeholder wider than the
+  bar is still cut. Where the placeholder fit, nothing moves. An app that set a
+  `min-width` on `.nc-filterbar__search` for this can remove its rule.
+
 ## 0.11.7 — 2026-12-22
 
 ### fixed

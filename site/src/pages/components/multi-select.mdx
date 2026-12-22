@@ -131,7 +131,7 @@ The full keyboard map is on the multi select's [React page](/design-system/react
 Today:
 
 - The clear button closes the panel and moves focus back to the trigger, because the button itself goes once nothing is chosen.
-- The panel always opens from the trigger's left edge. It doesn't move over near the right edge of the screen.
+- The panel opens from the trigger's left edge, and moves left only where it would hang past the right edge of the screen.
 - The panel isn't lifted out of the page as an action menu is, so a part of the page that hides what runs past its edges cuts the panel off.
 
 ## content
@@ -202,7 +202,7 @@ Today:
 - **Forms:** the checkboxes have no `name`, so a form sends none of them.
 - **Closing:** a `pointerdown` anywhere outside, focus leaving the multi select, or <Kbd>esc</Kbd> while it is open, which also focuses the trigger and stops the key there.
 - **Action:** `action`: `{ label, onSelect }`. One quiet button in the foot, under the rule and before clear, there whether or not anything is chosen. It looks like clear: full width, padding 8px 12px, JetBrains Mono 12px in `--fg-muted` (`--fg` on hover), left-aligned, lowercase, with a 12px plus icon, the size for small controls, 8px before its words. Pressing it closes the panel and focuses the trigger before `onSelect` runs.
-- **Long lists:** the options in a part of their own that scrolls, at most 320px tall (`20rem`), with `overflow-y: auto` and `overscroll-behavior: contain`; the foot stays outside it. The panel measures itself before it shows and again on any scroll and on resize, keeps 8px from the viewport's top and bottom edges, and opens above the trigger when it wouldn't fit below and there is more room above, as the action menu's placement does. Where neither side holds the options at 320px, they scroll sooner, and never get shorter than 48px. Above ends at the top edge of any box around the multi select that scrolls or clips, and at `--nc-inset-top`, which an app with a fixed or sticky top bar sets to the bar's height; `--nc-inset-bottom` does the same at the bottom. A panel that would hang past the viewport's right edge starts left of the trigger, 8px clear of that edge and never past the left one.
+- **Long lists:** the options in a part of their own that scrolls, at most 320px tall (`20rem`), with `overflow-y: auto` and `overscroll-behavior: contain`; the foot stays outside it. The panel measures itself before it shows and again on any scroll, on resize and whenever its trigger moves or changes size while it is open, keeps 8px from the viewport's top and bottom edges, and opens above the trigger when it wouldn't fit below and there is more room above, as the action menu's placement does. Where neither side holds the options at 320px, they scroll sooner, and never get shorter than 48px. Above ends at the top edge of any box around the multi select that scrolls or clips, and at `--nc-inset-top`, which an app with a fixed or sticky top bar sets to the bar's height; `--nc-inset-bottom` does the same at the bottom. A panel that would hang past the viewport's right edge starts left of the trigger, 8px clear of that edge and never past the left one.
 - **Words:** “any”, “n chosen” and “clear …” come from the page's language (`multiSelect` in the words of `Language`); `emptyText` replaces “any”.
 
 | screen | in code | what changes |

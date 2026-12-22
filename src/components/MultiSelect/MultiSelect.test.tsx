@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 import { MultiSelect, type MultiSelectProps } from './MultiSelect';
@@ -493,6 +493,46 @@ describe('MultiSelect, a long list of options', () => {
   it('stays under its trigger while all of it is on the screen', async () => {
     const panel = await openAt({ left: 32, width: 288, screenWidth: 320 });
     expect(panel.style.left).toBe('');
+  });
+
+  // the trigger and its wrap `at.left` from the left edge, in a window 320 wide, the panel 200.
+  function moving(left: number) {
+    const at = { left };
+    layout({ top: 100, innerHeight: 700, options: 100, panel: 100 });
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(320);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(at.left, 100, 120, 34);
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('nc-multiselect__panel') ? 200 : 0;
+    });
+    return at;
+  }
+
+  it('places itself again when its trigger moves with nothing to say so, as another control grows', async () => {
+    const at = moving(32);
+    const { panel } = await open();
+    expect(panel.style.left).toBe('');
+    at.left = 200;
+    await waitFor(() => expect(panel.style.left).toBe('-88px'));
+    at.left = 32;
+    await waitFor(() => expect(panel.style.left).toBe(''));
+  });
+
+  it('places itself again before it is painted when a tick moves its trigger', async () => {
+    // no frames: only what a change of the value does by itself.
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const at = moving(200);
+    const user = userEvent.setup();
+    const { panel } = await open();
+    expect(panel.style.left).toBe('-88px');
+    // the first tick brings the foot; the second changes the value and nothing else.
+    await user.click(screen.getByRole('checkbox', { name: 'Rainy Sundays' }));
+    at.left = 32;
+    await user.click(screen.getByRole('checkbox', { name: 'Film club' }));
+    expect(panel.style.left).toBe('');
+    vi.unstubAllGlobals();
   });
 
   it('takes the app\'s heights from the stylesheet', () => {

@@ -170,10 +170,30 @@ export function MultiSelect({
     );
   }, []);
 
-  // measured before the open panel is painted, and again when its content changes.
+  // measured before the open panel is painted, and again when what it or the
+  // trigger shows changes. placing changes none of these, so it can't loop.
   React.useLayoutEffect(() => {
     if (open) place();
-  }, [open, place, options.length, hasFoot]);
+  }, [open, place, summary, options, hasFoot]);
+
+  // the trigger also moves with no scroll, resize or change of this component:
+  // another control in its row grows, a font arrives. nothing reports a move
+  // (a ResizeObserver sees sizes only), so while open it is looked at before
+  // each frame, and placed again when it has moved or a size has changed.
+  React.useEffect(() => {
+    if (!open) return;
+    let was = '';
+    let frame = requestAnimationFrame(function look() {
+      const r = triggerRef.current?.getBoundingClientRect();
+      const now = `${r?.left} ${r?.top} ${r?.width} ${r?.height} ${panelRef.current?.offsetWidth}`;
+      if (now !== was) {
+        was = now;
+        place();
+      }
+      frame = requestAnimationFrame(look);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, place]);
 
   React.useEffect(() => {
     if (!open) return;

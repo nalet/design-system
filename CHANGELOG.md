@@ -22,7 +22,8 @@ attached to its GitHub release.
   multi select. An app that moved the panel with a rule of its own should remove
   the rule: the side and the height are one decision, and the rule changes only
   the side. A panel that would hang past the window's right edge moves left,
-  onto it.
+  onto it, and is placed again whenever its trigger moves while it is open, as
+  when a longer choice wraps the trigger to the next line.
 - **Filter bar: "clear all" leaves the focus somewhere.** A bar without a search
   moves it to the first filter, where it went to the page before. Under a finger,
   on a screen the app calls touch or TV, it moves to the first filter as well,

@@ -128,6 +128,11 @@
   color: var(--cloud-blue);
 }
 
+/* "filters · 1". drawn on the number alone, which a screen reader passes over. */
+.nc-filterbar__set > [aria-hidden='true']::before {
+  content: '\00b7\00a0';
+}
+
 /* ---- a screen made for touch, and a tv ---------------------------------------
    every control in the bar is drawn large, 42, without the app asking: the
    search, the selects, the "filters" button and "clear all". (a multi select

@@ -41,3 +41,9 @@ describe('FilterBar, the folded filters at a large text on a narrow screen', () 
     });
   });
 });
+
+describe('FilterBar, how many filters are set', () => {
+  it('stands after a dot, on the number a screen reader passes over', () => {
+    expect(rule(".nc-filterbar__set > [aria-hidden='true']::before")).toEqual({ content: "'\\00b7\\00a0'" });
+  });
+});

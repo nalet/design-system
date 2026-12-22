@@ -535,10 +535,14 @@ describe('MultiSelect, a long list of options', () => {
     vi.unstubAllGlobals();
   });
 
-  it('takes the app\'s heights from the stylesheet', () => {
-    const rule = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:^|\n)\.nc-multiselect \{([^}]*)\}/)?.[1] ?? '';
-    expect(rule).toContain('scroll-margin-top: var(--nc-inset-top, 0px);');
-    expect(rule).toContain('scroll-margin-bottom: var(--nc-inset-bottom, 0px);');
+  // jsdom neither resolves a var() nor scrolls, so this holds the rules' places
+  // only: the box around, which the panel reads, and the button, which a focus
+  // scrolls (a browser scrolls the element focused, by that element's margin).
+  it.each(['nc-multiselect', 'nc-multiselect__trigger'])('gives %s the app\'s heights as scroll margins', (name) => {
+    const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...bare.matchAll(new RegExp(`(?:^|\\n)\\.${name} \\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join('');
+    expect(rules).toContain('scroll-margin-top: var(--nc-inset-top, 0px);');
+    expect(rules).toContain('scroll-margin-bottom: var(--nc-inset-bottom, 0px);');
   });
 });
 

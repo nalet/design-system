@@ -2,7 +2,7 @@
   position: relative;
   display: inline-flex;
   /* what stays over the page at its top and bottom, as the app gives it: the
-     panel keeps out from under it, and a focused trigger scrolls clear of it. */
+     panel reads it here and keeps out from under it. */
   scroll-margin-top: var(--nc-inset-top, 0px);
   scroll-margin-bottom: var(--nc-inset-bottom, 0px);
 }
@@ -41,6 +41,12 @@
   min-height: 2.625rem;
   padding: 0 var(--s-4);
   font-size: 0.875rem;
+}
+
+/* a focus scrolls the button, not the box around it. */
+.nc-multiselect__trigger {
+  scroll-margin-top: var(--nc-inset-top, 0px);
+  scroll-margin-bottom: var(--nc-inset-bottom, 0px);
 }
 
 .nc-multiselect__trigger:hover:not(:disabled) {

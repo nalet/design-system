@@ -85,19 +85,32 @@
   flex-basis: 8rem;
 }
 
+/* one column, never wider than the bar: a column that may wrap is as wide as
+   its widest line, and at a large text on a narrow screen that is wider than
+   the screen. a select goes under its name where the two don't fit beside each
+   other, and a name wider than the bar breaks. */
 .nc-filterbar--narrow .nc-filterbar__facets {
   order: 2;
   flex: 1 0 100%;
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
+  min-width: 0;
 }
 
 .nc-filterbar--narrow .nc-filterbar__facet {
+  flex-wrap: wrap;
   justify-content: space-between;
 }
 
+.nc-filterbar--narrow .nc-filterbar__facet-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .nc-filterbar--narrow .nc-filterbar__facet .nc-select {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-width: min(8rem, 100%);
   max-width: 16.25rem;
 }
 

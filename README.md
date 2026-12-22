@@ -58,8 +58,13 @@ styles alone, with one stylesheet of its own instead of `styles.css`:
 A part is named after its component's folder (`parts/DataTable.css` has the
 table's cells too), and holds the tokens, the touch and tv sizes, and the styles
 of everything the component is made of. Import the parts from **one** stylesheet:
-the bundler then takes what they share once, in the right order. Imported one by
-one from scripts, shared styles would be repeated and could override each other.
+the bundler then takes what they share once. Imported one by one from scripts,
+shared styles would be repeated and could override each other.
+
+The order of the styles follows the imports. It is right where a bundler keeps a
+shared sheet at its first import, as Vite does by default. With Vite's
+`css.transformer: 'lightningcss'` a shared sheet moves to its last import and can
+override the component made from it: use `styles.css` there.
 
 A component your app draws needs its part, or that of a component it is made of.
 `styles.css` can't be missing one.

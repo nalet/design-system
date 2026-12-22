@@ -379,8 +379,9 @@
 }
 [data-nc-screen='tv'] .nc-strip__toggle,
 [data-nc-screen='tv'] .nc-strip__dismiss,
-[data-nc-screen='tv'] .nc-modal__close,
 [data-nc-screen='tv'] .nc-dt__sort {
+  /* a dialog's close has its own in Modal.css, and is not named here: two equal
+     rules in two sheets would leave it to the sheets' order. */
   transition:
     background-color 0.12s ease,
     color 0.12s ease,

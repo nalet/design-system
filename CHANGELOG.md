@@ -50,7 +50,9 @@ attached to its GitHub release.
   `@nalet/design-system/parts/<Component>.css`, such as `parts/FilterBar.css`,
   holds the tokens, the touch and tv sizes, and what that component is made of.
   Import several from one stylesheet of the app, so that what they share is in
-  it once. `styles.css` is unchanged and stays the simple way.
+  it once. `styles.css` is unchanged and stays the simple way, and the one to use
+  with Vite's `css.transformer: 'lightningcss'`, which puts a shared sheet at its
+  last import.
 
 ## 0.11.6 — 2026-12-22
 

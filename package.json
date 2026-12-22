@@ -1,6 +1,6 @@
 {
   "name": "@nalet/design-system",
-  "version": "0.11.6",
+  "version": "0.11.7",
   "description": "nalet design system — dark canvas, monospace voice, blue chevron, square frames. Tokens + React components.",
   "license": "MIT",
   "type": "module",

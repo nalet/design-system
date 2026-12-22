@@ -211,6 +211,14 @@ export function MultiSelect({
         aria-expanded={open}
         aria-controls={panelId}
         disabled={disabled}
+        // safari gives a pressed button no focus: a press on the trigger while the
+        // focus is in the panel would blur to the page, close, and the click would
+        // open it again.
+        onMouseDown={(e) => {
+          if (!open) return;
+          e.preventDefault();
+          e.currentTarget.focus();
+        }}
         onClick={() => setOpen((o) => !o)}
       >
         {/* real spaces, so the name reads "state 2 chosen", not "state2 chosen". */}
@@ -225,6 +233,11 @@ export function MultiSelect({
         id={panelId}
         className={cx('nc-multiselect__panel', placement.above && 'nc-multiselect__panel--above')}
         hidden={!open}
+        // a press in the panel keeps the focus where it is. without this, a press on
+        // an option's text, or on anything else that takes no focus, moves the focus
+        // off the multi select (to the page, or to a dialog around it) before the
+        // click lands, and the blur above closes the panel under the pointer.
+        onMouseDown={(e) => e.preventDefault()}
       >
         {/* the options scroll in a part of their own; the foot stays outside it, in view. */}
         <div

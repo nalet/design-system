@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 import { MultiSelect, type MultiSelectProps } from './MultiSelect';
@@ -76,6 +76,51 @@ describe('MultiSelect', () => {
     await user.tab();
     expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('stays open for a press on an option\'s text, count or row, and ticks it', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'state any' });
+    await user.click(trigger);
+    // none of these takes the focus itself: the box is the only control in a row.
+    await user.click(screen.getByText('missing'));
+    await user.click(screen.getByText('182'));
+    await user.click(container.querySelectorAll('.nc-multiselect__option')[2]);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    for (const box of screen.getAllByRole('checkbox')) expect(box).toBeChecked();
+    // nor does the panel around them.
+    await user.click(container.querySelector('.nc-multiselect__panel')!);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('does the same inside something that can take the focus, as a dialog can', async () => {
+    const user = userEvent.setup();
+    render(
+      <div tabIndex={-1}>
+        <Harness />
+      </div>,
+    );
+    const trigger = screen.getByRole('button', { name: 'state any' });
+    await user.click(trigger);
+    await user.click(screen.getByText('on its way'));
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('checkbox', { name: 'on its way 182' })).toBeChecked();
+  });
+
+  it('closes on a press on the trigger where a pressed button takes no focus', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'state any' });
+    await user.click(trigger);
+    await user.tab();
+    // what safari does: unless the press is prevented, the focus goes to the page.
+    act(() => {
+      if (fireEvent.mouseDown(trigger)) (document.activeElement as HTMLElement).blur();
+    });
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
   });
 
   it('clears every choice, and puts focus back on the trigger', async () => {

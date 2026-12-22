@@ -5,6 +5,19 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Multi select: a press on an option ticks it** (#56). A press by mouse or touch
+  on an option's text, its count or its row closed the panel and ticked nothing;
+  only the box worked. The press moved the focus off the multi select before the
+  click landed, and the panel closed when its focus left. A press in the panel now
+  keeps the focus where it is, also inside a dialog, and a press on the trigger of
+  an open panel puts it on the trigger, so in Safari that press closes the panel
+  instead of closing and opening it again. Tabbing out, `esc` and a press outside
+  close it as before. A filter bar's multi selects are fixed with it.
+
 ## 0.11.5 — 2026-12-20
 
 ### fixed

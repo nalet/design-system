@@ -27,7 +27,11 @@
   opacity: 0.5;
 }
 
+/* the browser's own select is the whole field, so a press anywhere in it, the
+   arrow included, opens the list. it carries the field's padding itself. */
 .nc-select__control {
+  box-sizing: border-box;
+  align-self: stretch;
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
@@ -42,6 +46,13 @@
   font-size: 0.8125rem;
   line-height: 1.4;
   cursor: pointer;
+}
+
+/* firefox leaves 4px of its own at each side of a select's text. */
+@supports (-moz-appearance: none) {
+  .nc-select__control {
+    --nc-select-side: 4px;
+  }
 }
 
 .nc-select__control:disabled {
@@ -64,17 +75,21 @@
 
 .nc-select--sm {
   min-height: 1.75rem;
-  padding: 0 1.75rem 0 var(--s-2);
+}
+.nc-select--sm .nc-select__control {
+  padding: 0 calc(1.75rem + var(--nc-select-side, 0px)) 0 calc(var(--s-2) + var(--nc-select-side, 0px));
 }
 .nc-select--md {
   min-height: 2.125rem;
-  padding: 0 2rem 0 var(--s-3);
+}
+.nc-select--md .nc-select__control {
+  padding: 0 calc(2rem + var(--nc-select-side, 0px)) 0 calc(var(--s-3) + var(--nc-select-side, 0px));
 }
 .nc-select--lg {
   min-height: 2.625rem;
-  padding: 0 2.25rem 0 var(--s-4);
 }
 .nc-select--lg .nc-select__control {
+  padding: 0 calc(2.25rem + var(--nc-select-side, 0px)) 0 calc(var(--s-4) + var(--nc-select-side, 0px));
   font-size: 0.875rem;
 }
 

@@ -5,6 +5,20 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### fixed
+
+- **Select: a press anywhere in the field opens the list.** With a mouse only the
+  line of text in the middle did: not the padding around it, nor the arrow. The
+  browser's select is the whole field now and carries the padding itself, in
+  every size; it is drawn as before. An app that set a `padding` on `.nc-select`
+  sets it on `.nc-select__control` instead.
+- **Input: a press anywhere in the field lands.** The same fault: above, below
+  and, on a side without an affix, beside the text nothing happened. The side
+  padding is `--nc-input-pad` now: an app that set a side `padding` on
+  `.nc-input` sets that instead.
+
 ## 0.11.9 — 2026-12-27
 
 ### added

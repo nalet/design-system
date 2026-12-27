@@ -46,8 +46,11 @@
 
 [data-nc-screen='touch'] .nc-input,
 [data-nc-screen='tv'] .nc-input {
+  --nc-input-pad: var(--s-4);
+  /* 2px before the text at the box's edge, in every engine and type. */
+  --nc-input-edge: 2px;
   min-height: 2.625rem;
-  padding: 0 var(--s-4);
+  padding: 0 var(--nc-input-pad);
 }
 [data-nc-screen='touch'] .nc-input .nc-input__affix--prefix,
 [data-nc-screen='tv'] .nc-input .nc-input__affix--prefix {
@@ -58,39 +61,18 @@
   margin-left: var(--s-3);
 }
 
-/* the browser's own field fills the box, so the whole box answers: up to the
-   box's edge on a side that has no icon. the 2px are the room a browser
-   leaves before a field's text. */
 [data-nc-screen='touch'] .nc-input .nc-input__control,
 [data-nc-screen='tv'] .nc-input .nc-input__control {
-  box-sizing: border-box;
-  align-self: stretch;
   font-size: 0.875rem;
-}
-[data-nc-screen='touch'] .nc-input .nc-input__control:first-child,
-[data-nc-screen='tv'] .nc-input .nc-input__control:first-child {
-  margin-left: calc(-1 * var(--s-4));
-  padding-left: calc(var(--s-4) + 2px);
-}
-[data-nc-screen='touch'] .nc-input .nc-input__control:last-child,
-[data-nc-screen='tv'] .nc-input .nc-input__control:last-child {
-  margin-right: calc(-1 * var(--s-4));
-  padding-right: calc(var(--s-4) + 2px);
 }
 
 [data-nc-screen='touch'] .nc-select,
 [data-nc-screen='tv'] .nc-select {
   min-height: 2.625rem;
-  padding: 0 2.25rem 0 var(--s-4);
 }
 
-/* the browser's own select fills the box, under the arrow too, so a press
-   anywhere on the box opens the list. */
 [data-nc-screen='touch'] .nc-select .nc-select__control,
 [data-nc-screen='tv'] .nc-select .nc-select__control {
-  box-sizing: border-box;
-  align-self: stretch;
-  margin: 0 -2.25rem 0 calc(-1 * var(--s-4));
   padding: 0 2.25rem 0 var(--s-4);
   font-size: 0.875rem;
 }

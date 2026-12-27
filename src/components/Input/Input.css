@@ -27,7 +27,11 @@
   opacity: 0.5;
 }
 
+/* the browser's own field fills the box, so a press anywhere in it lands: over
+   the whole height, and up to the box's edge on a side that has no affix. */
 .nc-input__control {
+  box-sizing: border-box;
+  align-self: stretch;
   -webkit-appearance: none;
   appearance: none;
   flex: 1;
@@ -57,10 +61,73 @@
   flex: none;
 }
 
-/* sizes set padding + height on the wrapper and control */
+/* the control takes back the box's side padding (--nc-input-pad, set by the
+   size) and carries it itself, on top of the room the browser leaves in a
+   field of its own at each side (--nc-input-left, --nc-input-right). that
+   room is the engine's: 2px, save for what is set apart below. */
+.nc-input__control {
+  --nc-input-left: 2px;
+  --nc-input-right: 2px;
+}
+/* a date and a time have 1px, at the start only. */
+.nc-input__control[type='date'],
+.nc-input__control[type='time'],
+.nc-input__control[type='datetime-local'],
+.nc-input__control[type='month'],
+.nc-input__control[type='week'] {
+  --nc-input-left: 1px;
+  --nc-input-right: 0px;
+}
+[dir='rtl'] .nc-input__control[type='date'],
+[dir='rtl'] .nc-input__control[type='time'],
+[dir='rtl'] .nc-input__control[type='datetime-local'],
+[dir='rtl'] .nc-input__control[type='month'],
+[dir='rtl'] .nc-input__control[type='week'] {
+  --nc-input-left: 0px;
+  --nc-input-right: 1px;
+}
+/* firefox: 2px in a date and a time too. */
+@supports (-moz-appearance: none) {
+  .nc-input .nc-input__control[type] {
+    --nc-input-left: 2px;
+    --nc-input-right: 2px;
+  }
+}
+/* safari: 1px, in every type. */
+@supports (font: -apple-system-body) {
+  .nc-input .nc-input__control.nc-input__control {
+    --nc-input-left: 1px;
+    --nc-input-right: 1px;
+  }
+}
+.nc-input__control:first-child {
+  margin-left: calc(-1 * var(--nc-input-pad));
+  padding-left: calc(var(--nc-input-pad) + var(--nc-input-edge, var(--nc-input-left)));
+}
+.nc-input__control:last-child {
+  margin-right: calc(-1 * var(--nc-input-pad));
+  padding-right: calc(var(--nc-input-pad) + var(--nc-input-edge, var(--nc-input-right)));
+}
+/* right to left, the first of a field's parts is at its right. a control with
+   no affix is both first and last, and is the same either way. */
+[dir='rtl'] .nc-input__control:first-child:not(:last-child) {
+  margin-left: 0;
+  margin-right: calc(-1 * var(--nc-input-pad));
+  padding-left: var(--nc-input-edge, var(--nc-input-left));
+  padding-right: calc(var(--nc-input-pad) + var(--nc-input-right));
+}
+[dir='rtl'] .nc-input__control:last-child:not(:first-child) {
+  margin-left: calc(-1 * var(--nc-input-pad));
+  margin-right: 0;
+  padding-left: calc(var(--nc-input-pad) + var(--nc-input-left));
+  padding-right: var(--nc-input-edge, var(--nc-input-right));
+}
+
+/* sizes set padding + height on the wrapper */
 .nc-input--sm {
+  --nc-input-pad: var(--s-2);
   min-height: 1.75rem;
-  padding: 0 var(--s-2);
+  padding: 0 var(--nc-input-pad);
 }
 .nc-input--sm .nc-input__affix--prefix {
   margin-right: var(--s-2);
@@ -70,8 +137,9 @@
 }
 
 .nc-input--md {
+  --nc-input-pad: var(--s-3);
   min-height: 2.125rem;
-  padding: 0 var(--s-3);
+  padding: 0 var(--nc-input-pad);
 }
 .nc-input--md .nc-input__affix--prefix {
   margin-right: var(--s-2);
@@ -81,8 +149,9 @@
 }
 
 .nc-input--lg {
+  --nc-input-pad: var(--s-4);
   min-height: 2.625rem;
-  padding: 0 var(--s-4);
+  padding: 0 var(--nc-input-pad);
   font-size: 0.875rem;
 }
 .nc-input--lg .nc-input__control {

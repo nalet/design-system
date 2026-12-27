@@ -44,5 +44,8 @@ jobs:
       - name: check the package (one component's bundle, the parts)
         run: node tools/check-package.mjs
 
+      - name: measure in a browser (a press anywhere in a field lands)
+        run: node tools/check-press.mjs
+
       - name: build storybook
         run: npm run build-storybook

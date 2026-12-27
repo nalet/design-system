@@ -60,6 +60,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
             pressOnTv(e);
           }}
         />
+        <span className="nc-switch__fill" aria-hidden="true" />
         <span className="nc-switch__thumb" aria-hidden="true" />
       </span>
       {first ? null : text}

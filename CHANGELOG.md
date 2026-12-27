@@ -14,6 +14,14 @@ attached to its GitHub release.
   width of the container; a press anywhere on the line flips the switch. It is
   for a list of settings. The default, `end`, is drawn as before.
 
+### fixed
+
+- **Switch: on is blue on an older TV browser.** Without `:has()` a switch that
+  was on kept its plain track, with a dark thumb on it. The blue ground, its edge
+  and the error edge follow the input now, and the room beside the track no
+  longer needs a flex `gap`. A `gap` an app sets on `.nc-switch` now comes on
+  top of that room.
+
 ## 0.11.8 — 2026-12-22
 
 ### fixed

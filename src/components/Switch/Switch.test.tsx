@@ -64,14 +64,31 @@ describe('Switch', () => {
       .map((m) => ({ selector: m[1].trim(), body: m[2].replace(/\s+/g, ' ').trim() }))
       .filter((r) => r.selector.includes('--label-start'));
     const of = (selector: string) => rules.find((r) => r.selector === selector)?.body;
-    expect(of('.nc-switch--label-start')).toBe('display: flex; box-sizing: border-box; width: 100%; gap: 0;');
+    expect(of('.nc-switch--label-start')).toBe('display: flex; box-sizing: border-box; width: 100%;');
     expect(of('.nc-switch--label-start .nc-switch__label')).toContain('flex: 1 1 auto; min-width: 0;');
-    expect(of('.nc-switch--label-start::after')).toBe("content: ''; flex: none; order: 1; width: var(--s-2);");
-    expect(of('.nc-switch--label-start .nc-switch__track')).toBe('order: 2;');
     for (const r of rules) {
       expect(r.selector).not.toMatch(/:has|:is|:where|\[dir/);
       expect(r.body).not.toMatch(/inset|-inline|-block|left|right/);
     }
+  });
+
+  // an older tv's browser knows none of these.
+  it('asks nothing of a browser that a 2018 tv does not know', () => {
+    const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(text).not.toMatch(/:has\(/);
+    expect(text).not.toMatch(/inset\s*:/);
+    expect(text).not.toMatch(/(^|[\s;{])(row-|column-)?gap\s*:/);
+  });
+
+  it('draws on from the input forwards: a fill over the track, before the thumb', () => {
+    const { container } = render(<Switch label="Email alerts" defaultChecked />);
+    expect([...container.querySelector('.nc-switch__track')!.children].map((el) => el.classList[0])).toEqual([
+      'nc-switch__input',
+      'nc-switch__fill',
+      'nc-switch__thumb',
+    ]);
+    expect(css).toMatch(/\.nc-switch__input:checked ~ \.nc-switch__fill \{\s*opacity: 1;/);
+    expect(css).toMatch(/\.nc-switch--invalid \.nc-switch__fill \{\s*border-color: var\(--state-error\);/);
   });
 
   it('has no axe violations with the label first', async () => {

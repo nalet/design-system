@@ -116,9 +116,9 @@ describe('checkbox in forced colours', () => {
 describe('switch in forced colours', () => {
   const block = forcedBlock(switchCss);
   const track = '.nc-switch__track';
-  const onTrack = '.nc-switch__track:has(.nc-switch__input:checked)';
+  const onTrack = '.nc-switch__fill';
   const thumb = '.nc-switch__thumb';
-  const onThumb = '.nc-switch__input:checked + .nc-switch__thumb';
+  const onThumb = '.nc-switch__input:checked ~ .nc-switch__thumb';
 
   it('has a block of its own', () => {
     expect(block.length).toBeGreaterThan(0);
@@ -150,8 +150,8 @@ describe('switch in forced colours', () => {
   });
 
   it('keeps the focus ring visible against both grounds', () => {
-    expect(valueOf(block, '.nc-switch__input:focus-visible + .nc-switch__thumb', 'outline-color')).toBe('CanvasText');
-    expect(valueOf(block, '.nc-switch__input:checked:focus-visible + .nc-switch__thumb', 'outline-color')).toBe('HighlightText');
+    expect(valueOf(block, '.nc-switch__input:focus-visible ~ .nc-switch__thumb', 'outline-color')).toBe('CanvasText');
+    expect(valueOf(block, '.nc-switch__input:checked:focus-visible ~ .nc-switch__thumb', 'outline-color')).toBe('HighlightText');
   });
 
   it('sets no colour by forced-color-adjust: system colours are kept as written', () => {

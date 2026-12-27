@@ -113,8 +113,8 @@
   width: 1.125rem;
   height: 1.125rem;
 }
-[data-nc-screen='touch'] .nc-switch .nc-switch__input:checked + .nc-switch__thumb,
-[data-nc-screen='tv'] .nc-switch .nc-switch__input:checked + .nc-switch__thumb {
+[data-nc-screen='touch'] .nc-switch .nc-switch__input:checked ~ .nc-switch__thumb,
+[data-nc-screen='tv'] .nc-switch .nc-switch__input:checked ~ .nc-switch__thumb {
   transform: translateX(1.125rem);
 }
 [data-nc-screen='touch'] .nc-switch .nc-switch__label,
@@ -480,7 +480,7 @@
   color: var(--fg);
 }
 [data-nc-screen='tv'] .nc-checkbox .nc-checkbox__input:focus + .nc-checkbox__mark,
-[data-nc-screen='tv'] .nc-switch .nc-switch__input:focus + .nc-switch__thumb {
+[data-nc-screen='tv'] .nc-switch .nc-switch__input:focus ~ .nc-switch__thumb {
   outline: none;
 }
 

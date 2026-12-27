@@ -60,7 +60,9 @@ describe('the large switch', () => {
   it('is drawn as the specs give it: a track of 42 × 24, an 18 thumb that slides 18, a 14 label', () => {
     expect(rule('.nc-switch--lg .nc-switch__track')).toBe('width: 2.625rem; height: 1.5rem; padding: 2px;');
     expect(rule('.nc-switch--lg .nc-switch__thumb')).toBe('width: 1.125rem; height: 1.125rem;');
-    expect(rule('.nc-switch--lg .nc-switch__input:checked + .nc-switch__thumb')).toBe('transform: translateX(1.125rem);');
+    expect(rule('.nc-switch--lg .nc-switch__input:checked ~ .nc-switch__thumb')).toBe(
+      'transform: translateX(calc(var(--nc-switch-way, 1) * 1.125rem));',
+    );
     expect(rule('.nc-switch--lg .nc-switch__label')).toBe('font-size: 0.875rem;');
   });
 
@@ -73,7 +75,9 @@ describe('the large switch', () => {
     for (const screen of ['touch', 'tv']) {
       expect(on(screen, '.nc-switch__track')).toBe('width: 2.625rem; height: 1.5rem;');
       expect(on(screen, '.nc-switch__thumb')).toBe('width: 1.125rem; height: 1.125rem;');
-      expect(on(screen, '.nc-switch__input:checked + .nc-switch__thumb')).toBe('transform: translateX(1.125rem);');
+      expect(on(screen, '.nc-switch__input:checked ~ .nc-switch__thumb')).toBe(
+        'transform: translateX(calc(var(--nc-switch-way, 1) * 1.125rem));',
+      );
       expect(on(screen, '.nc-switch__label')).toBe('font-size: 0.875rem;');
     }
   });

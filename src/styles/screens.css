@@ -115,7 +115,7 @@
 }
 [data-nc-screen='touch'] .nc-switch .nc-switch__input:checked ~ .nc-switch__thumb,
 [data-nc-screen='tv'] .nc-switch .nc-switch__input:checked ~ .nc-switch__thumb {
-  transform: translateX(1.125rem);
+  transform: translateX(calc(var(--nc-switch-way, 1) * 1.125rem));
 }
 [data-nc-screen='touch'] .nc-switch .nc-switch__label,
 [data-nc-screen='tv'] .nc-switch .nc-switch__label {

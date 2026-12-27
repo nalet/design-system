@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Switch } from './Switch';
 import { expectNoAxeViolations } from '../../test/axe';
 import css from './Switch.css?raw';
+import screens from '../../styles/screens.css?raw';
 
 describe('Switch', () => {
   it('draws the label after the track unless it is told the start', () => {
@@ -89,6 +90,16 @@ describe('Switch', () => {
     ]);
     expect(css).toMatch(/\.nc-switch__input:checked ~ \.nc-switch__fill \{\s*opacity: 1;/);
     expect(css).toMatch(/\.nc-switch--invalid \.nc-switch__fill \{\s*border-color: var\(--state-error\);/);
+  });
+
+  it('slides the thumb the other way right to left, in every size and on every screen', () => {
+    expect(css).toMatch(/\[dir='ltr'\] \{\s*--nc-switch-way: 1;/);
+    expect(css).toMatch(/\[dir='rtl'\] \{\s*--nc-switch-way: -1;/);
+    for (const sheet of [css, screens]) {
+      const slides = [...sheet.matchAll(/([^{}]*\.nc-switch__thumb[^{}]*)\{[^{}]*transform: ([^;]+);/g)].map((m) => m[2]);
+      expect(slides.length).toBeGreaterThan(0);
+      for (const slide of slides) expect(slide).toMatch(/^translateX\(calc\(var\(--nc-switch-way, 1\) \* [\d.]+rem\)\)$/);
+    }
   });
 
   it('has no axe violations with the label first', async () => {

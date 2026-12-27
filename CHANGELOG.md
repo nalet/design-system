@@ -21,6 +21,8 @@ attached to its GitHub release.
   and the error edge follow the input now, and the room beside the track no
   longer needs a flex `gap`. A `gap` an app sets on `.nc-switch` now comes on
   top of that room.
+- **Switch: the thumb stays in its track right to left.** A switch that was on
+  slid its thumb out of the track under `dir="rtl"`. It slides to the left there.
 
 ## 0.11.8 — 2026-12-22
 

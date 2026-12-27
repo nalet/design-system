@@ -128,15 +128,24 @@
   height: 1.125rem;
 }
 
+/* the way the thumb slides: to the right, and to the left where the page reads right
+   to left, as the thumb starts at the other end there. said by the nearest `dir`. */
+[dir='ltr'] {
+  --nc-switch-way: 1;
+}
+[dir='rtl'] {
+  --nc-switch-way: -1;
+}
+
 .nc-switch__input:checked ~ .nc-switch__thumb {
   background: var(--bg);
-  transform: translateX(1rem);
+  transform: translateX(calc(var(--nc-switch-way, 1) * 1rem));
 }
 .nc-switch--sm .nc-switch__input:checked ~ .nc-switch__thumb {
-  transform: translateX(0.875rem);
+  transform: translateX(calc(var(--nc-switch-way, 1) * 0.875rem));
 }
 .nc-switch--lg .nc-switch__input:checked ~ .nc-switch__thumb {
-  transform: translateX(1.125rem);
+  transform: translateX(calc(var(--nc-switch-way, 1) * 1.125rem));
 }
 
 /* an error: the track's edge in the error colour, as an input's is. On keeps its

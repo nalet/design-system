@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Switch, type SwitchProps } from '../../src';
+import { Field, Switch, type SwitchProps } from '../../src';
 
 const meta: Meta<SwitchProps> = {
   title: 'Components/inputs/switch',
@@ -18,6 +18,11 @@ const meta: Meta<SwitchProps> = {
       description: 'The track: sm 30 × 16px, md 36 × 20px, lg 42 × 24px. A screen made for touch and a tv draw lg whatever this says.',
     },
     label: { control: 'text' },
+    labelPlacement: {
+      control: 'inline-radio',
+      options: ['end', 'start'],
+      description: 'end: the label after the track. start: the label first and the track at the end of the line.',
+    },
     defaultChecked: { control: 'boolean' },
     disabled: { control: 'boolean' },
     onChange: { control: false, description: 'The native change handler. Read event.target.checked.' },
@@ -97,6 +102,25 @@ export const OnATv: Story = {
       <Switch label="Automatic updates" defaultChecked />
       <Switch label="Email alerts" defaultChecked />
       <Switch label="Weekly summary" />
+    </div>
+  ),
+};
+
+// a list of settings: the label first, the tracks under each other at the end.
+export const SettingsList: Story = {
+  name: 'settings list',
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s-3)', maxWidth: 360 }}>
+      <Switch labelPlacement="start" label="Automatic updates" defaultChecked />
+      <Switch labelPlacement="start" label="Email alerts" defaultChecked />
+      <Switch labelPlacement="start" label="Send a summary of the week to everyone who is in the team" />
+      <Switch labelPlacement="start" label="Debug logging" disabled />
+      <Field hint="Visitors see a maintenance notice">
+        <Switch labelPlacement="start" label="Maintenance mode" />
+      </Field>
+      <Field error="The server refused the change">
+        <Switch labelPlacement="start" label="Audit log" />
+      </Field>
     </div>
   ),
 };

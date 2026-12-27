@@ -23,6 +23,10 @@ This switch is controlled with `checked` and `onChange`, and a `role="status"` l
 
 <Canvas of={SwitchStories.Controlled} />
 
+With `labelPlacement="start"` the label comes first and the track is at the end of the line, as wide as the container. It is for a list of settings; `end`, the default, is for a single switch in a form.
+
+<Canvas of={SwitchStories.SettingsList} />
+
 In a settings panel, each setting gets its own switch, with its own `label`.
 
 <Canvas of={SwitchStories.SettingsPanel} />
@@ -47,6 +51,7 @@ Inside `data-nc-screen="tv"` it is `lg` too, and a switch with a `label` is a ro
 - `enter` doesn't toggle it, just as it doesn't toggle any native checkbox. Inside `data-nc-screen="tv"` it does: the switch clicks itself on `enter`, the remote's OK. An `onKeyDown` of your own runs first; call `preventDefault()` in it and the switch leaves the key alone.
 - With a `label`, the outer `<label>` also has the class `nc-switch--labelled`. The touch and tv rules size the row by it; without a `label` they size the area around the track instead.
 - The touch and tv rules are CSS only (`src/styles/screens.css`, part of `styles.css`). On a tv the ring is drawn on the row, or around the whole track, and shows on `:focus`, not only on `:focus-visible`.
+- With `labelPlacement="start"` and a `label`, the outer `<label>` also has the class `nc-switch--label-start`: a line of 100% of its container, so a press anywhere on it flips the switch. The side follows the page's direction. Without a `label` the prop changes nothing.
 - `className` lands on the outer `<label>`. Every other attribute (`checked`, `defaultChecked`, `onChange`, `name`, `aria-*`) and the ref land on the native `<input type="checkbox" role="switch">`.
 - `invalid` sets `aria-invalid` on the native input (an `aria-invalid` you pass wins) and draws the track's edge in `--state-error`, off and on. A [field](?path=/docs/components-inputs-field--docs) with an `error` sets it.
 

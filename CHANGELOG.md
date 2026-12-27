@@ -5,6 +5,15 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### added
+
+- **Switch: the label first.** `labelPlacement="start"` draws the label, then the
+  track at the right end of the line (the left end right to left), over the full
+  width of the container; a press anywhere on the line flips the switch. It is
+  for a list of settings. The default, `end`, is drawn as before.
+
 ## 0.11.8 — 2026-12-22
 
 ### fixed

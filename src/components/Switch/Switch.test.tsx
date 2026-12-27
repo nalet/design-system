@@ -3,8 +3,89 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Switch } from './Switch';
 import { expectNoAxeViolations } from '../../test/axe';
+import css from './Switch.css?raw';
 
 describe('Switch', () => {
+  it('draws the label after the track unless it is told the start', () => {
+    const { container, rerender } = render(<Switch label="Email alerts" />);
+    const order = () => [...container.querySelector('.nc-switch')!.children].map((el) => el.className);
+    for (const placement of [undefined, 'end'] as const) {
+      rerender(<Switch label="Email alerts" labelPlacement={placement} />);
+      expect(order()).toEqual(['nc-switch__track', 'nc-switch__label']);
+      expect(container.querySelector('.nc-switch')).not.toHaveClass('nc-switch--label-start');
+    }
+    rerender(<Switch label="Email alerts" labelPlacement="start" />);
+    expect(order()).toEqual(['nc-switch__label', 'nc-switch__track']);
+    expect(container.querySelector('.nc-switch')).toHaveClass('nc-switch--label-start', 'nc-switch--labelled');
+    rerender(<Switch aria-label="Email alerts" labelPlacement="start" />);
+    expect(container.querySelector('.nc-switch')).not.toHaveClass('nc-switch--label-start');
+  });
+
+  it('is one input in one label with either placement, flipped by the label and the room beside it', async () => {
+    const user = userEvent.setup();
+    for (const placement of ['end', 'start'] as const) {
+      const onChange = vi.fn();
+      const { container, unmount } = render(
+        <Switch label="Email alerts" labelPlacement={placement} onChange={onChange} />,
+      );
+      const input = screen.getByRole('switch', { name: 'Email alerts' });
+      expect(container.querySelectorAll('input')).toHaveLength(1);
+      expect(container.querySelectorAll('label')).toHaveLength(1);
+      await user.click(screen.getByText('Email alerts'));
+      expect(input).toBeChecked();
+      // the empty room of the line belongs to the label element itself.
+      await user.click(container.querySelector('label')!);
+      expect(input).not.toBeChecked();
+      expect(onChange).toHaveBeenCalledTimes(2);
+      unmount();
+    }
+  });
+
+  it('takes no press with the label first while it is disabled, busy or not', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    for (const busy of [false, true]) {
+      const { container, unmount } = render(
+        <Switch label="Email alerts" labelPlacement="start" disabled aria-busy={busy || undefined} onChange={onChange} />,
+      );
+      const input = screen.getByRole('switch', { name: 'Email alerts' });
+      await user.click(screen.getByText('Email alerts'));
+      await user.click(container.querySelector('label')!);
+      await user.click(input);
+      expect(input).not.toBeChecked();
+      unmount();
+    }
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  // jsdom lays nothing out, so the line's look is held as text. a real browser measured it.
+  it('lays the label-first line out with what an older tv browser reads', () => {
+    const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map((m) => ({ selector: m[1].trim(), body: m[2].replace(/\s+/g, ' ').trim() }))
+      .filter((r) => r.selector.includes('--label-start'));
+    const of = (selector: string) => rules.find((r) => r.selector === selector)?.body;
+    expect(of('.nc-switch--label-start')).toBe('display: flex; box-sizing: border-box; width: 100%; gap: 0;');
+    expect(of('.nc-switch--label-start .nc-switch__label')).toContain('flex: 1 1 auto; min-width: 0;');
+    expect(of('.nc-switch--label-start::after')).toBe("content: ''; flex: none; order: 1; width: var(--s-2);");
+    expect(of('.nc-switch--label-start .nc-switch__track')).toBe('order: 2;');
+    for (const r of rules) {
+      expect(r.selector).not.toMatch(/:has|:is|:where|\[dir/);
+      expect(r.body).not.toMatch(/inset|-inline|-block|left|right/);
+    }
+  });
+
+  it('has no axe violations with the label first', async () => {
+    const { container } = render(
+      <>
+        <Switch label="Email alerts" labelPlacement="start" />
+        <Switch label="Automatic updates" labelPlacement="start" defaultChecked />
+        <Switch label="Weekly summary" labelPlacement="start" invalid />
+        <Switch label="Debug logging" labelPlacement="start" disabled />
+      </>,
+    );
+    await expectNoAxeViolations(container);
+  });
+
   it('is a switch that the label and space flip', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

@@ -6,6 +6,12 @@ import './Switch.css';
 export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
   /** Label rendered beside the switch. */
   label?: React.ReactNode;
+  /**
+   * Where the label stands. `end`: after the track, the switch as wide as the two. `start`: before it,
+   * the switch as wide as its container with the track at the end of the line, for a list of settings.
+   * Without a `label` it changes nothing. Default end.
+   */
+  labelPlacement?: 'start' | 'end';
   /** `sm` for dense rows, `md` the usual one, `lg` the size a touch screen and a TV draw. Default md. */
   size?: 'sm' | 'md' | 'lg';
   /** Paint the track's edge in --state-error and set aria-invalid. A field's `error` sets it. */
@@ -19,9 +25,11 @@ export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
  * tv Enter (the remote's OK) flips it as Space does.
  */
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function Switch(
-  { label, size = 'md', invalid, disabled, className, id, onKeyDown, ...rest },
+  { label, labelPlacement = 'end', size = 'md', invalid, disabled, className, id, onKeyDown, ...rest },
   ref,
 ) {
+  const first = label != null && labelPlacement === 'start';
+  const text = label != null ? <span className="nc-switch__label">{label}</span> : null;
   return (
     <label
       className={cx(
@@ -29,11 +37,13 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         `nc-switch--${size}`,
         // with a label the whole row is the target; a screen made for touch or a tv sizes the row by it.
         label != null && 'nc-switch--labelled',
+        first && 'nc-switch--label-start',
         invalid && 'nc-switch--invalid',
         disabled && 'nc-switch--disabled',
         className,
       )}
     >
+      {first ? text : null}
       <span className="nc-switch__track">
         <input
           ref={ref}
@@ -52,7 +62,7 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function S
         />
         <span className="nc-switch__thumb" aria-hidden="true" />
       </span>
-      {label != null ? <span className="nc-switch__label">{label}</span> : null}
+      {first ? null : text}
     </label>
   );
 });

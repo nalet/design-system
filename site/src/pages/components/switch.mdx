@@ -8,7 +8,7 @@ import { Button, Kbd, Switch } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import Term from '@site/components/Term.astro';
 import { DoDont, Do, Dont, Example } from '@site/blocks';
-import { Playground, Sizes, States, Controlled, SettingsPanel, OnATouchScreen, OnATv } from '@site/examples/switch';
+import { Playground, Sizes, States, Controlled, SettingsPanel, SettingsList, OnATouchScreen, OnATv } from '@site/examples/switch';
 
 # switch
 
@@ -67,6 +67,12 @@ In a settings panel, put the switches one under the other, one per setting, each
 
 <Example label="a settings panel">
   <SettingsPanel />
+</Example>
+
+In a list of settings, put the label first: the names stand under each other at one side and the switches at the other, and the whole line answers. A single switch in a form keeps the switch first.
+
+<Example label="a list of settings: each label first, each switch at the end of its line">
+  <SettingsList />
 </Example>
 
 ### on a touch screen and on a tv
@@ -170,6 +176,7 @@ Today:
 | Disabled | `disabled` | The whole switch, track and label, at 50% opacity, with a not-allowed cursor; it can't be focused, changed or submitted |
 
 - **Hit area:** a `<label>` around the track and the label text, 8px (`--s-2`) apart.
+- **Label first:** `labelPlacement="start"`. The `<label>` is as wide as its container, the label text takes the free room and wraps, and the track keeps its size at the end of the line, at least 8px from the text.
 - **Track:** square (`border-radius: 0`), with 2px inner padding. Its fill and border change in 120ms `ease`.
 - **Thumb:** square. It slides in 140ms (0.14s) `ease`, and its colour changes in 120ms. Under `prefers-reduced-motion: reduce` it moves without sliding.
 - **Label:** `label`, Inter 13px (14px in large), line-height 1.4, in `--fg-2`.

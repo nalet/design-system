@@ -11,6 +11,32 @@
   cursor: not-allowed;
 }
 
+/* the label first: the switch is a line as wide as its container, and so all of it
+   is pressed. the label takes the free room and wraps; the track is at the end,
+   which the direction of the page picks. the room between the two is an item of its
+   own, not `gap` (an older tv's browser has none in a flex row) and not a margin
+   (it would have to name a side). */
+.nc-switch--label-start {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 0;
+}
+.nc-switch--label-start .nc-switch__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-wrap: break-word;
+}
+.nc-switch--label-start::after {
+  content: '';
+  flex: none;
+  order: 1;
+  width: var(--s-2);
+}
+.nc-switch--label-start .nc-switch__track {
+  order: 2;
+}
+
 .nc-switch__track {
   position: relative;
   display: inline-flex;

@@ -7,7 +7,7 @@ import { Status } from '../../components/Status/Status';
 import { cx } from '../../lib/cx';
 import { fill } from '../../lib/language';
 import type { State } from '../../lib/StateGlyph';
-import { connectionPath, leadsBack, tipPath } from './model';
+import { backLane, CARD_HEIGHT, connectionPath, FRAME_HEAD, leadsBack, tipPath } from './model';
 import type { CanvasCard, CanvasConnection, CanvasExit, CanvasFrame, CanvasItem, CanvasMark, CanvasSize } from './types';
 import type { CanvasWords } from './words';
 
@@ -23,7 +23,10 @@ const useCanvas = () => React.useContext(CanvasContext) as CanvasContextValue;
 
 export type CardNodeType = Node<{ card: CanvasCard; leads: string }, 'nc-card'>;
 export type FrameNodeType = Node<{ frame: CanvasFrame; leads: string; size: CanvasSize }, 'nc-frame'>;
-export type ConnectionEdgeType = Edge<{ connection: CanvasConnection; level: { x: number; y: number }; over: boolean }, 'nc-connection'>;
+export type ConnectionEdgeType = Edge<
+  { connection: CanvasConnection; level: { x: number; y: number }; framed: boolean; over: boolean },
+  'nc-connection'
+>;
 
 const MARK_STATE: Record<Exclude<CanvasMark, 'unreached'>, State> = {
   done: 'success',
@@ -56,7 +59,7 @@ function Entry() {
     <Handle
       type="target"
       position={Position.Left}
-      className="nc-canvas__port nc-canvas__port--in"
+      className="nc-canvas__still nc-canvas__port nc-canvas__port--in"
       isConnectable={connectable}
       isConnectableStart={false}
     >
@@ -72,7 +75,8 @@ function Exit({ exit, head = false }: { exit: CanvasExit; head?: boolean }) {
       type="source"
       id={exit.id}
       position={Position.Right}
-      className={cx('nc-canvas__port', head ? 'nc-canvas__port--head' : 'nc-canvas__port--line', exit.tone === 'failed' && 'nc-canvas__port--failed')}
+      // a drag from a port draws a connection; it doesn't move the card.
+      className={cx('nc-canvas__still nc-canvas__port', head ?'nc-canvas__port--head' : 'nc-canvas__port--line', exit.tone === 'failed' && 'nc-canvas__port--failed')}
       isConnectable={connectable}
       isConnectableEnd={false}
       data-exit={exitName(exit, words)}
@@ -173,11 +177,15 @@ export const ConnectionEdge = React.memo(function ConnectionEdge(props: EdgeProp
   const from = useInternalNode(source);
   const to = useInternalNode(target);
   if (!data) return null;
-  const { connection, level, over } = data;
+  const { connection, level, framed, over } = data;
   let lane = connection.lane === undefined ? undefined : connection.lane + level.y;
-  // a way back goes around, above both of its ends.
+  // a way back goes around its ends.
   if (lane === undefined && leadsBack(sourceX, targetX)) {
-    lane = Math.min(from?.internals.positionAbsolute.y ?? sourceY, to?.internals.positionAbsolute.y ?? targetY) - 24;
+    const end = (node: typeof from, y: number) => ({
+      y: node?.internals.positionAbsolute.y ?? y,
+      height: node?.measured.height ?? CARD_HEIGHT,
+    });
+    lane = backLane(end(from, sourceY), end(to, targetY), framed ? level.y + FRAME_HEAD + 6 : undefined);
   }
   const line = connectionPath(sourceX, sourceY, targetX, targetY, lane);
   return (

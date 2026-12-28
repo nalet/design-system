@@ -325,5 +325,16 @@ export function connectionPath(x1: number, y1: number, x2: number, y2: number, l
 /** A connection leads back when its end is not clearly ahead of its start. */
 export const leadsBack = (x1: number, x2: number) => x2 < x1 + CORNER * 2;
 
+/**
+ * The height a way back runs through: the gap between its two ends where one is
+ * clearly below the other, else above both. `floor` is as high as it may go,
+ * which inside a frame is just under the frame's head.
+ */
+export function backLane(from: { y: number; height: number }, to: { y: number; height: number }, floor = -Infinity): number {
+  if (from.y + from.height + CORNER <= to.y) return (from.y + from.height + to.y) / 2;
+  if (to.y + to.height + CORNER <= from.y) return (to.y + to.height + from.y) / 2;
+  return Math.max(floor, Math.min(from.y, to.y) - 24);
+}
+
 /** The arrow at a connection's end. */
 export const tipPath = (x: number, y: number) => `M${x - 7} ${y - 4}L${x} ${y}L${x - 7} ${y + 4}`;

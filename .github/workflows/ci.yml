@@ -47,5 +47,11 @@ jobs:
       - name: measure in a browser (a press anywhere in a field lands)
         run: node tools/check-press.mjs
 
+      - name: install react 18, the oldest the package takes
+        run: npm ci --prefix tools/react18
+
+      - name: try the canvas in a browser (drag, connect, drop, keys, a finger; react 19 and 18)
+        run: node tools/check-canvas.mjs
+
       - name: build storybook
         run: npm run build-storybook

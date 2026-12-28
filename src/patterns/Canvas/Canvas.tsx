@@ -250,7 +250,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       const parent = frameOf(source, items);
       const level = parent === undefined ? { x: 0, y: 0 } : absolutePosition(parent, items);
       const isOver = over === connection.id;
-      const key = [connection, level.x, level.y, isOver];
+      const key = [connection, parent, level.x, level.y, isOver];
       let kept = edgeCache.current.get(connection.id);
       if (!kept || !sameKey(kept.key, key)) {
         kept = {
@@ -262,7 +262,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
             sourceHandle: connection.exit,
             target: connection.to,
             selected: !!connection.selected,
-            data: { connection, level, over: isOver },
+            data: { connection, level, framed: parent !== undefined, over: isOver },
             // the cards say where they lead; the line says nothing of its own.
             domAttributes: { 'aria-hidden': true },
           },
@@ -609,7 +609,6 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
           multiSelectionKeyCode={MULTI_SELECT}
           elevateNodesOnSelect={false}
           zoomOnDoubleClick={false}
-          nodeDragThreshold={4}
           connectionRadius={24}
           noDragClassName="nc-canvas__still"
           minZoom={MIN_ZOOM}

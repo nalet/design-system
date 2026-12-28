@@ -1,0 +1,9 @@
+{
+  "name": "react18",
+  "private": true,
+  "description": "the oldest React the package takes, for the browser checks that run against it",
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

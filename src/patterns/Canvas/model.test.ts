@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyCanvasChanges,
+  backLane,
   connectionPath,
   frameSizes,
   keptInFrame,
@@ -150,6 +151,14 @@ describe('frames', () => {
 });
 
 describe('the lines', () => {
+  it('lead back through the gap between their ends, or above them and never over a frame’s head', () => {
+    const card = (y: number) => ({ y, height: 60 });
+    expect(backLane(card(0), card(100))).toBe(80);
+    expect(backLane(card(100), card(0))).toBe(80);
+    expect(backLane(card(0), card(20))).toBe(-24);
+    expect(backLane(card(48), card(60), 40)).toBe(40);
+  });
+
   it('curve forward and go around backwards', () => {
     expect(connectionPath(0, 0, 100, 40)).toBe('M0 0C50 0 50 40 100 40');
     expect(leadsBack(0, 100)).toBe(false);

@@ -55,6 +55,27 @@ check(`the entry hands out all ${wanted.length} named exports`, missing.length =
 // the one stylesheet is where it was.
 check('the one stylesheet is there', existsSync(`${dist}/assets/index.css`));
 
+// the canvas is an entry of its own: nothing of it or of its graph library is
+// reached from the main one, so an app without a canvas carries none of it.
+function reached(file, seen = new Set(), bare = new Set()) {
+  if (seen.has(file)) return { seen, bare };
+  seen.add(file);
+  for (const [, spec] of readFileSync(file, 'utf8').matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"\n;]*?(?:from\s*)?["']([^"']+)["']/g)) {
+    if (spec.startsWith('.')) reached(resolve(dirname(file), spec), seen, bare);
+    else bare.add(spec);
+  }
+  return { seen, bare };
+}
+const main = reached(entry);
+const carried = [...main.seen, ...main.bare].filter((m) => /patterns\/Canvas|@xyflow/.test(m));
+check('the main entry reaches nothing of the canvas', carried.length === 0, carried.join(' '));
+const sheet = existsSync(`${dist}/assets/index.css`) ? readFileSync(`${dist}/assets/index.css`, 'utf8') : '';
+check('nor does the one stylesheet', !sheet.includes('nc-canvas') && !sheet.includes('react-flow'));
+
+const canvas = await app(`export * from '${dist}/patterns/Canvas/index.js'; import '${dist}/canvas.css';`);
+check('the canvas entry has the canvas and its graph library', canvas.js.includes('nc-canvas') && canvas.js.includes('react-flow'));
+check('and its stylesheet brings the library’s', canvas.css.includes('.nc-canvas') && canvas.css.includes('.react-flow'));
+
 // a part brings the styles of its component and of what that is made of.
 const parts = existsSync(`${dist}/parts`) ? readdirSync(`${dist}/parts`) : [];
 check('there are parts', parts.length > 0, `${parts.length}`);

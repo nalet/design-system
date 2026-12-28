@@ -21,6 +21,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./canvas": {
+      "types": "./dist/patterns/Canvas/index.d.ts",
+      "import": "./dist/patterns/Canvas/index.js"
+    },
+    "./canvas.css": "./dist/canvas.css",
     "./tokens.css": "./dist/tokens.css",
     "./styles.css": "./dist/assets/index.css",
     "./parts/*.css": "./dist/parts/*.css",
@@ -88,5 +93,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@xyflow/react": "^13.1.0"
   }
 }

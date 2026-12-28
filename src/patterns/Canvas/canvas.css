@@ -1,0 +1,537 @@
+/* the graph library's own structural rules (@xyflow/react, MIT). they sit in a
+   cascade layer, so every rule below wins over them. */
+@import '@xyflow/react/dist/base.css';
+
+/*
+ * the canvas. what is inside the drawing is measured in px, as the positions
+ * an app gives are; the drawing starts larger where the page's text is larger.
+ * what lies over it (the zoom, the overview) is in rem like the rest.
+ */
+.nc-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 16rem;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  container: nc-canvas / inline-size;
+  contain-intrinsic-inline-size: min(40rem, 90vw);
+}
+
+.nc-canvas:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* the library's own variables, from the tokens. */
+.nc-canvas .react-flow {
+  --xy-background-color: var(--bg);
+  --xy-connectionline-stroke: var(--cloud-blue);
+  --xy-connectionline-stroke-width: 2;
+  --xy-selection-background-color: var(--state-information-bg);
+  --xy-selection-border: 1px dashed var(--cloud-blue);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: transparent;
+  --xy-minimap-mask-stroke-color: var(--cloud-blue);
+  --xy-minimap-node-background-color: var(--border-control);
+  --xy-attribution-background-color: transparent;
+}
+
+.nc-canvas .react-flow__selection,
+.nc-canvas .react-flow__nodesselection-rect {
+  opacity: 0.45;
+}
+
+.nc-canvas .react-flow__attribution {
+  margin: 0;
+  padding: var(--s-1) var(--s-2);
+  font-family: var(--ff-mono);
+  font-size: 0.625rem;
+}
+
+.nc-canvas .react-flow__attribution a {
+  color: var(--fg-dim);
+}
+
+.nc-canvas .react-flow__node:focus-visible > div {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nc-canvas .react-flow__node:focus {
+  outline: none;
+}
+
+/* ---- a card ---------------------------------------------------------------- */
+
+.nc-canvas__card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px 6px;
+  border: 1px solid var(--border-2);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.nc-canvas__card--accent {
+  padding-left: 8px;
+  border-left: 3px solid var(--cloud-blue);
+}
+
+.nc-canvas__card.is-selected {
+  border-color: var(--cloud-blue);
+  box-shadow: 0 0 0 1px var(--cloud-blue);
+}
+
+.nc-canvas__card.is-failed {
+  border-color: var(--state-error);
+  box-shadow: 0 0 0 1px var(--state-error);
+}
+
+.nc-canvas__card.is-failed.is-selected {
+  box-shadow: 0 0 0 1px var(--state-error), 0 0 0 3px var(--cloud-blue);
+}
+
+/* greyed: the names keep a colour that is still read on this ground, and only
+   what an app put there itself is faded. */
+.nc-canvas__card.is-dimmed {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.nc-canvas__card.is-dimmed.is-selected {
+  border-color: var(--cloud-blue);
+}
+
+.nc-canvas__node .is-dimmed > .nc-canvas__content > :not(.nc-canvas-text),
+.nc-canvas__node .is-dimmed .nc-canvas-text__icon,
+.nc-canvas__node .is-dimmed .nc-canvas__portglyph {
+  opacity: 0.55;
+}
+
+.nc-canvas__node .is-dimmed .nc-canvas-text__kind,
+.nc-canvas__node .is-dimmed .nc-canvas-text__title,
+.nc-canvas__node .is-dimmed .nc-canvas-text__detail,
+.nc-canvas__node .is-dimmed .nc-canvas__exit {
+  color: var(--fg-dim);
+}
+
+/* ---- what a card says ------------------------------------------------------- */
+
+.nc-canvas-text {
+  display: block;
+  min-width: 0;
+  font-family: var(--ff-mono);
+  text-align: start;
+}
+
+.nc-canvas-text__kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.nc-canvas-text__icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.nc-canvas-text__icon > svg {
+  width: 12px;
+  height: 12px;
+}
+
+.nc-canvas-text__aside {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--fg-dim);
+}
+
+.nc-canvas-text__aside > svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* a mark takes the aside's corner. */
+.nc-canvas__card.is-done .nc-canvas-text__aside,
+.nc-canvas__card.is-failed .nc-canvas-text__aside,
+.nc-canvas__card.is-running .nc-canvas-text__aside,
+.nc-canvas__card.is-waiting .nc-canvas-text__aside {
+  visibility: hidden;
+}
+
+.nc-canvas-text__title,
+.nc-canvas-text__detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-canvas-text__title {
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.nc-canvas-text__detail {
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 15px;
+}
+
+.nc-canvas-text--inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nc-canvas-text--inline .nc-canvas-text__title {
+  flex: none;
+}
+
+/* ---- the mark --------------------------------------------------------------- */
+
+.nc-canvas__card > .nc-canvas__mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  max-width: 60%;
+}
+
+.nc-canvas__node .nc-status.nc-canvas__mark .nc-status__text {
+  font-size: 10.5px;
+}
+
+.nc-canvas__node .nc-status.nc-canvas__mark {
+  line-height: 14px;
+  height: 14px;
+}
+
+/* the kind's line gives the mark its room. */
+.nc-canvas__card.is-done .nc-canvas-text__kind,
+.nc-canvas__card.is-failed .nc-canvas-text__kind,
+.nc-canvas__card.is-running .nc-canvas-text__kind,
+.nc-canvas__card.is-waiting .nc-canvas-text__kind {
+  padding-right: 56px;
+  overflow: hidden;
+}
+
+/* ---- exits and ports --------------------------------------------------------- */
+
+.nc-canvas__exit {
+  position: relative;
+  height: 18px;
+  margin-right: 2px;
+  color: var(--fg-2);
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: right;
+}
+
+.nc-canvas__exit--failed {
+  color: var(--fg-dim);
+}
+
+.nc-canvas__exitname {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a port is a small ring, drawn as a glyph; its box is what a pointer meets. */
+.nc-canvas .react-flow__handle.nc-canvas__port {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+}
+
+.nc-canvas__portglyph {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.nc-canvas__portglyph circle {
+  fill: var(--bg);
+  stroke: var(--fg-dim);
+  stroke-width: 1.6;
+}
+
+.nc-canvas .nc-canvas__port--failed circle {
+  stroke: var(--state-error-border);
+}
+
+.nc-canvas .react-flow__handle.nc-canvas__port--in {
+  top: 22px;
+  left: -0.5px;
+}
+
+.nc-canvas .react-flow__handle.nc-canvas__port--head {
+  top: 22px;
+  right: -0.5px;
+}
+
+.nc-canvas .react-flow__handle.nc-canvas__port--line {
+  top: 9px;
+  /* past the card's padding and border, onto its edge. */
+  right: -13px;
+}
+
+.nc-canvas .react-flow__handle.connectingfrom circle,
+.nc-canvas .react-flow__handle.connectingto.valid circle,
+.nc-canvas .react-flow__handle.clickconnecting circle,
+.nc-canvas .react-flow__handle.connectionindicator:hover circle {
+  stroke: var(--cloud-blue);
+  fill: var(--state-information-bg);
+}
+
+.nc-canvas .react-flow__handle.connectingto:not(.valid) circle {
+  stroke: var(--state-error);
+}
+
+/* ---- a frame ----------------------------------------------------------------- */
+
+.nc-canvas__frame {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px dashed var(--border-control);
+  background: color-mix(in srgb, var(--cloud-blue) 3.5%, transparent);
+}
+
+.nc-canvas__frame.is-selected {
+  border-style: solid;
+  border-color: var(--cloud-blue);
+}
+
+.nc-canvas__frame.is-failed {
+  border-color: var(--state-error);
+}
+
+.nc-canvas__frame.is-dimmed {
+  border-color: var(--border-2);
+  background: transparent;
+}
+
+.nc-canvas__framehead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  pointer-events: all;
+}
+
+.nc-canvas__framehead > .nc-canvas__content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nc-canvas__frametools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: auto;
+}
+
+.nc-canvas__caption {
+  position: absolute;
+  color: var(--fg-dim);
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.nc-canvas__framefoot {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+}
+
+.nc-canvas__framefoot .nc-canvas__exit {
+  pointer-events: all;
+}
+
+.nc-canvas__frame .react-flow__handle {
+  pointer-events: all;
+}
+
+.nc-canvas--readonly .nc-canvas__frame .react-flow__handle {
+  pointer-events: none;
+}
+
+/* ---- connections ------------------------------------------------------------- */
+
+.nc-canvas__line,
+.nc-canvas__tip,
+.nc-canvas__hit {
+  fill: none;
+}
+
+.nc-canvas__line,
+.nc-canvas__tip {
+  stroke: var(--border-control);
+  stroke-width: 1.6;
+}
+
+.nc-canvas__hit {
+  stroke: transparent;
+  stroke-width: 18;
+}
+
+.nc-canvas__wire--failed > .nc-canvas__line,
+.nc-canvas__wire--failed > .nc-canvas__tip {
+  stroke: var(--state-error-border);
+}
+
+.nc-canvas__wire.is-taken > .nc-canvas__line,
+.nc-canvas__wire.is-taken > .nc-canvas__tip {
+  stroke: var(--fg-2);
+  stroke-width: 2.2;
+}
+
+.nc-canvas__wire.is-taken.nc-canvas__wire--failed > .nc-canvas__line,
+.nc-canvas__wire.is-taken.nc-canvas__wire--failed > .nc-canvas__tip {
+  stroke: var(--state-error);
+}
+
+.nc-canvas__wire.is-dimmed > .nc-canvas__line,
+.nc-canvas__wire.is-dimmed > .nc-canvas__tip {
+  stroke: var(--border-2);
+}
+
+.nc-canvas__wire.is-selected > .nc-canvas__line,
+.nc-canvas__wire.is-selected > .nc-canvas__tip {
+  stroke: var(--cloud-blue);
+  stroke-width: 2.2;
+}
+
+/* ---- the zoom, the overview, an empty canvas ---------------------------------- */
+
+.nc-canvas__bar {
+  position: absolute;
+  z-index: 5;
+  bottom: var(--s-3);
+  left: var(--s-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  max-width: calc(100% - 2 * var(--s-3));
+  padding: var(--s-1);
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+}
+
+.nc-canvas__zoom {
+  min-width: 3.25rem;
+  color: var(--fg);
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.nc-canvas .nc-canvas__overview {
+  margin: var(--s-3);
+  border: 1px solid var(--border-2);
+}
+
+.nc-canvas .react-flow__minimap-node.nc-canvas__mini--frame {
+  fill: var(--border);
+}
+
+/* on a narrow canvas the overview would cover the drawing and the zoom. */
+@container nc-canvas (inline-size < 37.5rem) {
+  .nc-canvas .nc-canvas__overview {
+    display: none;
+  }
+}
+
+.nc-canvas__empty {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-4);
+  pointer-events: none;
+}
+
+.nc-canvas__empty > * {
+  pointer-events: auto;
+}
+
+/* ---- touch and tv: larger things to press, as the app says it ------------------ */
+
+[data-nc-screen='touch'] .nc-canvas .react-flow__handle.nc-canvas__port::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  bottom: -9px;
+  left: -9px;
+}
+
+[data-nc-screen='touch'] .nc-canvas__portglyph {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-canvas * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .nc-canvas__card,
+  .nc-canvas__frame {
+    border-color: CanvasText;
+  }
+
+  .nc-canvas__card.is-selected,
+  .nc-canvas__frame.is-selected {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  .nc-canvas__line,
+  .nc-canvas__tip,
+  .nc-canvas__portglyph circle {
+    stroke: CanvasText;
+  }
+
+  .nc-canvas__wire.is-selected > .nc-canvas__line,
+  .nc-canvas__wire.is-selected > .nc-canvas__tip {
+    stroke: Highlight;
+  }
+
+  .nc-canvas__wire.is-dimmed > .nc-canvas__line,
+  .nc-canvas__wire.is-dimmed > .nc-canvas__tip {
+    stroke: GrayText;
+  }
+}

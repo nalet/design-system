@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { CanvasWords } from '../patterns/Canvas/words';
 import { builtInWords, english, type Counted, type Words } from './words';
 
 /**
@@ -11,7 +12,11 @@ import { builtInWords, english, type Counted, type Words } from './words';
  */
 
 /** The words of a `<Language>`: any part of a set; the rest comes from the built-in set. */
-export type WordsOverride = { [K in keyof Words]?: Partial<Words[K]> };
+export type WordsOverride = { [K in keyof Words]?: Partial<Words[K]> } & {
+  // the canvas is an entry of its own and keeps its words there, so that an app
+  // without it doesn't carry them: this is only where a page replaces some.
+  canvas?: Partial<CanvasWords>;
+};
 
 interface LanguageValue {
   /** The language tag, as the page gave it: "en", "de", "de-CH". */

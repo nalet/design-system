@@ -46,6 +46,27 @@ function writeStyleParts(): Plugin {
   };
 }
 
+// dist/canvas.css: the styles of the canvas entry. a sheet of its own, not a
+// part of styles.css: no module imports it, so an app without a canvas gets
+// none of it.
+function writeCanvasStyles(): Plugin {
+  const src = resolve(__dirname, 'src');
+  return {
+    name: 'nalet-canvas-styles',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const entries = Object.values(bundle).flatMap((out) => (out.type === 'chunk' && out.isEntry ? [out.facadeModuleId] : []));
+      const canvas = entries.indexOf(resolve(src, 'patterns/Canvas/index.ts'));
+      if (canvas < 0) return;
+      // styles.css is written entry by entry, in this order: an entry that came
+      // before the main one would move the rules it shares to the top.
+      const main = entries.indexOf(resolve(src, 'index.ts'));
+      if (canvas < main) this.error('the main entry must be built first, or styles.css changes its order');
+      this.emitFile({ type: 'asset', fileName: 'canvas.css', source: readFileSync(resolve(src, 'patterns/Canvas/canvas.css'), 'utf8') });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -56,6 +77,7 @@ export default defineConfig({
     }),
     copyTokensCss(),
     writeStyleParts(),
+    writeCanvasStyles(),
   ],
   build: {
     target: 'es2021',
@@ -65,6 +87,7 @@ export default defineConfig({
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts'),
+        'patterns/Canvas/index': resolve(__dirname, 'src/patterns/Canvas/index.ts'),
       },
       formats: ['es'],
       // goes out as assets/index.css (assetFileNames below).
@@ -78,6 +101,8 @@ export default defineConfig({
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         'lucide-react',
+        // the canvas's graph library: a dependency, bundled by the app.
+        /^@xyflow\//,
       ],
       output: {
         // a module stays a file of its own, so an app's bundle takes the ones it

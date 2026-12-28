@@ -297,10 +297,25 @@ async function finger(script) {
   await swipe(await at(exit(tab, 'ship', 'next')), await at(node(tab, 'refund')));
   let changes = (await take(tab, 'changes')).filter((c) => c.type === 'connect');
   check('a finger draws a connection', changes.length === 1 && changes[0].to === 'refund', JSON.stringify(changes));
+  // what the page heard of the two taps, said when they don't connect.
+  await tab.evaluate(() => {
+    window.heard = [];
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchend', 'click']) {
+      document.addEventListener(type, (e) => window.heard.push(`${type} ${e.target.closest('[data-nc-card]')?.dataset.ncCard} ${e.target.getAttribute('data-exit') ?? e.target.tagName}`), true);
+    }
+  });
+  const armed = () => exit(tab, 'check', 'no').evaluate((port) => port.classList.contains('clickconnecting'));
   await exit(tab, 'check', 'no').tap();
-  await node(tab, 'refund').locator('.nc-canvas__port--in').tap();
+  await settle(tab);
+  const first = await armed();
+  if (!first) {
+    await exit(tab, 'check', 'no').tap();
+    await settle(tab);
+  }
+  const then = await armed();
+  if (then) await node(tab, 'refund').locator('.nc-canvas__port--in').tap();
   changes = (await take(tab, 'changes')).filter((c) => c.type === 'connect');
-  check('or taps an exit and then an entry', changes.length === 1 && changes[0].from === 'check' && changes[0].exit === 'no', JSON.stringify(changes));
+  check('or taps an exit and then an entry', first && changes.length === 1 && changes[0].from === 'check' && changes[0].exit === 'no', JSON.stringify({ changes, first, then, heard: await tab.evaluate(() => window.heard) }));
   const view = await viewOf(tab);
   from = await ground(tab);
   await swipe(from, { x: from.x + 80, y: from.y - 30 });

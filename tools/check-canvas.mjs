@@ -287,6 +287,11 @@ async function finger(script) {
   const swipe = async (from, to) => {
     await touch('touchStart', from);
     for (let i = 1; i <= 8; i++) await touch('touchMove', { x: from.x + ((to.x - from.x) * i) / 8, y: from.y + ((to.y - from.y) * i) / 8 });
+    // the finger rests before it lifts, as one that aims does. lifted while it
+    // moves it is a fling, and chrome on linux then takes the next tap to stop
+    // it: no click comes.
+    await tab.waitForTimeout(150);
+    await touch('touchMove', to);
     await touch('touchEnd');
     await tab.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))));
   };
@@ -297,9 +302,6 @@ async function finger(script) {
   await swipe(await at(exit(tab, 'ship', 'next')), await at(node(tab, 'refund')));
   let changes = (await take(tab, 'changes')).filter((c) => c.type === 'connect');
   check('a finger draws a connection', changes.length === 1 && changes[0].to === 'refund', JSON.stringify(changes));
-  // a browser may take a tap that follows a drag at once as the end of the drag,
-  // and send no click for it (seen with chrome on linux). a person pauses.
-  await tab.waitForTimeout(600);
   // what the page heard of the two taps, said when they don't connect.
   await tab.evaluate(() => {
     window.heard = [];

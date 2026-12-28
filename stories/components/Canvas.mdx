@@ -1,0 +1,126 @@
+import { Meta, Canvas as Example, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as CanvasStories from './Canvas.stories';
+
+<Meta of={CanvasStories} />
+
+# canvas
+
+When to use a canvas, its parts, its states, the mouse, the finger and the keys, and how to word what is on it is on the guidelines site: **[canvas guidance →](https://nalet.github.io/design-system/components/canvas/)**
+
+<Example of={CanvasStories.Playground} />
+
+## the entry and its stylesheet
+
+The canvas is an entry of its own. It brings a graph library ([`@xyflow/react`](https://github.com/xyflow/xyflow), MIT) with it, and an app that doesn't import the entry carries none of that. Import its stylesheet once, beside `styles.css`:
+
+```tsx
+import '@nalet/design-system/tokens.css';
+import '@nalet/design-system/styles.css';
+import '@nalet/design-system/canvas.css';
+
+import { Canvas, CanvasText, applyCanvasChanges, CANVAS_DRAG_TYPE } from '@nalet/design-system/canvas';
+```
+
+A canvas fills the place it is given, so that place needs a height.
+
+## the drawing is yours
+
+The canvas keeps nothing of the drawing. It draws `cards`, `frames` and `connections`, and tells `onChange` what the person did. Apply the changes, all of them or the ones you allow. `applyCanvasChanges` applies all; what doesn't change stays the same object, so only what did is drawn again.
+
+```tsx
+const [drawing, setDrawing] = useState({ cards, frames, connections });
+
+<Canvas
+  label="phone menu"
+  {...drawing}
+  onChange={(changes) => setDrawing((d) => applyCanvasChanges(d, changes))}
+/>
+```
+
+| change | when |
+| --- | --- |
+| `move` | while a card or a frame is dragged (`dragging: true`), at its end (`false`), and for each press of an arrow key |
+| `resize` | a frame has to be larger for what it holds. It is drawn larger at once; keeping the size is up to you |
+| `select` | a card or a connection is selected, or no longer |
+| `remove` | delete was pressed: the ids of the cards and frames, with what the frames hold, and of every connection that loses an end |
+| `connect` | a connection was drawn. An exit leads to one place: it replaces the one from that exit |
+
+For an undo, remember the drawing before the first `move` of a drag, not every one of them.
+
+## examples
+
+The states of a card: `selected`, `dimmed`, `accent`, and `mark` with `done`, `failed`, `running`, `waiting` or `unreached`. `markText` takes the place of the mark's word.
+
+<Example of={CanvasStories.States} />
+
+`exits` and `entry`. An exit without a `label` sits at the top; each with a label is a line of its own, in the order given. A card can have the first, the others, both or none.
+
+<Example of={CanvasStories.Exits} />
+
+A connection can have the tone `failed`, be `selected`, `taken` or `dimmed`. One that leads back goes around by itself.
+
+<Example of={CanvasStories.Connections} />
+
+A frame holds the cards and frames that name it in `frame`. Their positions count from its corner. It has a head, `tools` at the head's end, `captions` and exits of its own, and no connection crosses its border.
+
+<Example of={CanvasStories.Frames} />
+
+With marks and `taken` connections, and `readOnly`: what happened, on the same drawing.
+
+<Example of={CanvasStories.WhatHappened} />
+
+Without `onChange`, nothing can be changed or selected. With `readOnly`, cards are still selected and opened.
+
+<Example of={CanvasStories.ReadOnly} />
+
+`empty` is shown while there is no card.
+
+<Example of={CanvasStories.Empty} />
+
+The canvas's own words follow the page's language; English and German are built in.
+
+<Example of={CanvasStories.German} />
+
+Inside `data-nc-screen="touch"`, each port answers in a larger area and the buttons are larger.
+
+<Example of={CanvasStories.OnTouch} />
+
+## something from outside
+
+To drop something on the canvas, start a drag that carries `CANVAS_DRAG_TYPE`. `onDrop` gets what it carried, the `position` on the canvas, the `frame` under it and, when it fell on one, the `connection`. Without a mouse, offer a button that adds the same thing, as the playground does.
+
+For a drag your app makes itself, such as with a finger, `placeAt(clientX, clientY)` on the ref says where that is.
+
+`onOpenEnd` is told when a connection was drawn from an exit and let go over nothing: open your list of things to add there.
+
+## which connections
+
+`canConnect({ from, exit, to })` is asked while a connection is drawn. It is never asked about one that would cross a frame's border or end at a card with `entry={false}`. Without it, anything but the card itself will do.
+
+## the keys
+
+| key | does |
+| --- | --- |
+| `tab` / `shift+tab` | the next or previous card, in the order of the connections; a frame before what it holds |
+| `↑` `↓` `←` `→` | moves the card by 8, with `shift` by 48; all selected ones together |
+| `space` | selects the card, or no longer |
+| `enter` | selects it alone and calls `onOpen` |
+| `delete` / `backspace` | removes all selected, or the card with the focus when it is not selected |
+| `a` | calls `onAdd` with the card |
+| `esc` | nothing is selected |
+
+A key pressed in a field or a button inside a card stays that control's own. Give such a control `className="nc-canvas__still"`, so that a press on it doesn't drag the card.
+
+The keys make no connections. Offer the same choice in the card's own form.
+
+## implementation notes
+
+- The interface names no type of the graph library, so that it can be exchanged.
+- Positions are the canvas's own units, px at 100 %. A card is 168 wide unless `width` says otherwise, and as high as its content.
+- `label` of a card is what a screen reader reads; say in it what the content shows. The mark's word and “selected” are added, and where its exits lead is read after it.
+- Give the content of a card as one element that doesn't change while the card doesn't: the canvas draws a card again when its object changes.
+- The colour scheme is the system's dark one. The graph library's own name stays in a corner of the drawing.
+
+## props
+
+<ArgTypes of={CanvasStories} />

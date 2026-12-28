@@ -5,6 +5,22 @@ The design system follows [semantic versioning](https://semver.org). While it is
 (0.3.1) only fixes. Every release is a Git tag `vX.Y.Z` with the packed tarball
 attached to its GitHub release.
 
+## unreleased
+
+### added
+
+- **Canvas, an entry of its own: `@nalet/design-system/canvas`** with its
+  stylesheet `@nalet/design-system/canvas.css`. Cards with an entry and named
+  exits, the connections between them and frames that hold cards, drawn on a
+  dotted ground with zoom, all in view and an overview. A person drags, connects,
+  drops from outside, moves several and deletes, with mouse, finger or keyboard;
+  every change is reported to the app, which holds the data. Read-only mode,
+  marks for how a card did, `CanvasText` for a card's two lines, and
+  `words.canvas` for its few words.
+- It brings `@xyflow/react` (MIT, © webkid GmbH) as a dependency. The main entry,
+  `styles.css` and `tokens.css` don't change: an app that doesn't import the
+  canvas carries none of it.
+
 ## 0.11.10 — 2026-12-27
 
 ### fixed

@@ -82,6 +82,23 @@ Typed token objects are available too:
 import { tokens } from '@nalet/design-system/tokens';
 ```
 
+### the canvas
+
+The canvas draws cards and what leads from one to the next, and lets a person
+arrange and connect them. It is an entry of its own, with its own stylesheet:
+
+```ts
+import '@nalet/design-system/styles.css';
+import '@nalet/design-system/canvas.css';
+
+import { Canvas, CanvasText, applyCanvasChanges } from '@nalet/design-system/canvas';
+```
+
+It brings [`@xyflow/react`](https://github.com/xyflow/xyflow) (MIT licence, ©
+webkid GmbH) with it as a dependency. An app that doesn't import the entry
+carries none of it, and `styles.css` holds none of its styles. The canvas's
+interface names nothing of the library.
+
 ### tailwind consumers
 
 If your app uses Tailwind and you want the same colors / fonts / spacing, extend
@@ -129,6 +146,7 @@ library itself does not depend on Tailwind.
 - `@nalet/design-system/styles.css` — the component styles.
 - `@nalet/design-system/parts/<Component>.css` — one component's styles (see install).
 - `@nalet/design-system/tokens` — typed token objects.
+- `@nalet/design-system/canvas`, `…/canvas.css` — the canvas for graphs (see install).
 - `@nalet/design-system/tailwind` — Tailwind preset for consumer apps.
 
 ## develop

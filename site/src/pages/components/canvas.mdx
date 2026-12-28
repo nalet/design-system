@@ -1,0 +1,143 @@
+---
+layout: ../../layouts/Doc.astro
+title: canvas
+description: A canvas shows things and how they lead to each other, as cards with lines between them, and lets a person arrange and connect them with a mouse, a finger or the keys.
+component: canvas
+---
+import { Kbd } from '@nalet/design-system';
+import C from '@site/components/C.astro';
+import { Example } from '@site/blocks';
+import { Playground, States, Exits, Connections, Frames, WhatHappened, ReadOnly, Empty, OnTouch } from '@site/examples/canvas';
+
+# canvas
+
+A canvas shows things and how they lead to each other: cards on a dotted ground, and lines from a card's exits to the next card. A person arranges and connects them with a mouse, a finger or the keys. A phone menu, a chain of devices, a path through a set of questions.
+
+<Example label="a phone menu on a canvas, live" column>
+  <Playground client:only="react" />
+</Example>
+
+## when to use
+
+- For a small number of things where **what leads to what** is the point, and where it branches or comes back.
+- Where people arrange that themselves, and the arrangement helps them read it.
+- To draw what happened on the drawing people already know: which way was gone, and where it stopped.
+
+## when to use something else
+
+- **For steps in one line**, with no branch: a numbered list, or a <C slug="data-table" />.
+- **For records and their values**: a <C slug="table" />. A canvas can't be sorted or filtered.
+- **On a narrow screen**, a phone or a small window. The drawing gets too small to read there. Show the same things as a list.
+
+A canvas is never the only way to the information: offer a list of the same cards beside it, for people who can't use a drawing and for screens it doesn't fit.
+
+## anatomy
+
+1. **Ground.** Dotted, so that a move of the view can be seen.
+2. **Card.** What it is, its name and one line more, in <C slug="text">monospace</C>. A bar along its start edge marks where the drawing begins.
+3. **Entry.** The ring on the card's start edge, where lines end. A card can do without.
+4. **Exits.** Rings on the end edge. One exit needs no name and sits at the top; the named ones are a line each. A card can have both, or none.
+5. **Connection.** From an exit to an entry, with an arrow at its end.
+6. **Frame.** A dashed box around cards that belong together, with a head and exits of its own.
+7. **Zoom**, at the bottom: smaller, the size, larger, all in view, and the product's own buttons.
+8. **Overview**, at the other corner: everything small, and the part in view.
+
+## variants and states
+
+<Example label="cards in each of their states" column>
+  <States client:only="react" />
+</Example>
+
+| state | looks |
+| --- | --- |
+| Selected | A blue frame, two lines thick |
+| Done, failed | The mark in the corner: a tick or a cross with a word or a time. A failed card has a red frame |
+| Running, waiting | The mark in blue with its word |
+| Not reached, dimmed | A darker card with greyer text |
+
+A card can have an exit without a name, named ones, both or none.
+
+<Example label="cards with and without an entry and exits" column>
+  <Exits client:only="react" />
+</Example>
+
+A connection is grey. It is red where the exit is for what went wrong, blue while selected, bright where it was taken and faint where it was not. One that leads back goes around.
+
+<Example label="the looks of a connection" column>
+  <Connections client:only="react" />
+</Example>
+
+<Example label="a frame with two cards, a head, names inside and exits of its own" column>
+  <Frames client:only="react" />
+</Example>
+
+<Example label="one call, drawn on the phone menu" column>
+  <WhatHappened client:only="react" />
+</Example>
+
+<Example label="a canvas that can only be read" column>
+  <ReadOnly client:only="react" />
+</Example>
+
+<Example label="an empty canvas" column>
+  <Empty client:only="react" />
+</Example>
+
+### on a touch screen
+
+A finger drags a card, draws a connection from an exit, or taps an exit and then an entry. A finger on the ground moves the view, and two fingers zoom. On a screen made for touch, each ring answers in a larger area and the buttons are larger.
+
+<Example label="a canvas on a touch screen" column>
+  <OnTouch client:only="react" />
+</Example>
+
+## behaviour
+
+- **The product keeps the drawing.** Every move, connection and deletion is told to it, and it decides what happens. Undo is the product's.
+- **A connection starts at an exit.** Let go on a card, it is made; let go over nothing, the product can offer what to add there. An exit leads to one place.
+- **No line crosses a frame's border.** What leaves a frame leaves through the frame's own exits.
+- **A frame grows** with what it holds.
+- **Something from outside** can be dropped on the ground, into a frame or onto a connection.
+- **Keys.** <Kbd>tab</Kbd> goes from card to card in the order of the connections. The arrows move, <Kbd>space</Kbd> selects, <Kbd>enter</Kbd> opens, <Kbd>delete</Kbd> removes, <Kbd>a</Kbd> adds a card after this one and <Kbd>esc</Kbd> selects nothing.
+
+The full keyboard map is on the canvas's [React page](/design-system/react/?path=/docs/components-data-display-canvas--docs).
+
+## accessibility
+
+- **Each card is read** with its name, its mark and whether it is selected, then where its exits lead, then the keys.
+- **A move and a deletion are announced.**
+- **The keys can't make a connection.** Give the card's form a choice for each exit.
+- **A state is never a colour alone**: a mark has a sign and a word.
+- **With reduced motion**, the view jumps instead of gliding.
+
+Today:
+
+- Connections aren't reached with <Kbd>tab</Kbd>. They are read with the card they start at.
+- A drop from outside needs a mouse. Offer a button for the same.
+- Cards can't be dragged into or out of a frame.
+
+## content
+
+- **Card.** A name of one to three words, what kind of thing it is above it, and one value below: “press a key”, “menu”, “waits 5 s”.
+- **Exits.** Short, lowercase: “no answer”, “otherwise”.
+- **Mark.** A word, or how long it took: “8 s”.
+
+## related
+
+- <C slug="table">Table</C> and <C slug="data-table">data table</C>: the same things as a list.
+- <C slug="empty-state">Empty state</C>: what stands on a canvas with no card.
+
+## specs
+
+| part | spec |
+| --- | --- |
+| Card | 168px wide by default, `--surface-2`, a 1px `--border-2` border, square. Title 12.5px, kind and detail 10.5px, JetBrains Mono. |
+| Ports | A ring of 7.5px on the card's edge, answering in 14px; on a touch screen in 32px. |
+| Frame | A 1px dashed `--border-control` border and a 3.5% blue ground. |
+| Connection | 1.6px in `--border-control`; taken 2.2px in `--fg-2`; selected `--cloud-blue`; failed `--state-error-border`. |
+| Ground | Dots in `--border-2`, 18px apart. |
+
+- **Sizes inside the drawing** are in px, like the positions. The drawing starts larger where the reader's text size is larger.
+- **Zoom** runs from 10% to 200%. “All in view” never goes past the reader's text size.
+- **Words** come from the page's language; English and German are built in.
+- **Entry:** `@nalet/design-system/canvas` and `@nalet/design-system/canvas.css`.

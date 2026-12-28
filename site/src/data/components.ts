@@ -64,6 +64,7 @@ export const COMPONENTS: ComponentEntry[] = [
   { slug: 'data-table', name: 'data table', exports: ['DataTable'], role: 'data display', summary: 'A list people work through: they sort it, select rows, open groups and load more.', react: 'components-data-display-data-table' },
   { slug: 'table-cells', name: 'table cells', exports: ['StatusCell', 'DateCell', 'NumberCell', 'IdentifierCell'], role: 'data display', summary: 'A status with its reason, a date said both ways, a number, an identifier.', react: 'components-data-display-table-cells' },
   { slug: 'table', name: 'table', exports: ['Table'], role: 'data display', summary: 'A simple table for a short list that people only read.', react: 'components-data-display-table' },
+  { slug: 'canvas', name: 'canvas', exports: ['Canvas', 'CanvasText'], role: 'data display', summary: 'Cards and what leads from one to the next, arranged and connected by a person.', react: 'components-data-display-canvas' },
   { slug: 'badge', name: 'badge', exports: ['Badge'], role: 'data display', summary: 'A label, a count, a tag: not a status.', react: 'components-data-display-badge' },
   { slug: 'avatar', name: 'avatar', exports: ['Avatar'], role: 'data display', summary: "The square that stands for a person: their picture or their initials.", react: 'components-data-display-avatar' },
   { slug: 'text', name: 'text', exports: ['Text'], role: 'data display', summary: 'Text in one of the text styles.', react: 'components-data-display-text' },

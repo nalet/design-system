@@ -35,23 +35,11 @@
   --xy-minimap-mask-background-color: transparent;
   --xy-minimap-mask-stroke-color: var(--cloud-blue);
   --xy-minimap-node-background-color: var(--border-control);
-  --xy-attribution-background-color: transparent;
 }
 
 .nc-canvas .react-flow__selection,
 .nc-canvas .react-flow__nodesselection-rect {
   opacity: 0.45;
-}
-
-.nc-canvas .react-flow__attribution {
-  margin: 0;
-  padding: var(--s-1) var(--s-2);
-  font-family: var(--ff-mono);
-  font-size: 0.625rem;
-}
-
-.nc-canvas .react-flow__attribution a {
-  color: var(--fg-dim);
 }
 
 .nc-canvas .react-flow__node:focus-visible > div {
@@ -224,6 +212,64 @@
 .nc-canvas__node .nc-status.nc-canvas__mark {
   line-height: 14px;
   height: 14px;
+}
+
+/* the app's own marks: they float left of the state's mark, and go to the next
+   line where the card has no room for them. */
+.nc-canvas__notes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 6px;
+}
+
+.nc-canvas__card > .nc-canvas__notes {
+  float: right;
+  max-width: 70%;
+  margin-inline-start: 6px;
+}
+
+.nc-canvas__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 14px;
+  color: var(--fg-muted);
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.nc-canvas__note--information {
+  color: var(--state-information);
+}
+
+.nc-canvas__note--success {
+  color: var(--state-success);
+}
+
+.nc-canvas__note--warning {
+  color: var(--state-warning);
+}
+
+.nc-canvas__note--error {
+  color: var(--state-error);
+}
+
+.nc-canvas__noteicon {
+  display: inline-flex;
+}
+
+.nc-canvas__noteicon > svg {
+  width: 12px;
+  height: 12px;
+}
+
+.nc-canvas__node .is-dimmed .nc-canvas__note {
+  color: var(--fg-dim);
 }
 
 /* ---- exits and ports --------------------------------------------------------- */

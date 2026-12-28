@@ -7,7 +7,7 @@ component: canvas
 import { Kbd } from '@nalet/design-system';
 import C from '@site/components/C.astro';
 import { Example } from '@site/blocks';
-import { Playground, States, Exits, Connections, Frames, WhatHappened, ReadOnly, Empty, OnTouch } from '@site/examples/canvas';
+import { Playground, States, Marks, Exits, Connections, Frames, WhatHappened, ReadOnly, Empty, OnTouch } from '@site/examples/canvas';
 
 # canvas
 
@@ -55,6 +55,12 @@ A canvas is never the only way to the information: offer a list of the same card
 | Running, waiting | The mark in blue with its word |
 | Not reached, dimmed | A darker card with greyer text |
 
+A product can add marks of its own: a problem, a remark, or what is new, changed or gone between two versions. Each has a tone, a label that is read with the card, and an icon or a word to show. A card or a frame takes as many as it needs.
+
+<Example label="cards with a product's own marks" column>
+  <Marks client:only="react" />
+</Example>
+
 A card can have an exit without a name, named ones, both or none.
 
 <Example label="cards with and without an entry and exits" column>
@@ -93,7 +99,7 @@ A finger drags a card, draws a connection from an exit, or taps an exit and then
 
 ## behaviour
 
-- **The product keeps the drawing.** Every move, connection and deletion is told to it, and it decides what happens. Undo is the product's.
+- **The product keeps the drawing.** Every move, connection and deletion is told to it, and it decides what happens. Undo is the product's. A deletion it asks about first is announced once the thing is gone.
 - **A connection starts at an exit.** Let go on a card, it is made; let go over nothing, the product can offer what to add there. An exit leads to one place.
 - **No line crosses a frame's border.** What leaves a frame leaves through the frame's own exits.
 - **A frame grows** with what it holds.
@@ -104,7 +110,7 @@ The full keyboard map is on the canvas's [React page](/design-system/react/?path
 
 ## accessibility
 
-- **Each card is read** with its name, its mark and whether it is selected, then where its exits lead, then the keys.
+- **Each card is read** with its name, its marks and whether it is selected, then where its exits lead, then the keys.
 - **A move and a deletion are announced.**
 - **The keys can't make a connection.** Give the card's form a choice for each exit.
 - **A state is never a colour alone**: a mark has a sign and a word.

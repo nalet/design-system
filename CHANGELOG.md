@@ -15,8 +15,9 @@ attached to its GitHub release.
   dotted ground with zoom, all in view and an overview. A person drags, connects,
   drops from outside, moves several and deletes, with mouse, finger or keyboard;
   every change is reported to the app, which holds the data. Read-only mode,
-  marks for how a card did, `CanvasText` for a card's two lines, and
-  `words.canvas` for its few words.
+  marks for how a card did and marks of the app's own (`marks`), `CanvasText`
+  for a card's two lines, `focus`, `reveal`, `fit`, `placeAt` and `sizeOf` on
+  its ref, and `words.canvas` for its few words.
 - It brings `@xyflow/react` (MIT, © webkid GmbH) as a dependency. The main entry,
   `styles.css` and `tokens.css` don't change: an app that doesn't import the
   canvas carries none of it.

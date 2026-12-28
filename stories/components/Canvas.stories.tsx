@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useState } from 'react';
-import { Hash, MessageSquare, Phone, Voicemail, X } from 'lucide-react';
+import { Hash, MessageCircle, MessageSquare, Phone, TriangleAlert, Voicemail, X } from 'lucide-react';
 import { Button, EmptyState, IconButton, Language } from '../../src';
 import {
   applyCanvasChanges,
@@ -12,6 +12,7 @@ import {
   type CanvasDrop,
   type CanvasFrame,
   type CanvasHandle,
+  type CanvasItemMark,
   type CanvasProps,
 } from '../../src/patterns/Canvas';
 import '../../src/patterns/Canvas/canvas.css';
@@ -219,6 +220,41 @@ export const States: Story = {
               card('waiting', 630, 110, { mark: 'waiting' }),
               card('not reached', 0, 220, { mark: 'unreached' }),
               card('failed, selected', 210, 220, { mark: 'failed', selected: true }),
+            ],
+            frames: [],
+            connections: [],
+          }}
+        />
+      </Place>
+    );
+  },
+};
+
+export const Marks: Story = {
+  name: 'marks of the product’s own',
+  render: () => {
+    const remark: CanvasItemMark = { label: 'remark', icon: <MessageCircle /> };
+    const card = (id: string, x: number, y: number, more: Partial<CanvasCard>): CanvasCard => ({
+      id,
+      label: id,
+      position: { x, y },
+      exits: [{ id: 'on' }],
+      content: text(message, 'message', id, 'plays 8 s'),
+      ...more,
+    });
+    return (
+      <Place height="17rem">
+        <Held
+          overview={false}
+          label="cards with marks"
+          start={{
+            cards: [
+              card('problem', 0, 0, { marks: [{ label: 'not offered', tone: 'error', icon: <TriangleAlert /> }] }),
+              card('with a remark', 210, 0, { marks: [remark] }),
+              card('several', 420, 0, { mark: 'done', markText: '8 s', marks: [{ label: '2 problems', tone: 'error', icon: <TriangleAlert />, text: '2' }, remark] }),
+              card('added', 0, 120, { marks: [{ label: 'new', tone: 'success' }] }),
+              card('edited', 210, 120, { marks: [{ label: 'changed', tone: 'warning' }] }),
+              card('removed', 420, 120, { dimmed: true, marks: [{ label: 'gone', tone: 'error' }] }),
             ],
             frames: [],
             connections: [],

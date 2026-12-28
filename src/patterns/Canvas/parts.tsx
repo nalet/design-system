@@ -7,7 +7,7 @@ import { Status } from '../../components/Status/Status';
 import { cx } from '../../lib/cx';
 import { fill } from '../../lib/language';
 import type { State } from '../../lib/StateGlyph';
-import { backLane, CARD_HEIGHT, connectionPath, FRAME_HEAD, leadsBack, tipPath } from './model';
+import { backLane, CARD_HEIGHT, connectionPath, FRAME_HEAD, keyOf, leadsBack, tipPath } from './model';
 import type { CanvasCard, CanvasConnection, CanvasExit, CanvasFrame, CanvasItem, CanvasMark, CanvasSize } from './types';
 import type { CanvasWords } from './words';
 
@@ -35,10 +35,11 @@ const MARK_STATE: Record<Exclude<CanvasMark, 'unreached'>, State> = {
   waiting: 'information',
 };
 
-/** A card's name as it is read out: what it is, its mark and whether it is selected. */
+/** A card's name as it is read out: what it is, its marks and whether it is selected. */
 export function nameOf(item: CanvasItem, words: CanvasWords): string {
   const parts = [item.label];
   if (item.mark) parts.push(item.markText ? `${words[item.mark]}, ${item.markText}` : words[item.mark]);
+  for (const mark of item.marks ?? []) parts.push(mark.label);
   if (item.selected) parts.push(words.selected);
   return parts.join(', ');
 }
@@ -73,7 +74,7 @@ function Exit({ exit, head = false }: { exit: CanvasExit; head?: boolean }) {
   return (
     <Handle
       type="source"
-      id={exit.id}
+      id={keyOf(exit.id)}
       position={Position.Right}
       // a drag from a port draws a connection; it doesn't move the card.
       className={cx('nc-canvas__still nc-canvas__port', head ?'nc-canvas__port--head' : 'nc-canvas__port--line', exit.tone === 'failed' && 'nc-canvas__port--failed')}
@@ -96,6 +97,24 @@ function Mark({ item }: { item: CanvasItem }) {
   );
 }
 
+/** The app's own marks. The card's name says their labels, so they are not read twice. */
+function Marks({ item }: { item: CanvasItem }) {
+  if (!item.marks?.length) return null;
+  return (
+    <span className="nc-canvas__notes" aria-hidden="true">
+      {item.marks.map((mark, at) => {
+        const text = mark.text ?? (mark.icon ? undefined : mark.label);
+        return (
+          <span key={at} className={cx('nc-canvas__note', `nc-canvas__note--${mark.tone ?? 'plain'}`)} title={mark.label}>
+            {mark.icon ? <span className="nc-canvas__noteicon">{mark.icon}</span> : null}
+            {text ? <span className="nc-canvas__notetext">{text}</span> : null}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 /** The named exits, a line each. */
 function Lines({ exits }: { exits: CanvasExit[] }) {
   return (
@@ -115,7 +134,7 @@ function Told({ id, leads }: { id: string; leads: string }) {
   const { uid, words, connectable } = useCanvas();
   const keys = connectable ? words.keys : words.readKeys;
   return (
-    <span className="nc-sr-only" id={`${uid}-told-${id}`}>
+    <span className="nc-sr-only" id={`${uid}-told-${keyOf(id)}`}>
       {leads ? `${leads}. ${keys}` : keys}
     </span>
   );
@@ -136,8 +155,9 @@ export const CardNode = React.memo(function CardNode({ data }: NodeProps<CardNod
     <div className={cx('nc-canvas__card', card.accent && 'nc-canvas__card--accent', stateClasses(card))}>
       {card.entry === false ? null : <Entry />}
       {head ? <Exit exit={head} head /> : null}
-      {/* before the content: it floats at the end of the first line, which makes way for it. */}
+      {/* before the content: they float at the end of the first line, which makes way for them. */}
       <Mark item={card} />
+      <Marks item={card} />
       <div className="nc-canvas__content">{card.content}</div>
       <Lines exits={lines} />
       <Told id={card.id} leads={leads} />
@@ -156,6 +176,7 @@ export const FrameNode = React.memo(function FrameNode({ data }: NodeProps<Frame
       <div className="nc-canvas__framehead">
         <div className="nc-canvas__content">{frame.head}</div>
         {frame.tools ? <div className="nc-canvas__frametools nc-canvas__still">{frame.tools}</div> : null}
+        <Marks item={frame} />
         <Mark item={frame} />
       </div>
       {frame.captions?.map((caption) => (

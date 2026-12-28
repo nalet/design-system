@@ -31,9 +31,11 @@ import {
   frameOf,
   framesAround,
   frameSizes,
+  idOf,
   itemAt,
   itemsOf,
   keptInFrame,
+  keyOf,
   mayConnect,
   MOVE,
   MOVE_FAR,
@@ -82,6 +84,12 @@ const FIT_PADDING = { top: '24px', right: '24px', bottom: '64px', left: '24px' }
 const OVERVIEW = { width: 192, height: 96 };
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 2;
+/** The library's name in the corner is left out; its licence is named in the readme. */
+const PRO = { hideAttribution: true };
+/** How many frames `focus` waits for a card to be drawn. */
+const FOCUS_TRIES = 30;
+/** How long the status stays empty before it says something: long enough to be heard as new. */
+const SAY_AFTER = 50;
 
 /** How long a move of the view takes: none where the person asks for less motion. */
 const moveTime = () =>
@@ -151,7 +159,9 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
   );
   const flow = useReactFlow();
   const updateNodeInternals = useUpdateNodeInternals();
-  const uid = React.useId();
+  // every canvas on a page has ids of its own, the library's too; what React
+  // makes them of isn't all fit for a selector.
+  const uid = 'nc' + React.useId().replace(/[^\w-]/g, '');
   const root = React.useRef<HTMLDivElement>(null);
   const changeable = !readOnly && !!onChange;
 
@@ -160,6 +170,13 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
   const [measured, setMeasured] = React.useState<ReadonlyMap<string, CanvasSize>>(() => new Map());
   const [over, setOver] = React.useState<string | null>(null);
   const [said, setSaid] = React.useState('');
+  const saying = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const say = (text: string) => {
+    clearTimeout(saying.current);
+    // emptied first: the same words twice in a row are read twice.
+    setSaid('');
+    saying.current = setTimeout(() => setSaid(text), SAY_AFTER);
+  };
 
   const drawing = React.useMemo<Drawing>(() => ({ cards, frames, connections }), [cards, frames, connections]);
   const items = React.useMemo(() => itemsOf(drawing), [drawing]);
@@ -171,12 +188,17 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
 
   // ---- the order the keyboard goes in, kept while something is dragged -------
   const dragged = React.useRef(new Set<string>());
+  // a drag that ends where its last move was changes nothing in the drawing:
+  // counted, so that the order is taken again all the same.
+  const [drags, setDrags] = React.useState(0);
   const lastOrder = React.useRef<string[]>([]);
   const order = React.useMemo(() => {
+    // what was removed under the pointer is not dragged any more.
+    for (const id of dragged.current) if (!items.has(id)) dragged.current.delete(id);
     const keep = dragged.current.size > 0 && lastOrder.current.length === items.size;
     if (!keep || !lastOrder.current.every((id) => items.has(id))) lastOrder.current = readingOrder(drawing);
     return lastOrder.current;
-  }, [drawing, items]);
+  }, [drawing, items, drags]);
 
   // ---- the library's nodes and edges, the same object while nothing changed --
   const nodeCache = React.useRef(new Map<string, { key: unknown[]; node: NodeOfCanvas }>());
@@ -198,17 +220,18 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       const key = [item, leads, size?.width, size?.height, parent, words, uid];
       let kept = nodeCache.current.get(id);
       if (!kept || !sameKey(kept.key, key)) {
+        // the library has every id as a key; the drawing's own stay on the element.
         const shared = {
-          id,
+          id: keyOf(id),
           position: item.position,
-          ...(parent === undefined ? null : { parentId: parent }),
+          ...(parent === undefined ? null : { parentId: keyOf(parent) }),
           selected: !!item.selected,
           ariaLabel: nameOf(item, words),
           ariaRole: 'group' as const,
           domAttributes: {
             'data-nc-card': id,
             'aria-roledescription': frame ? words.frame : words.card,
-            'aria-describedby': `${uid}-told-${id}`,
+            'aria-describedby': `${uid}-told-${keyOf(id)}`,
           } as React.HTMLAttributes<HTMLDivElement>,
         };
         const node: NodeOfCanvas = frame
@@ -260,11 +283,11 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
         kept = {
           key,
           edge: {
-            id: connection.id,
+            id: keyOf(connection.id),
             type: 'nc-connection',
-            source: connection.from,
-            sourceHandle: connection.exit,
-            target: connection.to,
+            source: keyOf(connection.from),
+            sourceHandle: keyOf(connection.exit),
+            target: keyOf(connection.to),
             selected: !!connection.selected,
             data: { connection, level, framed: parent !== undefined, over: isOver },
             // the cards say where they lead; the line says nothing of its own.
@@ -291,7 +314,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       if (before !== undefined && before !== key) moved.push(item.id);
     }
     ports.current = next;
-    if (moved.length) updateNodeInternals(moved);
+    if (moved.length) updateNodeInternals(moved.map(keyOf));
   }, [items, updateNodeInternals]);
 
   // ---- changes --------------------------------------------------------------
@@ -309,26 +332,28 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
     let drawnAt: Map<string, CanvasSize> | null = null;
     let ended = false;
     for (const change of changes) {
+      if (change.type !== 'dimensions' && change.type !== 'position' && change.type !== 'select') continue;
+      const id = idOf(change.id);
       if (change.type === 'dimensions') {
         const size = change.dimensions;
-        const before = now.current.measured.get(change.id);
+        const before = now.current.measured.get(id);
         if (size && (before?.width !== size.width || before.height !== size.height)) {
-          drawnAt ??= new Map(now.current.measured);
-          drawnAt.set(change.id, size);
+          drawnAt ??= new Map();
+          drawnAt.set(id, size);
         }
         continue;
       }
-      const item = change.type === 'position' || change.type === 'select' ? now.current.items.get(change.id) : undefined;
+      const wasDragged = dragged.current.has(id);
+      if (change.type === 'position' && !change.dragging && dragged.current.delete(id)) setDrags((n) => n + 1);
+      const item = now.current.items.get(id);
       if (!item) continue;
       if (change.type === 'select') {
         if (!!item.selected !== change.selected) out.push({ type: 'select', of: 'card', id: item.id, selected: change.selected });
-      } else if (change.type === 'position' && change.position && changeable) {
+      } else if (change.position && changeable) {
         const position = keptInFrame(rounded(change.position), frameOf(item, now.current.items) !== undefined);
         const dragging = !!change.dragging;
-        const wasDragged = dragged.current.has(item.id);
         const differs = position.x !== item.position.x || position.y !== item.position.y;
         if (dragging) dragged.current.add(item.id);
-        else dragged.current.delete(item.id);
         // the end of a drag is told even where nothing moves any more: it is
         // where the owner remembers a step to go back to.
         if (differs || (wasDragged && !dragging)) {
@@ -337,7 +362,9 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
         }
       }
     }
-    if (drawnAt) setMeasured(drawnAt);
+    // added to what is there: the sizes may come in several calls before the next draw.
+    const sizes = drawnAt;
+    if (sizes) setMeasured((before) => new Map([...before, ...sizes]));
     emit(ended ? withResizes(out) : out);
   };
 
@@ -345,7 +372,8 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
     const out: CanvasChange[] = [];
     for (const change of changes) {
       if (change.type !== 'select') continue;
-      const connection = now.current.drawing.connections.find((c) => c.id === change.id);
+      const id = idOf(change.id);
+      const connection = now.current.drawing.connections.find((c) => c.id === id);
       if (connection && !!connection.selected !== change.selected) {
         out.push({ type: 'select', of: 'connection', id: connection.id, selected: change.selected });
       }
@@ -354,13 +382,13 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
   };
 
   const allowed = React.useCallback((attempt: CanvasAttempt) => mayConnect(attempt, now.current.items, now.current.canConnect), []);
+  const attemptOf = (c: Connection | ConnectionEdgeType) => ({ from: idOf(c.source), exit: idOf(c.sourceHandle ?? ''), to: idOf(c.target) });
   const isValidConnection = React.useCallback(
-    (c: Connection | ConnectionEdgeType) =>
-      !!c.sourceHandle && allowed({ from: c.source, exit: c.sourceHandle, to: c.target }),
+    (c: Connection | ConnectionEdgeType) => !!c.sourceHandle && allowed(attemptOf(c)),
     [allowed],
   );
   const onConnect = (c: Connection) => {
-    const attempt = { from: c.source, exit: c.sourceHandle ?? '', to: c.target };
+    const attempt = attemptOf(c);
     if (changeable && allowed(attempt)) emit([{ type: 'connect', ...attempt }]);
   };
 
@@ -393,8 +421,8 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
     const place = placeAt(x, y);
     if (!place) return;
     const { drawing: d, items: all, measured: at } = now.current;
-    const from = state.fromNode.id;
-    const exit = state.fromHandle.id ?? '';
+    const from = idOf(state.fromNode.id);
+    const exit = idOf(state.fromHandle.id ?? '');
     const source = all.get(from);
     if (!source) return;
     const level = frameOf(source, all);
@@ -413,7 +441,9 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       const { items: all, measured: at, drawing: d } = now.current;
       const item = all.get(id);
       const box = root.current?.getBoundingClientRect();
-      if (!item || !box) return;
+      // in a canvas with no size, such as a hidden one, there is nowhere to move
+      // to: the library makes not-a-number of it, and falls over.
+      if (!item || !box || !box.width || !box.height) return;
       const card = d.cards.find((c) => c.id === id);
       const size = card ? cardSize(card, at) : (frameSizes(d, at).get(id) as CanvasSize);
       const corner = absolutePosition(id, all);
@@ -429,9 +459,33 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
   );
   const elementOf = (id: string) =>
     Array.from(root.current?.querySelectorAll<HTMLElement>('[data-nc-card]') ?? []).find((el) => el.dataset.ncCard === id);
+  // one that was just added is not there yet, or not to be seen: ask again
+  // until it takes the focus.
+  const awaited = React.useRef(0);
   const focusOn = (id: string) => {
-    reveal(id);
-    elementOf(id)?.focus({ preventScroll: true });
+    cancelAnimationFrame(awaited.current);
+    let tries = FOCUS_TRIES;
+    const attempt = () => {
+      const el = elementOf(id);
+      el?.focus({ preventScroll: true });
+      if (el && document.activeElement === el) reveal(id);
+      else if (tries-- > 0) awaited.current = requestAnimationFrame(attempt);
+    };
+    attempt();
+  };
+  React.useEffect(
+    () => () => {
+      cancelAnimationFrame(awaited.current);
+      clearTimeout(saying.current);
+    },
+    [],
+  );
+
+  const sizeOf = (id: string): CanvasSize | undefined => {
+    const { drawing: d, items: all, measured: at } = now.current;
+    if (!all.has(id)) return undefined;
+    const size = d.frames.some((f) => f.id === id) ? frameSizes(d, at).get(id) : at.get(id);
+    return size && { width: size.width, height: size.height };
   };
 
   React.useImperativeHandle(ref, () => ({
@@ -439,15 +493,26 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
     fit: () => void flow.fitView({ duration: moveTime(), padding: FIT_PADDING, maxZoom: textScale() }),
     reveal,
     focus: focusOn,
+    sizeOf,
   }));
 
-  // where the focus goes once what had it is deleted.
-  const focusNext = React.useRef<string | null | undefined>(undefined);
+  // a removal the person asked for, until the app has made it: it may ask first,
+  // or refuse. only then is it said, and the focus handed on.
+  const asked = React.useRef<{ cards: string[]; connections: string[]; at: string | null; next: string | null } | null>(null);
   React.useEffect(() => {
-    const id = focusNext.current;
-    if (id === undefined) return;
-    focusNext.current = undefined;
-    const el = id === null ? null : elementOf(id);
+    const want = asked.current;
+    if (!want) return;
+    const cards = want.cards.filter((id) => !items.has(id));
+    const lines = want.connections.filter((id) => !connections.some((c) => c.id === id));
+    const count = want.cards.length ? cards.length : lines.length;
+    if (!count) return;
+    asked.current = null;
+    say(fill(count === 1 ? words.removed.one ?? words.removed.other : words.removed.other, { n: count }));
+    // the focus goes on where what had it is gone, unless something else took it.
+    const active = document.activeElement;
+    if (want.at !== null && !cards.includes(want.at)) return;
+    if (active && active !== document.body && !root.current?.contains(active)) return;
+    const el = want.next === null ? null : elementOf(want.next);
     (el ?? root.current)?.focus({ preventScroll: true });
   });
 
@@ -468,6 +533,8 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
     const id = target.dataset.ncCard;
     if (id === undefined && target !== root.current) return;
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    // the person has gone on: a removal not made by now is not announced later.
+    asked.current = null;
     const focused = id === undefined ? undefined : items.get(id);
     const selected = [...items.values()].filter((i) => i.selected);
 
@@ -481,14 +548,14 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       );
       if (!gone.cards.length && !gone.connections.length) return;
       event.preventDefault();
+      let next: string | null = null;
       if (focused) {
         const at = order.indexOf(focused.id);
         const left = (i: string) => !gone.cards.includes(i);
-        focusNext.current = order.slice(at).find(left) ?? order.slice(0, at).reverse().find(left) ?? null;
-      } else focusNext.current = null;
+        next = order.slice(at).find(left) ?? order.slice(0, at).reverse().find(left) ?? null;
+      }
+      asked.current = { ...gone, at: focused?.id ?? null, next };
       emit([{ type: 'remove', ...gone }]);
-      const count = gone.cards.length || gone.connections.length;
-      setSaid(fill(count === 1 ? words.removed.one ?? words.removed.other : words.removed.other, { n: count }));
     } else if (event.key.startsWith('Arrow')) {
       if (!changeable || !focused) return;
       event.preventDefault();
@@ -514,7 +581,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       emit([...(focused.selected ? [] : selectOnly(focused.id)), ...withResizes(moves)]);
       const moved = moves.find((m) => m.type === 'move' && m.id === focused.id);
       if (moved?.type === 'move') {
-        setSaid(fill(words.moved, { name: focused.label, x: moved.position.x, y: moved.position.y }));
+        say(fill(words.moved, { name: focused.label, x: moved.position.x, y: moved.position.y }));
       }
     } else if (event.key === 'Enter') {
       if (!focused) return;
@@ -525,7 +592,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       if (!focused || !onChange) return;
       event.preventDefault();
       emit([{ type: 'select', of: 'card', id: focused.id, selected: !focused.selected }]);
-      setSaid(fill(focused.selected ? words.isUnselected : words.isSelected, { name: focused.label }));
+      say(fill(focused.selected ? words.isUnselected : words.isSelected, { name: focused.label }));
     } else if (event.key === 'Escape') {
       const off = selectOnly(null);
       if (!off.length || !onChange) return;
@@ -581,6 +648,10 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
       aria-label={label}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onPointerDownCapture={(event) => {
+        // a press on the drawing, not on a dialog the app has over it.
+        if ((event.target as Element).closest('.react-flow')) asked.current = null;
+      }}
       onFocus={(event) => {
         const id = (event.target as HTMLElement).dataset.ncCard;
         // a press has the card in view already; the keyboard may not.
@@ -592,6 +663,8 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
     >
       <CanvasContext.Provider value={context}>
         <ReactFlow<NodeOfCanvas, ConnectionEdgeType>
+          id={uid}
+          proOptions={PRO}
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
@@ -601,7 +674,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
           onConnect={onConnect}
           onConnectEnd={onConnectEnd}
           isValidConnection={isValidConnection}
-          onNodeDoubleClick={(_, node) => onOpen?.(node.id)}
+          onNodeDoubleClick={(_, node) => onOpen?.(idOf(node.id))}
           nodesDraggable={changeable}
           nodesConnectable={changeable}
           elementsSelectable={!!onChange}
@@ -620,7 +693,6 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
           fitView
           fitViewOptions={fitOptions}
           forceColorMode="dark"
-          attributionPosition="top-right"
           ariaLabelConfig={ariaLabels}
         >
           <Background variant={BackgroundVariant.Dots} gap={DOTS} size={2} color="var(--border-2)" />

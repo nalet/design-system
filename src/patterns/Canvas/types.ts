@@ -20,6 +20,22 @@ export type CanvasTone = 'plain' | 'failed';
 /** What became of a card or a frame: its mark. */
 export type CanvasMark = 'done' | 'failed' | 'running' | 'waiting' | 'unreached';
 
+export type CanvasMarkTone = 'plain' | 'information' | 'success' | 'warning' | 'error';
+
+/**
+ * A mark of the app's own on a card or a frame, beside the one for what became
+ * of it: a problem, a remark, how it differs from another version.
+ */
+export interface CanvasItemMark {
+  /** What it says. Read out with the name of what it is on. */
+  label: string;
+  tone?: CanvasMarkTone;
+  /** A line icon, drawn at 12px. */
+  icon?: React.ReactNode;
+  /** Shown beside the icon. With neither, the label is shown. */
+  text?: string;
+}
+
 /** A way out of a card or a frame, where a connection starts. */
 export interface CanvasExit {
   id: string;
@@ -48,6 +64,8 @@ export interface CanvasItem {
   mark?: CanvasMark;
   /** What the mark shows instead of the state's word, such as how long it took. */
   markText?: string;
+  /** Further marks, in this order. */
+  marks?: CanvasItemMark[];
   selected?: boolean;
   /** Greyed, for what is not part of the story told. */
   dimmed?: boolean;
@@ -144,8 +162,13 @@ export interface CanvasHandle {
   fit(): void;
   /** Moves the view to a card or a frame. */
   reveal(id: string): void;
-  /** Reveals it and gives it the focus. */
+  /**
+   * Reveals it and gives it the focus. One that is just being added gets it
+   * once it is drawn.
+   */
   focus(id: string): void;
+  /** How large a card or a frame is drawn, in the canvas's units; undefined until it is. */
+  sizeOf(id: string): CanvasSize | undefined;
 }
 
 export interface CanvasProps {

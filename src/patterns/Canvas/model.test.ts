@@ -4,7 +4,9 @@ import {
   backLane,
   connectionPath,
   frameSizes,
+  idOf,
   keptInFrame,
+  keyOf,
   leadsBack,
   mayConnect,
   readingOrder,
@@ -67,6 +69,17 @@ describe('readingOrder', () => {
   });
 });
 
+describe('keyOf', () => {
+  it('leaves only letters, digits and _, and reads back as it was', () => {
+    const ids = ['', 'plain', 'a b', 'say "hi"', 'a/b\\c', '1-2', 'a:b', 'x]y', 'under_score', '_22_', '🙂', 'ü', '\ud800'];
+    for (const id of ids) {
+      expect(keyOf(id)).toMatch(/^k[A-Za-z0-9_]*$/);
+      expect(idOf(keyOf(id))).toBe(id);
+    }
+    expect(new Set(ids.map(keyOf)).size).toBe(ids.length);
+  });
+});
+
 describe('mayConnect', () => {
   const items = itemsOf(drawing());
 
@@ -119,6 +132,16 @@ describe('applyCanvasChanges', () => {
     const after = applyCanvasChanges(drawing(), [{ type: 'connect', from: 'a', exit: 'no', to: 'd' }]);
     const from = after.connections.filter((c) => c.from === 'a' && c.exit === 'no');
     expect(from).toEqual([{ id: 'a:no', from: 'a', exit: 'no', to: 'd', tone: 'failed' }]);
+  });
+
+  it('gives two connections two ids, however their ids spell', () => {
+    const start = { cards: [card('a:b', 0, 0, { exits: [{ id: 'c' }] }), card('a', 0, 100, { exits: [{ id: 'b:c' }] })] };
+    const after = applyCanvasChanges<Drawing>({ ...start, frames: [], connections: [] }, [
+      { type: 'connect', from: 'a:b', exit: 'c', to: 'a' },
+      { type: 'connect', from: 'a', exit: 'b:c', to: 'a:b' },
+    ]);
+    expect(after.connections).toHaveLength(2);
+    expect(new Set(after.connections.map((c) => c.id)).size).toBe(2);
   });
 
   it('selects, resizes and removes', () => {

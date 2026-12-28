@@ -47,6 +47,12 @@ const [drawing, setDrawing] = useState({ cards, frames, connections });
 
 For an undo, remember the drawing before the first `move` of a drag, not every one of them.
 
+To ask before a `remove`, keep the changes and apply them on a yes. The canvas announces a deletion, and moves the focus, only once the thing is gone.
+
+## the ref
+
+`focus(id)` gives a card or a frame the focus and brings it into view; one that was added in the same breath gets it once it is drawn. `sizeOf(id)` is its width and height as drawn, or `undefined`. `placeAt(clientX, clientY)` is the position on the canvas under a place on the screen.
+
 ## examples
 
 The states of a card: `selected`, `dimmed`, `accent`, and `mark` with `done`, `failed`, `running`, `waiting` or `unreached`. `markText` takes the place of the mark's word.
@@ -64,6 +70,10 @@ A connection can have the tone `failed`, be `selected`, `taken` or `dimmed`. One
 A frame holds the cards and frames that name it in `frame`. Their positions count from its corner. It has a head, `tools` at the head's end, `captions` and exits of its own, and no connection crosses its border.
 
 <Example of={CanvasStories.Frames} />
+
+`marks` adds marks of your own, on a card or a frame: a problem, a remark, or what is new, changed or gone. Each has a `label`, which is read with the card, a `tone` (`plain`, `information`, `success`, `warning`, `error`), and an `icon`, a `text` or both. With neither, the label is shown.
+
+<Example of={CanvasStories.Marks} />
 
 With marks and `taken` connections, and `readOnly`: what happened, on the same drawing.
 
@@ -119,7 +129,8 @@ The keys make no connections. Offer the same choice in the card's own form.
 - Positions are the canvas's own units, px at 100 %. A card is 168 wide unless `width` says otherwise, and as high as its content.
 - `label` of a card is what a screen reader reads; say in it what the content shows. The mark's word and “selected” are added, and where its exits lead is read after it.
 - Give the content of a card as one element that doesn't change while the card doesn't: the canvas draws a card again when its object changes.
-- The colour scheme is the system's dark one. The graph library's own name stays in a corner of the drawing.
+- The colour scheme is the system's dark one.
+- An id may be any text, quotes, spaces and the empty one included. Two canvases on one page keep apart.
 
 ## props
 

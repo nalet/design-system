@@ -1,4 +1,4 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import * as React from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Language } from '../../lib/language';
@@ -19,8 +19,9 @@ beforeAll(() => {
   give(globalThis, 'ResizeObserver', {
     value: class {
       constructor(private callback: ResizeObserverCallback) {}
+      // a moment later, as a browser does: the library listens by then.
       observe(target: Element) {
-        this.callback([{ target } as ResizeObserverEntry], this as unknown as ResizeObserver);
+        queueMicrotask(() => this.callback([{ target } as ResizeObserverEntry], this as unknown as ResizeObserver));
       }
       unobserve() {}
       disconnect() {}
@@ -102,6 +103,10 @@ const node = (id: string) => root().querySelector<HTMLElement>(`[data-nc-card="$
 const reached = () => [...root().querySelectorAll<HTMLElement>('[data-nc-card]')].map((el) => el.dataset.ncCard);
 const told = (id: string) => document.getElementById(node(id).getAttribute('aria-describedby') as string)?.textContent;
 const press = (id: string, key: string, more: object = {}) => fireEvent.keyDown(node(id), { key, ...more });
+/** The status says it a moment later: it is emptied first. */
+const says = (text: string) => waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(text));
+/** Longer than the status takes to say something. */
+const quiet = () => act(() => new Promise<void>((done) => setTimeout(done, 120)));
 
 describe('Canvas, what is drawn', () => {
   it('names each card with its mark, and says where its exits lead', () => {
@@ -178,7 +183,7 @@ describe('Canvas, what is drawn', () => {
 });
 
 describe('Canvas, the keys', () => {
-  it('moves a card with the arrows, further with shift, and says where to', () => {
+  it('moves a card with the arrows, further with shift, and says where to', async () => {
     const seen = vi.fn();
     render(<Held seen={seen} />);
     press('order', 'ArrowRight');
@@ -186,7 +191,7 @@ describe('Canvas, the keys', () => {
       { type: 'select', of: 'card', id: 'order', selected: true },
       { type: 'move', id: 'order', position: { x: 8, y: 0 }, dragging: false },
     ]);
-    expect(screen.getByRole('status')).toHaveTextContent('order at 8, 0');
+    await says('order at 8, 0');
     press('order', 'ArrowDown', { shiftKey: true });
     expect(seen).toHaveBeenLastCalledWith([{ type: 'move', id: 'order', position: { x: 8, y: 48 }, dragging: false }]);
     expect(node('order').style.transform).toContain('8px');
@@ -211,14 +216,14 @@ describe('Canvas, the keys', () => {
     expect(seen.mock.lastCall?.[0]).toContainEqual({ type: 'resize', id: 'pack', size: { width: 248, height: 120 } });
   });
 
-  it('selects with space, opens with Enter and lets go with Escape', () => {
+  it('selects with space, opens with Enter and lets go with Escape', async () => {
     const seen = vi.fn();
     const onOpen = vi.fn();
     render(<Held seen={seen} onOpen={onOpen} />);
     press('order', ' ');
     expect(seen).toHaveBeenLastCalledWith([{ type: 'select', of: 'card', id: 'order', selected: true }]);
     expect(node('order')).toHaveAttribute('aria-label', 'order, done, 0.1 s, selected');
-    expect(screen.getByRole('status')).toHaveTextContent('order, selected');
+    await says('order, selected');
     press('check', 'Enter');
     expect(onOpen).toHaveBeenCalledWith('check');
     expect(seen).toHaveBeenLastCalledWith([
@@ -238,7 +243,7 @@ describe('Canvas, the keys', () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it('deletes a frame with what it holds, and hands the focus on', () => {
+  it('deletes a frame with what it holds, and hands the focus on', async () => {
     const seen = vi.fn();
     render(<Held seen={seen} />);
     node('pack').focus();
@@ -246,7 +251,76 @@ describe('Canvas, the keys', () => {
     expect(seen).toHaveBeenLastCalledWith([{ type: 'remove', cards: ['pack', 'pick'], connections: ['check:yes'] }]);
     expect(reached()).toEqual(['order', 'check', 'ship']);
     expect(document.activeElement).toBe(node('ship'));
-    expect(screen.getByRole('status')).toHaveTextContent('2 deleted');
+    await says('2 deleted');
+  });
+
+  it('says nothing and keeps the focus while the app has not removed it', async () => {
+    let asked: CanvasChange[] = [];
+    function Asking() {
+      const [now, setNow] = React.useState(data);
+      return (
+        <>
+          <Canvas
+            label="order flow"
+            {...now}
+            onChange={(changes) => {
+              // it asks first, or refuses: nothing is removed yet.
+              asked = changes.filter((c) => c.type === 'remove');
+              setNow((before) => applyCanvasChanges(before, changes.filter((c) => c.type !== 'remove')));
+            }}
+          />
+          <button type="button" onClick={() => setNow((before) => applyCanvasChanges(before, asked))}>
+            yes, remove
+          </button>
+        </>
+      );
+    }
+    render(<Asking />);
+    node('order').focus();
+    press('order', 'Delete');
+    await quiet();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(document.activeElement).toBe(node('order'));
+    // the app's own question has the focus, and gives it up with its answer.
+    const yes = screen.getByRole('button', { name: 'yes, remove' });
+    yes.focus();
+    fireEvent.pointerDown(yes);
+    fireEvent.click(yes);
+    await says('1 deleted');
+    expect(reached()).toEqual(['check', 'pack', 'pick', 'ship']);
+    // it did not take the focus from the button that still has it.
+    expect(document.activeElement).toBe(yes);
+  });
+
+  it('forgets a removal the app did not make once the person goes on', async () => {
+    let drop = () => {};
+    function Refusing() {
+      const [now, setNow] = React.useState(data);
+      drop = () => setNow((before) => applyCanvasChanges(before, [{ type: 'remove', cards: ['order'], connections: [] }]));
+      return <Canvas label="order flow" {...now} onChange={() => {}} />;
+    }
+    render(<Refusing />);
+    node('order').focus();
+    press('order', 'Delete');
+    press('order', 'ArrowDown');
+    // somebody else removes it later: that is not the person's doing.
+    act(drop);
+    await quiet();
+    expect(screen.getByRole('status')).not.toHaveTextContent('deleted');
+  });
+
+  it('empties the status first, so that the same words are read again', async () => {
+    render(<Held />);
+    node('order').focus();
+    press('order', 'Delete');
+    await says('1 deleted');
+    const seen: string[] = [];
+    const watch = new MutationObserver(() => seen.push(screen.getByRole('status').textContent ?? ''));
+    watch.observe(screen.getByRole('status'), { childList: true, characterData: true, subtree: true });
+    press('check', 'Delete');
+    await says('1 deleted');
+    await waitFor(() => expect(seen).toEqual(['', '1 deleted']));
+    watch.disconnect();
   });
 
   it('deletes all that are selected, or only the one with the focus when it is not', () => {
@@ -296,6 +370,128 @@ describe('Canvas, the keys', () => {
     expect(seen).toHaveBeenCalledTimes(2);
     expect(node('order').style.transform).toBe(before);
     expect(node('order')).toHaveAttribute('aria-label', 'order, done, 0.1 s');
+  });
+});
+
+describe('Canvas, the ids', () => {
+  it('gives every canvas on a page ids of its own', () => {
+    const { container } = render(
+      <>
+        <Canvas label="one" {...data()} />
+        <Canvas label="two" {...data()} />
+      </>,
+    );
+    const all = (selector: string, of: (el: Element) => string) => [...container.querySelectorAll(selector)].map(of);
+    for (const ids of [all('[id]', (el) => el.id), all('.react-flow__handle', (el) => el.getAttribute('data-id') as string)]) {
+      expect(ids.length).toBeGreaterThan(0);
+      expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
+    }
+    // nothing in them that a selector would stumble over.
+    for (const id of all('[id]', (el) => el.id)) expect(id).toMatch(/^[\w-]+$/);
+  });
+
+  it('takes any id a caller gives, and gives it back as it was', async () => {
+    const odd = ['say "hi"', 'sp ace', 'a/b\\c', '🙂 it’s', 'x]y:1-2'];
+    const exits = ['', 'no "x"', 'a/b', '🙂 y'].map((id) => ({ id, label: `exit ${id}` }));
+    const start: Data = {
+      cards: odd.map((id, at) => card(id, 0, at * 100, { exits: exits.slice(0, 2) })),
+      frames: [],
+      connections: [{ id: 'line "1"', from: odd[0], exit: '', to: odd[1] }],
+    };
+    const seen = vi.fn();
+    const onOpen = vi.fn();
+    const by = (id: string) => [...root().querySelectorAll<HTMLElement>('[data-nc-card]')].find((el) => el.dataset.ncCard === id) as HTMLElement;
+    const { rerender } = render(<Canvas label="order flow" {...start} onChange={seen} onOpen={onOpen} />);
+    expect(reached()).toHaveLength(odd.length);
+    // other exits: the library looks each card up again, by its id.
+    const changed = { ...start, cards: start.cards.map((c) => ({ ...c, exits })) };
+    rerender(<Canvas label="order flow" {...changed} onChange={seen} onOpen={onOpen} />);
+    expect(by(odd[0]).querySelectorAll('.nc-canvas__port--line')).toHaveLength(4);
+    for (const id of odd) {
+      expect(document.getElementById(by(id).getAttribute('aria-describedby') as string)).not.toBeNull();
+    }
+    fireEvent.keyDown(by(odd[0]), { key: 'Enter' });
+    expect(onOpen).toHaveBeenLastCalledWith(odd[0]);
+    fireEvent.keyDown(by(odd[0]), { key: 'Delete' });
+    expect(seen).toHaveBeenLastCalledWith([{ type: 'remove', cards: [odd[0]], connections: ['line "1"'] }]);
+    fireEvent.click(by(odd[1]));
+    await waitFor(() => expect(seen).toHaveBeenLastCalledWith([{ type: 'select', of: 'card', id: odd[1], selected: true }]));
+  });
+
+  it('leaves the library’s name out of the corner', () => {
+    render(<Held />);
+    expect(root().querySelector('.react-flow__attribution')).toBeNull();
+  });
+});
+
+describe('Canvas, what an app asks it', () => {
+  it('focuses a card that is added in the same breath', async () => {
+    const ref = React.createRef<CanvasHandle>();
+    let add = () => {};
+    function Adding() {
+      const [now, setNow] = React.useState(data);
+      add = () => {
+        setNow((before) => ({ ...before, cards: [...before.cards, card('fresh', 100, 200)] }));
+        ref.current?.focus('fresh');
+      };
+      return <Canvas ref={ref} label="order flow" {...now} onChange={() => {}} />;
+    }
+    render(<Adding />);
+    act(add);
+    await waitFor(() => expect(document.activeElement).toBe(node('fresh')));
+  });
+
+  it('tells how large a card or a frame is drawn', async () => {
+    const ref = React.createRef<CanvasHandle>();
+    render(<Canvas ref={ref} label="order flow" {...data()} />);
+    await waitFor(() => expect(ref.current?.sizeOf('order')).toEqual({ width: 168, height: 62 }));
+    // a frame's: its own, or what it holds needs.
+    expect(ref.current?.sizeOf('pack')).toEqual({ width: 200, height: 120 });
+    expect(ref.current?.sizeOf('nothing')).toBeUndefined();
+  });
+});
+
+describe('Canvas, without a size', () => {
+  it('does not fall over when it is asked to reveal something, as a hidden one is', async () => {
+    const ref = React.createRef<CanvasHandle>();
+    render(<Canvas ref={ref} label="order flow" {...data()} />);
+    act(() => ref.current?.reveal('ship'));
+    // longer than the move of the view would take.
+    await act(() => new Promise<void>((done) => setTimeout(done, 300)));
+    expect(reached()).toHaveLength(5);
+  });
+});
+
+describe('Canvas, marks of the app’s own', () => {
+  it('draws several beside the state’s, and reads each label out', () => {
+    const start = data();
+    start.cards[1] = {
+      ...start.cards[1],
+      marks: [
+        { label: 'not offered', tone: 'error', icon: <svg data-testid="problem" /> },
+        { label: 'remark', icon: <svg data-testid="remark" /> },
+        { label: 'new', tone: 'success' },
+        { label: '2 problems', text: '2', tone: 'warning' },
+      ],
+    };
+    render(<Held start={start} />);
+    expect(node('order')).toHaveAttribute('aria-label', 'order, done, 0.1 s, not offered, remark, new, 2 problems');
+    const notes = [...node('order').querySelectorAll<HTMLElement>('.nc-canvas__note')];
+    expect(notes.map((n) => n.textContent)).toEqual(['', '', 'new', '2']);
+    expect(notes.map((n) => n.className.split('--')[1])).toEqual(['error', 'plain', 'success', 'warning']);
+    expect(notes[0].querySelector('[data-testid="problem"]')).not.toBeNull();
+    expect(node('order').querySelector('.nc-canvas__notes')).toHaveAttribute('aria-hidden', 'true');
+    // the state's mark is as it was.
+    expect(node('order').querySelector('.nc-canvas__mark')).toHaveTextContent('0.1 s');
+  });
+
+  it('draws them on a frame’s head too', async () => {
+    const start = data();
+    start.frames[0] = { ...start.frames[0], marks: [{ label: 'changed', tone: 'warning' }] };
+    const { container } = render(<Held start={start} />);
+    expect(node('pack').querySelector('.nc-canvas__framehead .nc-canvas__note')).toHaveTextContent('changed');
+    expect(node('pack')).toHaveAttribute('aria-label', 'pack, changed');
+    await expectNoAxeViolations(container);
   });
 });
 

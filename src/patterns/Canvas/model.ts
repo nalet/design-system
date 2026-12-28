@@ -33,6 +33,16 @@ export interface Drawing {
 
 export type Sizes = ReadonlyMap<string, CanvasSize>;
 
+/**
+ * An id as the graph library is given it. The library writes ids into
+ * selectors, into attributes it splits at a dash and into lists split at a
+ * space, so only letters, digits and `_` are left; every other character is its
+ * number. An empty id keeps the `k`. `idOf` reads it back.
+ */
+export const keyOf = (id: string) => 'k' + id.replace(/[^A-Za-z0-9]/gu, (c) => `_${(c.codePointAt(0) as number).toString(16)}_`);
+export const idOf = (key: string) =>
+  key.slice(1).replace(/_([0-9a-f]+)_/g, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)));
+
 export function itemsOf(d: Pick<Drawing, 'cards' | 'frames'>): Map<string, CanvasItem> {
   const out = new Map<string, CanvasItem>();
   for (const f of d.frames) out.set(f.id, f);
@@ -274,14 +284,18 @@ export function applyCanvasChanges<
       case 'connect': {
         const source = cards.find((c) => c.id === change.from) ?? frames.find((f) => f.id === change.from);
         const tone = source?.exits?.find((e) => e.id === change.exit)?.tone;
+        const others = connections.filter((c) => !(c.from === change.from && c.exit === change.exit));
+        // ids with a colon in them can spell the same: "a:b" + "c" and "a" + "b:c".
+        let id = `${change.from}:${change.exit}`;
+        while (others.some((c) => c.id === id)) id += "'";
         const made: CanvasConnection = {
-          id: `${change.from}:${change.exit}`,
+          id,
           from: change.from,
           exit: change.exit,
           to: change.to,
           ...(tone ? { tone } : null),
         };
-        connections = [...connections.filter((c) => !(c.from === change.from && c.exit === change.exit)), made];
+        connections = [...others, made];
         break;
       }
     }

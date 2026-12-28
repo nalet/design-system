@@ -36,20 +36,31 @@ const start = {
   ],
 };
 window.log = { changes: [], drops: [], ends: [], opened: [] };
-function App({ readOnly }) {
-  const [data, setData] = React.useState(start);
+window.card = card;
+// a drawing of one test's own: cards as [id, x, y, more].
+const own = (d) => ({ frames: [], connections: d.connections ?? [], cards: d.cards.map(([id, x, y, more]) => card(id, x, y, more)) });
+function App({ readOnly, twice, drawing }) {
+  const [data, setData] = React.useState(() => (drawing ? own(drawing) : start));
+  const [wanted, setWanted] = React.useState(null);
+  const ref = React.useRef(null);
   window.data = data;
+  window.set = setData;
+  window.handle = ref;
+  // as an app that adds a card and then asks for it, from an effect.
+  window.addAndFocus = (added) => { setData((d) => ({ ...d, cards: [...d.cards, added] })); setWanted(added.id); };
+  React.useEffect(() => { if (wanted) ref.current.focus(wanted); }, [wanted]);
   return h('div', null,
     h('div', { id: 'palette', draggable: true, style: { width: 120, height: 32 }, onDragStart: (e) => e.dataTransfer.setData(CANVAS_DRAG_TYPE, 'new') }, 'new'),
+    twice ? h('div', { style: { height: 300 } }, h(Canvas, { label: 'above', ...data, readOnly: true })) : null,
     h('div', { style: { height: 600 } },
-      h(Canvas, { label: 'check', ...data, readOnly,
+      h(Canvas, { ref, label: 'check', ...data, readOnly,
         onChange: (c) => { window.log.changes.push(...c); setData((d) => applyCanvasChanges(d, c)); },
         onDrop: (d) => window.log.drops.push(d),
         onOpenEnd: (e) => window.log.ends.push(e),
         onOpen: (id) => window.log.opened.push(id),
       })));
 }
-window.draw = (readOnly) => flushSync(() => createRoot(document.getElementById('root')).render(h(App, { readOnly })));
+window.draw = (options) => flushSync(() => createRoot(document.getElementById('root')).render(h(App, options)));
 window.version = React.version;
 `;
 
@@ -103,18 +114,135 @@ const check = (what, ok, found = '') => {
 
 const browser = await chromium.launch({ channel: 'chrome' });
 
-async function open(script, { readOnly = false, ...options } = {}) {
+async function open(script, { readOnly = false, twice = false, drawing, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...options });
   const tab = await context.newPage();
   const said = [];
-  tab.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && said.push(m.text().slice(0, 200)));
+  // the graph library's development build asks for a subscription where its
+  // name is hidden: that one line is expected.
+  const expected = (text) => text.includes('hiding the attribution');
+  tab.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !expected(m.text()) && said.push(m.text().slice(0, 200)));
   tab.on('pageerror', (e) => said.push(String(e).slice(0, 200)));
   await tab.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><div id="root"></div></body></html>');
   await tab.addStyleTag({ content: style });
   await tab.addScriptTag({ content: script });
-  await tab.evaluate((r) => window.draw(r), readOnly);
-  await tab.locator('[data-nc-card="refund"]').waitFor();
+  await tab.evaluate((o) => window.draw(o), { readOnly, twice, drawing });
+  await tab.locator('[data-nc-card]').last().waitFor();
   return { tab, context, said };
+}
+
+/** The ids of the cards, in the order the keyboard reaches them. */
+const orderOf = (tab) => tab.evaluate(() => [...document.querySelectorAll('[data-nc-card]')].map((el) => el.dataset.ncCard));
+/** A card by an id that may hold anything. */
+const card = (tab, id) => tab.locator(`[data-nc-card=${JSON.stringify(id)}]`);
+
+async function twoCanvases(script) {
+  const { tab, context, said } = await open(script, { twice: true, viewport: { width: 1280, height: 1000 } });
+  const second = tab.locator('.nc-canvas').nth(1);
+  const port = await at(second.locator('[data-nc-card="refund"] .nc-canvas__port--in'));
+  await drag(tab, await at(second.locator('[data-nc-card="ship"] [data-exit="next"]')), { x: port.x - 16, y: port.y });
+  const changes = (await take(tab, 'changes')).filter((c) => c.type === 'connect');
+  const ends = await take(tab, 'ends');
+  check('under a read-only canvas, one let go beside a port still finds it', changes.length === 1 && changes[0].to === 'refund' && !ends.length, JSON.stringify({ changes, ends }));
+  check('two canvases say nothing in the console', said.length === 0, said.slice(0, 3).join(' | '));
+  await context.close();
+}
+
+async function oddIds(script) {
+  const exits = [{ id: '', label: 'yes' }, { id: 'no "x"', label: 'no' }];
+  const [one, two, three] = ['say "hi"', 'a/b\\c d', '🙂 it’s:1-2'];
+  const drawing = {
+    cards: [[one, 0, 0, { exits }], [two, 300, 0], [three, 300, 160, { exits }]],
+    connections: [{ id: 'line "1"', from: one, exit: '', to: two }],
+  };
+  const { tab, context, said } = await open(script, { drawing });
+  const lines = () => tab.locator('.nc-canvas__line').count();
+  check('any id is drawn, with its connections', (await orderOf(tab)).length === 3 && (await lines()) === 1, JSON.stringify(await orderOf(tab)));
+  await tab.evaluate((id) => window.set((d) => ({ ...d, cards: d.cards.map((c) => (c.id === id ? { ...c, exits: [...c.exits, { id: 'a/b', label: 'late' }] } : c)) })), one);
+  await settle(tab);
+  await drag(tab, await at(card(tab, three).locator('[data-exit="no"]')), await at(card(tab, two)));
+  const made = (await take(tab, 'changes')).filter((c) => c.type === 'connect');
+  check('and connected, told by the ids it was given', (await lines()) === 2 && made[0]?.from === three && made[0].exit === 'no "x"' && made[0].to === two, JSON.stringify(made));
+  check('nothing is said about them', said.length === 0, said.slice(0, 3).join(' | '));
+  await context.close();
+}
+
+async function asked(script) {
+  const { tab, context } = await open(script);
+  const focused = () => tab.evaluate(() => document.activeElement?.dataset?.ncCard ?? document.activeElement.tagName);
+  const waitFocus = (id) => tab.waitForFunction((i) => document.activeElement?.dataset?.ncCard === i, id, { timeout: 3000 }).then(() => true, () => false);
+  await tab.evaluate(() => {
+    window.set((d) => ({ ...d, cards: [...d.cards, window.card('typed', 100, 300)] }));
+    window.handle.current.focus('typed');
+  });
+  check('a card focused as it is added gets the focus', await waitFocus('typed'), await focused());
+  await tab.evaluate(() => window.addAndFocus(window.card('later', 400, 300)));
+  check('and one asked for from an effect', await waitFocus('later'), await focused());
+  const sizes = await tab.evaluate(() => {
+    const el = document.querySelector('[data-nc-card="ship"]');
+    return { told: window.handle.current.sizeOf('ship'), drawn: { width: el.offsetWidth, height: el.offsetHeight } };
+  });
+  check('the size of a card is told as it is drawn', near(sizes.told?.width, sizes.drawn.width) && near(sizes.told?.height, sizes.drawn.height), JSON.stringify(sizes));
+  check('the library’s name is in no corner', (await tab.locator('.react-flow__attribution').count()) === 0);
+  await context.close();
+}
+
+async function whileDragged(script) {
+  const drawing = { cards: [['one', 0, 0], ['two', 0, 200]] };
+  let { tab, context } = await open(script, { drawing });
+  let from = await at(card(tab, 'two'), 0.5, 0.3);
+  await tab.mouse.move(from.x, from.y);
+  await tab.mouse.down();
+  await tab.mouse.move(from.x + 1, from.y - 1);
+  await tab.mouse.move(from.x, from.y - 260, { steps: 6 });
+  await settle(tab);
+  const held = await orderOf(tab);
+  await tab.mouse.up();
+  await settle(tab);
+  const after = await orderOf(tab);
+  check('the keyboard’s order is kept while a card is dragged, and follows once it is let go', held.join() === 'one,two' && after.join() === 'two,one', JSON.stringify({ held, after }));
+  await context.close();
+
+  ({ tab, context } = await open(script, { drawing }));
+  from = await at(card(tab, 'one'), 0.5, 0.3);
+  await tab.mouse.move(from.x, from.y);
+  await tab.mouse.down();
+  await tab.mouse.move(from.x + 1, from.y + 1);
+  await tab.mouse.move(from.x + 40, from.y + 20, { steps: 4 });
+  // somebody else removes it under the pointer.
+  await tab.evaluate(() => window.set((d) => ({ ...d, cards: d.cards.filter((c) => c.id !== 'one') })));
+  await settle(tab);
+  await tab.mouse.move(from.x + 80, from.y + 40, { steps: 4 });
+  await tab.mouse.up();
+  await tab.evaluate(() => window.set((d) => ({ ...d, cards: [window.card('one', 0, 400), ...d.cards] })));
+  await settle(tab);
+  await tab.evaluate(() => window.set((d) => ({ ...d, connections: [{ id: 'l', from: 'one', exit: 'on', to: 'two' }] })));
+  await settle(tab);
+  const order = await orderOf(tab);
+  check('after a card was removed mid-drag, the order follows the connections', order.join() === 'one,two', order.join());
+  await context.close();
+}
+
+async function movedPorts(script) {
+  const exits = [{ id: 'yes', label: 'yes' }, { id: 'no', label: 'no' }];
+  const drawing = { cards: [['ask', 0, 0, { exits }], ['then', 320, 0]], connections: [{ id: 'l', from: 'ask', exit: 'yes', to: 'then' }] };
+  const { tab, context } = await open(script, { drawing });
+  /** How far the line's start is from the middle of the port it leaves. */
+  const off = () =>
+    tab.evaluate(() => {
+      const line = document.querySelector('.nc-canvas__line');
+      const start = line.getPointAtLength(0).matrixTransform(line.getScreenCTM());
+      const port = document.querySelector('[data-exit="yes"]').getBoundingClientRect();
+      return Math.abs(start.y - (port.top + port.height / 2));
+    });
+  const before = await off();
+  // the two exits change places: the card keeps its size.
+  await tab.evaluate(() => window.set((d) => ({ ...d, cards: d.cards.map((c) => (c.id === 'ask' ? { ...c, exits: [...c.exits].reverse() } : c)) })));
+  await settle(tab);
+  await settle(tab);
+  const after = await off();
+  check('a line follows a port that moved without its card changing size', before < 3 && after < 3, `${before.toFixed(1)} → ${after.toFixed(1)} px`);
+  await context.close();
 }
 
 const node = (tab, id) => tab.locator(`[data-nc-card="${id}"]`);
@@ -334,6 +462,11 @@ try {
     await mouse(script, react);
     await readOnly(script);
     await finger(script);
+    await twoCanvases(script);
+    await oddIds(script);
+    await asked(script);
+    await whileDragged(script);
+    await movedPorts(script);
   }
 } finally {
   await browser.close();

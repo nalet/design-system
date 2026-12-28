@@ -76,6 +76,10 @@ type NodeOfCanvas = CardNodeType | FrameNodeType;
 const NO_FRAMES: never[] = [];
 const NO_CONNECTIONS: never[] = [];
 const MULTI_SELECT = ['Meta', 'Control'];
+/** Room around what is brought into view; below, for the bar with the zoom. */
+const FIT_PADDING = { top: '24px', right: '24px', bottom: '64px', left: '24px' } as const;
+/** The overview's size. */
+const OVERVIEW = { width: 192, height: 96 };
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 2;
 
@@ -105,7 +109,7 @@ function Zoom({ words, tools }: { words: CanvasWords; tools?: React.ReactNode })
       <Button
         size="sm"
         variant="ghost"
-        onClick={() => void fitView({ duration: moveTime(), padding: 0.08, maxZoom: textScale() })}
+        onClick={() => void fitView({ duration: moveTime(), padding: FIT_PADDING, maxZoom: textScale() })}
       >
         {words.allInView}
       </Button>
@@ -432,7 +436,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
 
   React.useImperativeHandle(ref, () => ({
     placeAt,
-    fit: () => void flow.fitView({ duration: moveTime(), padding: 0.08, maxZoom: textScale() }),
+    fit: () => void flow.fitView({ duration: moveTime(), padding: FIT_PADDING, maxZoom: textScale() }),
     reveal,
     focus: focusOn,
   }));
@@ -556,7 +560,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
   };
 
   const context = React.useMemo(() => ({ words, connectable: changeable, uid }), [words, changeable, uid]);
-  const [fitOptions] = React.useState(() => ({ padding: 0.08, maxZoom: textScale() }));
+  const [fitOptions] = React.useState(() => ({ padding: FIT_PADDING, maxZoom: textScale() }));
   const ariaLabels = React.useMemo(
     () => ({
       'node.a11yDescription.default': changeable ? words.keys : words.readKeys,
@@ -623,6 +627,7 @@ const Drawn = React.forwardRef<CanvasHandle, CanvasProps>(function Drawn(
           {overview && nodes.length ? (
             <MiniMap<NodeOfCanvas>
               className="nc-canvas__overview"
+              style={OVERVIEW}
               pannable
               zoomable
               nodeBorderRadius={0}

@@ -25,7 +25,7 @@ const start = {
     card('check', 240, 0, { exits: [{ id: 'yes', label: 'yes' }, { id: 'no', label: 'no', tone: 'failed' }] }),
     card('pick', 16, 48, { frame: 'pack' }),
     card('weigh', 16, 160, { frame: 'pack' }),
-    card('ship', 800, 0),
+    card('ship', 800, 0, { mark: 'failed', markText: '2 min 30 s', content: h(CanvasText, { kind: 'a long kind of card', title: 'ship', detail: 'detail' }) }),
     card('refund', 240, 220),
   ],
   frames: [{ id: 'pack', label: 'pack', head: h(CanvasText, { inline: true, title: 'pack' }), position: { x: 480, y: 0 }, size: { width: 260, height: 240 }, exits: [{ id: 'on' }] }],
@@ -161,6 +161,9 @@ async function mouse(script, react) {
     overview: document.querySelectorAll('.nc-canvas__overview rect').length,
   }));
   check('every card, frame, connection and the overview are drawn', drawn.cards === 7 && !drawn.hidden && drawn.lines === 3 && drawn.overview >= 7, JSON.stringify(drawn));
+
+  const [mark, name] = [await node(tab, 'ship').locator('.nc-canvas__mark').boundingBox(), await node(tab, 'ship').locator('.nc-canvas-text__name').boundingBox()];
+  check('a long mark leaves the kind its own room', name.x + name.width <= mark.x && name.width > 0, JSON.stringify({ name, mark }));
 
   const zoom = await zoomOf(tab);
   let from = await at(node(tab, 'ship'), 0.5, 0.3);

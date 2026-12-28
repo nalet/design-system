@@ -136,8 +136,9 @@ export const CardNode = React.memo(function CardNode({ data }: NodeProps<CardNod
     <div className={cx('nc-canvas__card', card.accent && 'nc-canvas__card--accent', stateClasses(card))}>
       {card.entry === false ? null : <Entry />}
       {head ? <Exit exit={head} head /> : null}
-      <div className="nc-canvas__content">{card.content}</div>
+      {/* before the content: it floats at the end of the first line, which makes way for it. */}
       <Mark item={card} />
+      <div className="nc-canvas__content">{card.content}</div>
       <Lines exits={lines} />
       <Told id={card.id} leads={leads} />
     </div>

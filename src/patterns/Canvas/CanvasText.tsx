@@ -29,7 +29,7 @@ export function CanvasText({ icon, kind, title, detail, aside, inline = false }:
             {icon}
           </span>
         ) : null}
-        {kind}
+        {kind ? <span className="nc-canvas-text__name">{kind}</span> : null}
         {aside ? <span className="nc-canvas-text__aside">{aside}</span> : null}
       </span>
       {title ? <span className="nc-canvas-text__title">{title}</span> : null}

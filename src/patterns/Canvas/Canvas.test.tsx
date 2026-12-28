@@ -123,12 +123,13 @@ describe('Canvas, what is drawn', () => {
 
   it('gives a card an unnamed exit, named ones, both or none, and an entry or not', () => {
     const named = { id: 'no', label: 'no' };
+    const several = [{ id: 'yes', label: 'yes' }, named, { id: 'late', label: 'too late', tone: 'failed' as const }];
     render(
       <Held
         start={{
           cards: [
             card('unnamed', 0, 0),
-            card('named', 0, 100, { exits: [named] }),
+            card('named', 0, 100, { exits: several }),
             card('both', 0, 200, { exits: [{ id: 'on' }, named] }),
             card('none', 0, 300, { exits: undefined, entry: false }),
           ],
@@ -143,7 +144,8 @@ describe('Canvas, what is drawn', () => {
       lines: node(id).querySelectorAll('.nc-canvas__port--line').length,
     });
     expect(ports('unnamed')).toEqual({ entry: 1, top: 1, lines: 0 });
-    expect(ports('named')).toEqual({ entry: 1, top: 0, lines: 1 });
+    expect(ports('named')).toEqual({ entry: 1, top: 0, lines: 3 });
+    expect([...node('named').querySelectorAll('.nc-canvas__exitname')].map((el) => el.textContent)).toEqual(['yes', 'no', 'too late']);
     expect(ports('both')).toEqual({ entry: 1, top: 1, lines: 1 });
     expect(ports('none')).toEqual({ entry: 0, top: 0, lines: 0 });
   });

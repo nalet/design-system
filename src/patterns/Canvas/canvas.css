@@ -132,6 +132,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+  overflow: hidden;
   color: var(--fg-muted);
   font-size: 10.5px;
   font-weight: 500;
@@ -168,6 +169,7 @@
   visibility: hidden;
 }
 
+.nc-canvas-text__name,
 .nc-canvas-text__title,
 .nc-canvas-text__detail {
   display: block;
@@ -202,11 +204,17 @@
 
 /* ---- the mark --------------------------------------------------------------- */
 
+/* it floats at the end of the card's first line: the kind's line, being a flex
+   box, takes what is left, however long the mark is. */
 .nc-canvas__card > .nc-canvas__mark {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  max-width: 60%;
+  float: right;
+  max-width: 70%;
+  margin-inline-start: 6px;
+}
+
+/* the lines of the named exits start under it. */
+.nc-canvas__card > .nc-canvas__exit {
+  clear: both;
 }
 
 .nc-canvas__node .nc-status.nc-canvas__mark .nc-status__text {
@@ -216,15 +224,6 @@
 .nc-canvas__node .nc-status.nc-canvas__mark {
   line-height: 14px;
   height: 14px;
-}
-
-/* the kind's line gives the mark its room. */
-.nc-canvas__card.is-done .nc-canvas-text__kind,
-.nc-canvas__card.is-failed .nc-canvas-text__kind,
-.nc-canvas__card.is-running .nc-canvas-text__kind,
-.nc-canvas__card.is-waiting .nc-canvas-text__kind {
-  padding-right: 56px;
-  overflow: hidden;
 }
 
 /* ---- exits and ports --------------------------------------------------------- */
